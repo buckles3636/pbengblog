@@ -34,12 +34,15 @@ const passed = (response: Response) => response.headers.get("x-middleware-next")
 
 test("a listed route uses its own authorization and fails closed", async () => {
   const token = { authorization: "Bearer test" };
-  assert.ok(passed(await checkRequest(request("/api/integrations/test", token), routes)));
-  assert.equal((await checkRequest(request("/api/integrations/test"), routes)).status, 404);
-  assert.equal(
-    (await checkRequest(request("/api/integrations/broken", token), routes)).status,
-    404,
-  );
+  const accepted = await checkRequest(request("/api/integrations/test", token), routes);
+  const refused = await checkRequest(request("/api/integrations/test"), routes);
+  const broken = await checkRequest(request("/api/integrations/broken", token), routes);
+  assert.ok(passed(accepted));
+  for (const response of [refused, broken]) assert.equal(response.status, 404);
+  for (const { headers } of [accepted, refused, broken]) {
+    assert.equal(headers.get("cache-control"), "private, no-store");
+    assert.equal(headers.get("x-frame-options"), "DENY");
+  }
   // A session does not replace the route's own check.
   const cookie = sessionCookie(await createSession()).split(";")[0];
   const session = request("/api/integrations/test", { ...viaProxy, cookie });

@@ -4,41 +4,45 @@ import { ownAuthorization, type OwnAuthRoute } from "./editor-routes";
 
 const notFound = (headers?: HeadersInit) => new NextResponse("Not found", { status: 404, headers });
 
-/** Session check and security headers for every editor request. */
-export async function checkRequest(request: NextRequest, ownAuthRoutes: OwnAuthRoute[]) {
+async function checkSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const own = await ownAuthorization(ownAuthRoutes, pathname, request);
-  if (own !== undefined) return own ? NextResponse.next() : notFound();
-  if (!trustedProxy(request)) return notFound({ "Cache-Control": "no-store" });
   const publicPath = pathname === "/login" || pathname === "/api/auth/login";
-  let response: NextResponse;
   try {
-    if (!publicPath && !(await authorized(request))) {
-      response =
-        pathname.startsWith("/api/") || pathname.startsWith("/media/")
-          ? NextResponse.json(
-              {
-                error: "Session expired. Sign in in another tab, then save this draft again.",
-              },
-              { status: 401 },
-            )
-          : NextResponse.redirect(new URL("/login", editorOrigin()));
-    } else response = NextResponse.next();
+    if (publicPath || (await authorized(request))) return NextResponse.next();
   } catch {
-    response = NextResponse.json({ error: "Editor temporarily unavailable" }, { status: 503 });
+    return NextResponse.json({ error: "Editor temporarily unavailable" }, { status: 503 });
   }
-  response.headers.set("Cache-Control", "private, no-store");
-  response.headers.set("CDN-Cache-Control", "no-store");
-  response.headers.set("Vercel-CDN-Cache-Control", "no-store");
+  if (pathname.startsWith("/api/") || pathname.startsWith("/media/"))
+    return NextResponse.json(
+      { error: "Session expired. Sign in in another tab, then save this draft again." },
+      { status: 401 },
+    );
+  return NextResponse.redirect(new URL("/login", editorOrigin()));
+}
+
+function setSecurityHeaders({ headers }: NextResponse) {
+  headers.set("Cache-Control", "private, no-store");
+  headers.set("CDN-Cache-Control", "no-store");
+  headers.set("Vercel-CDN-Cache-Control", "no-store");
   if (editorOrigin().startsWith("https:"))
-    response.headers.set("Strict-Transport-Security", "max-age=31536000");
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("Referrer-Policy", "same-origin");
-  response.headers.set("X-Robots-Tag", "noindex, nofollow");
-  response.headers.set(
+    headers.set("Strict-Transport-Security", "max-age=31536000");
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-Frame-Options", "DENY");
+  headers.set("Referrer-Policy", "same-origin");
+  headers.set("X-Robots-Tag", "noindex, nofollow");
+  headers.set(
     "Content-Security-Policy",
     "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
   );
+}
+
+/** Access check and security headers for every editor request. */
+export async function checkRequest(request: NextRequest, ownAuthRoutes: OwnAuthRoute[]) {
+  const own = await ownAuthorization(ownAuthRoutes, request.nextUrl.pathname, request);
+  let response: NextResponse;
+  if (own !== undefined) response = own ? NextResponse.next() : notFound();
+  else if (trustedProxy(request)) response = await checkSession(request);
+  else return notFound({ "Cache-Control": "no-store" });
+  setSecurityHeaders(response);
   return response;
 }
