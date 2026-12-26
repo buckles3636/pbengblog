@@ -63,11 +63,13 @@ export function Index({ projects }: { projects: ProjectSummary[] }) {
       {newest.map((p) => (
         <li key={p.id}>
           <a href={`/${p.slug}`} className="index-row" data-art-host>
-            <span className="thumb">
-              {p.thumb && (
+            <div className="thumb">
+              {p.thumb ? (
                 <img src={p.thumb} alt="" loading="lazy" decoding="async" width={88} height={59} />
+              ) : (
+                p.art && <AsciiArt {...p.art} />
               )}
-            </span>
+            </div>
             <span className="mono">
               <Scramble text={p.code} />
             </span>

@@ -28,12 +28,14 @@ export default function Home() {
               <dt>Span</dt>
               <dd>{span(projectSummaries.map((p) => p.entryDate))}</dd>
             </div>
-            <div>
-              <dt>Last updated</dt>
-              <dd>
-                {updated ? <time dateTime={updated}>{updated.replace(/-/g, ".")}</time> : "—"}
-              </dd>
-            </div>
+            {updated && (
+              <div>
+                <dt>Last updated</dt>
+                <dd>
+                  <time dateTime={updated}>{updated.replace(/-/g, ".")}</time>
+                </dd>
+              </div>
+            )}
           </dl>
         </div>
         {site.fieldCanvas && <FieldCanvas />}
