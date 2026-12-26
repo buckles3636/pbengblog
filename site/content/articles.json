@@ -880,7 +880,7 @@
       {
         "id": "b4",
         "type": "mathBlock",
-        "content": "\\frac{dT}{dt} = \\frac{P}{m c_p} = \\frac{400\\ \\text{W}}{0.31\\ \\text{kg} \\cdot 900\\ \\text{J/kg K}} = 1.4\\ \\text{K/s}"
+        "content": "\\frac{dT}{dt} = \\frac{P}{m c_p} = \\frac{400}{0.31 \\cdot 900} = 1.4\\ \\text{K/s}"
       },
       {
         "id": "b5",
