@@ -17,77 +17,47 @@ function loadSearchIndex(): SearchEntry[] {
 }
 
 function pickSearchQueries(entries: SearchEntry[]) {
-  const words = new Set<string>();
-  for (const entry of entries) {
-    const text = [
-      entry.title,
-      entry.summary,
-      ...entry.tags,
-      ...entry.headings.map((h) => h.title),
-      entry.text,
-    ].join(" ");
-    for (const match of text.toLowerCase().matchAll(/[a-z]{4,}/g)) words.add(match[0]);
-  }
-  let first = "";
+  const words = [
+    ...new Set(
+      entries.flatMap(
+        (e) =>
+          [e.title, e.summary, ...e.tags, ...e.headings.map((h) => h.title), e.text]
+            .join(" ")
+            .toLowerCase()
+            .match(/[a-z]{4,}/g) ?? [],
+      ),
+    ),
+  ];
   let firstHits: ReturnType<typeof search> = [];
-  for (const word of words) {
-    const hits = search(entries, word);
-    if (hits.length >= 2) {
-      first = word;
-      firstHits = hits;
-      break;
-    }
-  }
+  const first = words.find((word) => (firstHits = search(entries, word)).length >= 2);
   if (!first) throw new Error("No search word in search-index.json returns at least 2 results");
-  const secondTarget = firstHits[1].href;
-  let second = "";
-  for (const word of words) {
-    if (word === first) continue;
-    const hits = search(entries, word);
-    if (hits.length >= 1 && hits[0].href !== secondTarget) {
-      second = word;
-      break;
-    }
-  }
-  if (!second) {
-    for (const word of words) {
-      if (search(entries, word).length >= 1) {
-        second = word;
-        break;
-      }
-    }
-  }
-  if (!second) throw new Error("No search word in search-index.json returns a result");
+  const second =
+    words.find((word) => {
+      const hits = word === first ? [] : search(entries, word);
+      return hits.length >= 1 && hits[0].href !== firstHits[1].href;
+    }) ?? first;
   return { first, second };
 }
 
 function builtHtml(slug: string) {
-  for (const candidate of [
-    path.join(outDir, `${slug}.html`),
-    path.join(outDir, slug, "index.html"),
-  ]) {
-    if (existsSync(candidate)) return readFileSync(candidate, "utf8");
-  }
-  return undefined;
-}
-
-function collectCodeLanguages(blocks: Block[]): string[] {
-  const languages: string[] = [];
-  for (const block of blocks) {
-    if (block.type === "codeBlock") {
-      languages.push(block.props?.language ? String(block.props.language) : "");
-    }
-    if (block.children?.length) languages.push(...collectCodeLanguages(block.children));
-  }
-  return languages;
+  const file = [path.join(outDir, `${slug}.html`), path.join(outDir, slug, "index.html")].find(
+    existsSync,
+  );
+  return file ? readFileSync(file, "utf8") : undefined;
 }
 
 function articleCodeLanguages(slug: string): string[] | undefined {
   const source = process.env.CONTENT_SNAPSHOT || path.join(root, "site/content/articles.json");
   if (!existsSync(source)) return undefined;
-  const articles = JSON.parse(readFileSync(source, "utf8")) as Article[];
-  const match = articles.find((article) => article.slug === slug);
-  return match ? collectCodeLanguages(match.blocks ?? []) : undefined;
+  const blocks = (JSON.parse(readFileSync(source, "utf8")) as Article[]).find(
+    (a) => a.slug === slug,
+  )?.blocks;
+  const walk = (list: Block[] = []): string[] =>
+    list.flatMap((b) => [
+      ...(b.type === "codeBlock" ? [String(b.props?.language ?? "")] : []),
+      ...walk(b.children),
+    ]);
+  return blocks ? walk(blocks) : undefined;
 }
 
 test.beforeAll(async () => {
@@ -190,48 +160,42 @@ test("overflowing code blocks become keyboard-focusable with a label and focus r
     .map((entry) => entry.slug)
     .filter((slug) => builtHtml(slug)?.includes('class="code-block"'));
 
-  let chosen: { slug: string; index: number; fitsDesktop: boolean; label: string } | undefined;
-  let overflowFallback:
-    { slug: string; index: number; fitsDesktop: boolean; label: string } | undefined;
-
+  let target: { slug: string; index: number; fitsDesktop: boolean; label: string } | undefined;
   for (const slug of candidates) {
+    const langs = articleCodeLanguages(slug);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(`${web}/${slug}`);
-    const blocks = page.locator(".code-block");
-    const count = await blocks.count();
-    const desktopFits: boolean[] = [];
-    for (let i = 0; i < count; i++) {
-      const pre = blocks.nth(i).locator("pre");
-      desktopFits.push(await pre.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
-    }
-
+    const desktopFits = await page
+      .locator(".code-block pre")
+      .evaluateAll((els) => els.map((el) => el.scrollWidth <= el.clientWidth + 1));
     await page.setViewportSize({ width: 390, height: 844 });
-    const langs = articleCodeLanguages(slug);
-    for (let i = 0; i < count; i++) {
-      const block = blocks.nth(i);
-      const overflowsMobile = await block
-        .locator("pre")
-        .evaluate((el) => el.scrollWidth > el.clientWidth + 1);
-      if (!overflowsMobile) continue;
-      const langTag = block.locator(".code-lang");
-      const rawLang =
-        langs?.[i] ?? ((await langTag.count()) ? (await langTag.textContent())?.trim() : "") ?? "";
+    const mobileBlocks = await page.locator(".code-block").evaluateAll((els) =>
+      els.map((el) => {
+        const pre = el.querySelector("pre")!;
+        return {
+          overflows: pre.scrollWidth > pre.clientWidth + 1,
+          lang: el.querySelector(".code-lang")?.textContent?.trim() ?? "",
+        };
+      }),
+    );
+    for (let i = 0; i < mobileBlocks.length; i++) {
+      if (!mobileBlocks[i].overflows) continue;
+      const rawLang = langs?.[i] ?? mobileBlocks[i].lang;
       const candidate = {
         slug,
         index: i,
         fitsDesktop: desktopFits[i],
         label: rawLang ? `${rawLang} code` : "Code",
       };
-      if (desktopFits[i]) {
-        chosen = candidate;
+      if (candidate.fitsDesktop) {
+        target = candidate;
         break;
       }
-      overflowFallback ??= candidate;
+      target ??= candidate;
     }
-    if (chosen) break;
+    if (target?.fitsDesktop) break;
   }
 
-  const target = chosen ?? overflowFallback;
   test.skip(!target, "No built page has a code block that overflows at 390 px");
 
   const { slug, index, fitsDesktop, label } = target!;

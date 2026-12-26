@@ -116,4 +116,4 @@ npm run test:db                      # throwaway PostgreSQL container
 npm run build && npm run test:e2e    # browser tests against the built editor
 ```
 
-`PB_TEST_SERVER=postgresql://user:password@host:port` uses a server you started instead. Never the live one: its `*_test` databases are replaced.
+`PB_TEST_SERVER=postgresql://user:password@host:port` uses a server you started instead. Never the live one: its `*_test` databases are replaced. Inside `bash scripts/node.sh`, `test:db` needs `PB_TEST_SERVER`; `test:e2e`, `media` and `test:py` run on the host.
