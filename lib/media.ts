@@ -33,9 +33,9 @@ export async function storeMedia(bytes: Buffer, originalName: string) {
     throw new HttpError(413, "Uploads must be between 1 byte and 12 MB");
   const type = imageType(bytes) ?? videoType(bytes);
   if (!type) throw new HttpError(400, "Use a PNG, JPEG, WebP, or GIF image, or an MP4 video");
-  const id = randomUUID(),
-    filename = `${id}.${type.extension}`,
-    dir = path.join(dataDir, "uploads");
+  const id = randomUUID();
+  const filename = `${id}.${type.extension}`;
+  const dir = path.join(dataDir, "uploads");
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const file = path.join(dir, filename);
   await writeFile(file, bytes, { flag: "wx", mode: 0o600 });

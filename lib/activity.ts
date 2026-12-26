@@ -1,23 +1,11 @@
 import { db } from "./db";
 import { articleStatus, type ProjectStatus } from "../shared/content";
 
-// Public "last updated" signal for the homepage, computed at export time.
-// Counts only two kinds of event per post:
-//  - new post: the first publication of a post written in the editor
-//    (imported Notion posts are dated by their Notion edit time in the web build);
-//  - completion: a published revision whose status moved from in progress,
-//    writeup pending or coming soon to complete.
-// Ordinary edits (typos, dates, covers) do not count.
-
-type Status = ProjectStatus;
-// Revisions from migration 009 on carry a status field; older ones encode it in tags.
-const status = (r: RevisionRow): Status =>
-  articleStatus({
-    status: r.status ?? undefined,
-    tags: r.tags.map((name) => ({ name })),
-    comingSoon: r.coming_soon,
-  });
-
+/**
+ * When each project last changed in a way worth telling visitors: its first publication
+ * (imported Notion posts use their Notion date, see apps/web/content.ts), or a published
+ * revision that completed it. Ordinary edits do not count.
+ */
 export type Activity = Record<string, { at: string; kind: "new" | "completed" }>;
 
 export async function computeActivity(
@@ -61,7 +49,15 @@ export type RevisionRow = {
   status?: string | null;
 };
 
-/** Pure event derivation (unit-tested in tests/activity.test.ts). Revisions must be ordered by post, then version. */
+/** Revisions without a status field carry it in their tags. */
+const statusOf = (r: RevisionRow) =>
+  articleStatus({
+    status: r.status ?? undefined,
+    tags: r.tags.map((name) => ({ name })),
+    comingSoon: r.coming_soon,
+  });
+
+/** Expects revisions ordered by post, then version. */
 export function activityFromRows(posts: PostRow[], revisions: RevisionRow[]): Activity {
   const activity: Activity = {};
   const note = (id: string, at: Date | string, kind: "new" | "completed") => {
@@ -73,9 +69,9 @@ export function activityFromRows(posts: PostRow[], revisions: RevisionRow[]): Ac
     publishedVersion.set(p.id, p.published_version ?? 0);
     if (p.native) note(p.id, p.first_published ?? p.created_at, "new");
   }
-  let prev = null as { post: string; status: Status; tagged: boolean } | null;
+  let prev = null as { post: string; status: ProjectStatus; tagged: boolean } | null;
   for (const r of revisions) {
-    const s = status(r);
+    const s = statusOf(r);
     const tagged = r.tags.length > 0 || r.coming_soon || !!r.status;
     // Untagged first revisions (Notion imports got tags in a later revision) never count.
     if (

@@ -1,3 +1,4 @@
+// Applies new files from db/migrations. Refuses to run when an applied one has changed.
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -13,8 +14,8 @@ try {
   for (const name of (await readdir(path.join(root, "db/migrations")))
     .filter((n) => n.endsWith(".sql"))
     .sort()) {
-    const sql = await readFile(path.join(root, "db/migrations", name), "utf8"),
-      checksum = createHash("sha256").update(sql).digest("hex");
+    const sql = await readFile(path.join(root, "db/migrations", name), "utf8");
+    const checksum = createHash("sha256").update(sql).digest("hex");
     const existing = await client.query("SELECT checksum FROM schema_migrations WHERE name=$1", [
       name,
     ]);
