@@ -1,12 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { db } from "../lib/db";
+import { site } from "../site/config";
 if (!process.env.DATABASE_URL?.endsWith("/publish_test"))
   throw Error("Use isolated publish_test database");
 const origin = process.env.EDITOR_ORIGIN!;
 test("private ideas support reusable tags, details, completion, conflicts and deletion", async ({
   page,
 }) => {
+  test.skip(Boolean(site.ideasUrl), "site.ideasUrl redirects ideas to another app");
   const browserErrors: string[] = [];
   page.on("pageerror", (e) => browserErrors.push(e.message));
   const title = `Desk sensor ${randomUUID().slice(0, 8)}`;
@@ -102,6 +104,61 @@ test("private ideas support reusable tags, details, completion, conflicts and de
   } finally {
     if (id) await db().query("DELETE FROM project_ideas WHERE id=$1", [id]);
   }
+});
+
+test("when site.ideasUrl is set, /ideas redirects, the API returns 410, and the tab is hidden", async ({
+  page,
+}) => {
+  test.skip(!site.ideasUrl, "Built-in ideas page is enabled");
+  const browserErrors: string[] = [];
+  page.on("pageerror", (e) => browserErrors.push(e.message));
+  // Auth boundary still runs before the redirect or 410 reply.
+  expect((await page.request.get(origin + "/api/ideas")).status()).toBe(401);
+  const signedOut = await page.request.get(origin + "/ideas", { maxRedirects: 0 });
+  expect(signedOut.status()).toBeGreaterThanOrEqual(300);
+  expect(signedOut.status()).toBeLessThan(400);
+  expect(new URL(signedOut.headers().location, origin).pathname).toBe("/login");
+
+  await page.goto(origin + "/login");
+  await page.getByLabel("Password", { exact: true }).fill(process.env.EDITOR_PASSWORD!);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Project ideas", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Project ideas", exact: true })).toHaveCount(0);
+
+  // Check the redirect without requesting the external destination.
+  const redirectRes = await page.request.get(origin + "/ideas", { maxRedirects: 0 });
+  expect(redirectRes.status()).toBeGreaterThanOrEqual(300);
+  expect(redirectRes.status()).toBeLessThan(400);
+  expect(new URL(redirectRes.headers().location, origin).href).toBe(
+    new URL(site.ideasUrl!, origin).href,
+  );
+
+  const id = "00000000-0000-4000-8000-000000000001";
+  const replies = await Promise.all([
+    page.request.get(origin + "/api/ideas"),
+    page.request.post(origin + "/api/ideas", {
+      headers: { Origin: origin },
+      data: { title: "Should not create" },
+    }),
+    page.request.put(origin + `/api/ideas/${id}`, {
+      headers: { Origin: origin },
+      data: { title: "Should not update", version: 1 },
+    }),
+    page.request.delete(origin + `/api/ideas/${id}`, {
+      headers: { Origin: origin },
+      data: { version: 1 },
+    }),
+  ]);
+  for (const reply of replies) {
+    expect(reply.status()).toBe(410);
+    expect((await reply.json()).error).toContain(site.ideasUrl!);
+  }
+
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  expect((await page.request.get(origin + "/api/ideas")).status()).toBe(401);
+  expect(browserErrors).toEqual([]);
 });
 
 test.afterAll(async () => {
