@@ -267,7 +267,7 @@
   color: inherit;
 }
 
-/* The page: one centred column, as on the website */
+/* The page: one centered column, as on the website */
 .document-panel {
   border: 0;
   border-radius: 0;
@@ -434,7 +434,7 @@
   margin: 6px 0 14px;
 }
 
-/* Tags: grey until chosen, then boxed */
+/* Tags: gray until chosen, then boxed */
 .editor-app .tag-picker {
   padding: 4px 0 6px;
   border-top: 0;
@@ -541,7 +541,7 @@
 .bn-editor [data-style-type="backgroundColor"] {
   padding: 0.04em 0.2em;
   border-radius: 3px;
-  background: var(--box) !important; /* the website has one box, whatever colour is picked */
+  background: var(--box) !important; /* the website has one box, whatever color is picked */
   color: var(--box-ink);
   box-shadow: inset 0 0 0 1.5px var(--box-line);
 }

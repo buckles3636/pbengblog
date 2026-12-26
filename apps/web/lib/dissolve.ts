@@ -24,7 +24,7 @@ function crop(photo: HTMLImageElement, width: number, height: number) {
     : { x: 0, y: (h - w / aspect) / 2, width: w, height: w / aspect };
 }
 
-/** Brightness and colour of the photo behind every text cell; null when another site hosts it. */
+/** Brightness and color of the photo behind every text cell; null when another site hosts it. */
 function samplePhoto(photo: HTMLImageElement, width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = ART_COLS;
@@ -53,7 +53,7 @@ function samplePhoto(photo: HTMLImageElement, width: number, height: number) {
     const brightness = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
     return {
       char: RAMP[Math.round(brightness * (RAMP.length - 1))],
-      colour: `rgb(${r},${g},${b})`,
+      color: `rgb(${r},${g},${b})`,
     };
   });
 }
@@ -125,12 +125,12 @@ export function createDissolve(
       const y = height * INSET.y + row * cellHeight;
       ctx.fillStyle = screen;
       ctx.fillRect(x, y, cellWidth + 0.5, cellHeight + 0.5);
-      // Cells first take the photo's colour, then settle into the artwork's own character.
+      // Cells first take the photo's color, then settle into the artwork's own character.
       const cell = turn < front - 0.25 ? undefined : sample?.[i];
       const char = cell?.char ?? lines[row]?.[col] ?? " ";
       if (char === " ") return;
       const own = (accents[row]?.[col] ?? " ") === " " ? ink : highlight;
-      ctx.fillStyle = cell?.colour ?? own;
+      ctx.fillStyle = cell?.color ?? own;
       ctx.fillText(char, x, y + (cellHeight - fontPx) / 2);
     });
   }

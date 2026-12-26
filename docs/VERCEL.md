@@ -31,4 +31,4 @@ Vercel serves the static website. The editor, database and images stay with you.
    bash scripts/release.sh --production   # live
    ```
 
-Later changes to articles, text or colours go out with the same command, or with **Publish to website** once the [background publisher](OPERATIONS.md#services) runs. Vercel's free plan is for [personal, non-commercial sites](https://vercel.com/docs/plans/hobby).
+Later changes to articles, text or colors go out with the same command, or with **Publish to website** once the [background publisher](OPERATIONS.md#services) runs. Vercel's free plan is for [personal, non-commercial sites](https://vercel.com/docs/plans/hobby).

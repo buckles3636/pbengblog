@@ -8,7 +8,7 @@ const brand = /--brand:\s*([^;]+);/.exec(theme)![1];
 const shade = (lightness: number, strength: number, opacity = 1) =>
   `oklch(from ${brand} ${lightness} calc(c * ${strength}) h / ${opacity})`;
 
-/** Colours of the demo's drawings. They lie on the page itself, so each must show on light and dark paper. */
+/** Colors of the demo's drawings. They lie on the page itself, so each must show on light and dark paper. */
 export const colors = {
   ink: shade(0.273, 0.38),
   body: "#ffffff", // housings

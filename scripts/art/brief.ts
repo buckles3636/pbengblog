@@ -89,7 +89,7 @@ export const schema = {
                 },
                 accent: {
                   type: "boolean",
-                  description: "Draw this patch's non-space characters in the accent colour.",
+                  description: "Draw this patch's non-space characters in the accent color.",
                 },
               },
             },
@@ -132,15 +132,15 @@ export function prompt(p: Article, refs: string[]) {
     ``,
     `METHOD (work through these in order; the first three are fields in your answer)`,
     `1. Research: list the concrete hardware, mechanism, circuit, signal or process in the writeup, and the component names that actually appear in it.`,
-    `2. Concept: pick ONE recognisable picture of what the project physically is or does, plus at most one supporting element (a scope trace, a numeric readout, a toolpath or top-view inset, a cross-section). Prefer engineering views: cross-section, side or front view, top view of a board; a schematic only when the project is a circuit. Real subject matter, drawn from the writeup, e.g. a stator with phase-lit windings beside a three-phase current scope; a gantry front view synced to a pocketing toolpath inset; a distribution board with current pulses running down each fused channel.`,
+    `2. Concept: pick ONE recognizable picture of what the project physically is or does, plus at most one supporting element (a scope trace, a numeric readout, a toolpath or top-view inset, a cross-section). Prefer engineering views: cross-section, side or front view, top view of a board; a schematic only when the project is a circuit. Real subject matter, drawn from the writeup, e.g. a stator with phase-lit windings beside a three-phase current scope; a gantry front view synced to a pocketing toolpath inset; a distribution board with current pulses running down each fused channel.`,
     `3. Layout: plan the grid before drawing. Main object on the left ~40 columns, supporting element on the right, short labels on row 0 and rows 23-25, a 1-cell margin. Rows 0-3 x columns 0-10 stay blank (the card's number badge covers them), so start any row-0 label at column 12 or later.`,
     `4. Draw the base: everything that does not move, drawn once. Mixed drawing language. Density fills for solids with the ramp " .:-=+*#%@", slope characters for outlines (- | / \\ _ chosen by slope), boxes (+--+, |) for panels and insets. Cells are twice as tall as wide, so a circle needs twice as many columns as rows; keep circles round and identical between frames. Roughly 20-45% of cells non-space, no solid blobs. Readable at ~330 px wide: at most about three concurrent curves, small features at least two cells wide.`,
-    `5. Animate with patches: each frame lists the patches (row, column, text) that draw the moving parts, readouts and cursors for that step over the base; the base itself never changes, so the outline cannot drift. Patches include spaces where they need to erase base characters (e.g. a rotor region redrawn each step). ONE moving idea, shown exactly, as if driven by t = frame/frameCount so the loop is seamless: rotations by whole symmetry steps, sawtooth sweeps (a cursor or tool crossing a plot), phase-shifted pulses travelling along real current or signal paths, a level that fills and resets. Every frame is a distinct step through the loop (no repeated or back-and-forth frames) and differs visibly from the previous one (typically 20-90 changed characters). The supporting element changes in step with the main motion, showing cause and effect: a scope cursor sweeping as the rotor turns, a readout counting up with the angle or progress, a toolpath being traced as the tool cuts, a level filling as charge flows. ${MIN_FRAMES}-${MAX_FRAMES} frames at 6-12 fps.`,
+    `5. Animate with patches: each frame lists the patches (row, column, text) that draw the moving parts, readouts and cursors for that step over the base; the base itself never changes, so the outline cannot drift. Patches include spaces where they need to erase base characters (e.g. a rotor region redrawn each step). ONE moving idea, shown exactly, as if driven by t = frame/frameCount so the loop is seamless: rotations by whole symmetry steps, sawtooth sweeps (a cursor or tool crossing a plot), phase-shifted pulses traveling along real current or signal paths, a level that fills and resets. Every frame is a distinct step through the loop (no repeated or back-and-forth frames) and differs visibly from the previous one (typically 20-90 changed characters). The supporting element changes in step with the main motion, showing cause and effect: a scope cursor sweeping as the rotor turns, a readout counting up with the angle or progress, a toolpath being traced as the tool cuts, a level filling as charge flows. ${MIN_FRAMES}-${MAX_FRAMES} frames at 6-12 fps.`,
     `6. Labels: short CAPS micro-labels naming only components and processes from the writeup (e.g. "HALL SENSORS A-C", "LINEAR GUIDES", "OUTPUT STAGE"). Part numbers are fine when the writeup names them. Never invent specs, part numbers or values. Readouts may show real numbers derived from the animation itself (e.g. "THETA_E 077", "54%").`,
-    `7. Accent: mark a patch accent=true to draw its characters in the accent colour. Accent only what is live: the energised winding, the current pulse, the active die, the tool tip, the cursor. Typically 5-40 cells, moving with the animation.`,
+    `7. Accent: mark a patch accent=true to draw its characters in the accent color. Accent only what is live: the energized winding, the current pulse, the active die, the tool tip, the cursor. Typically 5-40 cells, moving with the animation.`,
     ``,
     `SELF-REVIEW before answering:`,
-    `- Someone who knows the project recognises it without reading the title.`,
+    `- Someone who knows the project recognizes it without reading the title.`,
     `- Every frame is visibly different, the loop has no jump, and the object's outline stays put.`,
     `- Circles and arcs look round; nothing is clipped at the grid edge; the badge corner is clear.`,
     `- The supporting element (scope, readout, inset) moves in step with the main object.`,
@@ -150,7 +150,7 @@ export function prompt(p: Article, refs: string[]) {
     `GRID: the base is exactly ${ART_ROWS} rows by ${ART_COLS} columns (row 0-${ART_ROWS - 1}, column 0-${ART_COLS - 1}); pad rows with spaces. Printable ASCII only (0x20-0x7E), no tabs. No border around the whole canvas, no terminal window, no Matrix-style rain.`,
     ``,
     refs.length
-      ? `STYLE REFERENCES (reviewed scenes from this site, shown as two complete frames each with an accent mask where '#' is the accent; match their drawing language, density, labelling, accent use and motion, not their subjects):\n\n${refs.join("\n\n")}`
+      ? `STYLE REFERENCES (reviewed scenes from this site, shown as two complete frames each with an accent mask where '#' is the accent; match their drawing language, density, labeling, accent use and motion, not their subjects):\n\n${refs.join("\n\n")}`
       : "",
   ].join("\n");
 }

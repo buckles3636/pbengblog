@@ -8,7 +8,7 @@ export type Playback = {
   src?: string;
   frames?: string[];
   accents?: string[];
-  /** "hover": animate while the nearest [data-art-host] is hovered or focused, or centred on
+  /** "hover": animate while the nearest [data-art-host] is hovered or focused, or centered on
    *  a touch screen. "visible": animate while on screen. */
   mode: "hover" | "visible";
 };
@@ -26,7 +26,7 @@ const SCENE_MS = 10400;
 const CYCLE_MS = SCENE_MS + 6800;
 const DISSOLVE_MS = 1240;
 // On touch screens a card shows its photo after sitting this much in view for this long.
-const CENTRED = 0.85;
+const CENTERED = 0.85;
 const REVEAL_DELAY_MS = 700;
 
 const cache = new Map<string, Promise<Frames>>();
@@ -137,7 +137,7 @@ export function playArt(elements: ArtElements, playback: Playback) {
   const touch = matchMedia("(hover: none)");
   let scale = 1;
   let visible = false;
-  let wanted = mode === "visible"; // Hovered, focused or centred.
+  let wanted = mode === "visible"; // Hovered, focused or centered.
   let photoPhase = false;
   let cycleTimer = 0;
   let revealTimer = 0;
@@ -205,15 +205,15 @@ export function playArt(elements: ArtElements, playback: Playback) {
     ([entry]) => {
       visible = entry.isIntersecting;
       if (!visible) stopCycle();
-      const centred = entry.intersectionRatio > CENTRED;
+      const centered = entry.intersectionRatio > CENTERED;
       if (mode === "hover" && touch.matches) {
-        if (!photo) wanted = centred;
-        else if (centred) revealLater();
+        if (!photo) wanted = centered;
+        else if (centered) revealLater();
         else cancelReveal();
       }
       update();
     },
-    { threshold: [0, CENTRED] },
+    { threshold: [0, CENTERED] },
   );
   const fit = () => {
     scale = fitGrid(elements);

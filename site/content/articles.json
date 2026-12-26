@@ -410,7 +410,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Put a glass-fibre spacer under the load cell",
+            "text": "Put a glass-fiber spacer under the load cell",
             "styles": {}
           }
         ]
@@ -823,7 +823,7 @@
     "id": "00000000-0000-4000-8000-000000000005",
     "slug": "reflow-hot-plate",
     "title": "Reflow hot plate",
-    "summary": "A 400 W aluminium plate that follows a solder profile to within 4 °C.",
+    "summary": "A 400 W aluminum plate that follows a solder profile to within 4 °C.",
     "category": "Demo",
     "tags": [
       {
@@ -872,7 +872,7 @@
         "content": [
           {
             "type": "text",
-            "text": "The plate is 120 × 120 × 8 mm of aluminium, 0.31 kg. Without losses it heats at",
+            "text": "The plate is 120 × 120 × 8 mm of aluminum, 0.31 kg. Without losses it heats at",
             "styles": {}
           }
         ]
@@ -1638,7 +1638,7 @@
           },
           {
             "type": "text",
-            "text": ", colour and fonts at the top of ",
+            "text": ", color and fonts at the top of ",
             "styles": {}
           },
           {

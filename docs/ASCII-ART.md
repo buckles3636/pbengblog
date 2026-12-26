@@ -12,12 +12,12 @@ Rules, checked by `npm test`: 26 rows of 72 printable ASCII characters, 1–48 f
 
 ## Draw a scene
 
-1. Read the article and its photos. Pick one recognisable view and one moving idea.
+1. Read the article and its photos. Pick one recognizable view and one moving idea.
 2. Add a function that draws frame `i` of `n` on a `Canvas` (`scripts/art/raster.ts`). One world unit is a column; a row is two units, so circles stay round. Drive motion from `i / n` so the loop has no seam.
 3. `npm run art -- --preview <slug>` writes the JSON and prints two frames.
 4. Check it on a card at 1440 and 390 px.
 
-- [ ] Recognisable without the title; readable at 330 px wide.
+- [ ] Recognizable without the title; readable at 330 px wide.
 - [ ] Every frame differs, outlines stay still, the loop does not jump.
 - [ ] Accent only on the live part, about 5–40 cells.
 - [ ] Labels come from the article. No invented parts or values.

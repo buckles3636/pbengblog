@@ -6,7 +6,7 @@ import {
   ART_ROWS,
   assessArt,
   fallbackArt,
-  normaliseFrame,
+  normalizeFrame,
   validateArt,
 } from "../shared/ascii-art";
 import { styleProblems, toArt } from "../scripts/art/checks";
@@ -29,7 +29,7 @@ test("fallback artwork is valid for any title", () => {
   assert.deepEqual(validateArt(art), []);
 });
 
-test("untrusted output is rejected or normalised", () => {
+test("untrusted output is rejected or normalized", () => {
   assert.ok(
     validateArt({
       version: 1,
@@ -48,10 +48,10 @@ test("untrusted output is rejected or normalised", () => {
     rows: ART_ROWS,
     fps: 8,
     concept: "",
-    frames: ["é".repeat(5)].map(normaliseFrame),
+    frames: ["é".repeat(5)].map(normalizeFrame),
   };
   assert.ok(validateArt(html).some((p) => p.includes("non-ASCII")));
-  const frame = normaliseFrame("abc\r\n\tdef");
+  const frame = normalizeFrame("abc\r\n\tdef");
   assert.equal(frame.split("\n").length, ART_ROWS);
   assert.ok(frame.split("\n").every((l) => l.length === ART_COLS));
   const blank = {
@@ -62,7 +62,7 @@ test("untrusted output is rejected or normalised", () => {
     fps: 8,
     concept: "",
     source: "procedural" as const,
-    frames: Array(10).fill(normaliseFrame("")),
+    frames: Array(10).fill(normalizeFrame("")),
   };
   assert.ok(assessArt(blank).length);
 });
@@ -82,9 +82,9 @@ test("a model answer is clipped to the grid and checked against the writeup", ()
   assert.equal(art.fps, 12);
   assert.ok(art.frames[0].split("\n")[3].endsWith("XY"));
   const label = { row: 5, col: 20, text: "NE555", accent: false };
-  const labelled = toArt("test", { ...answer, frames: [{ patches: [label] }] }, "openai:test");
+  const labeled = toArt("test", { ...answer, frames: [{ patches: [label] }] }, "openai:test");
   const invented = (source: string) =>
-    styleProblems(labelled, source).some((problem) => problem.includes("NE555"));
+    styleProblems(labeled, source).some((problem) => problem.includes("NE555"));
   assert.ok(invented("A motor driver"));
   assert.ok(!invented("A motor driver with an NE555"));
 });

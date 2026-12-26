@@ -41,12 +41,12 @@ Setup prints the editor's address and where the password is. The website is on h
 
 ## Make it yours
 
-The site looks like a technical drawing: one colour of ink on paper, and a drawn box around what matters now. Change that one colour and everything follows, in both themes and in the editor.
+The site looks like a technical drawing: one color of ink on paper, and a drawn box around what matters now. Change that one color and everything follows, in both themes and in the editor.
 
 | Change                                                                      | Where                                           |
 | --------------------------------------------------------------------------- | ----------------------------------------------- |
-| Colour: `--brand`. Fonts, corners, widths                                   | top of `site/theme.css`                         |
-| Demo pictures in that colour                                                | `npx tsx site/content/figures.ts`               |
+| Color: `--brand`. Fonts, corners, widths                                    | top of `site/theme.css`                         |
+| Demo pictures in that color                                                 | `npx tsx site/content/figures.ts`               |
 | Name, links, intro and its boxed words (`mark`), browser bar (`themeColor`) | `site/config.ts`                                |
 | Font files                                                                  | `site/fonts.ts`                                 |
 | Icon, images                                                                | `site/public/`                                  |

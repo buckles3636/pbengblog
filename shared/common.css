@@ -7,7 +7,7 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-/* Highlighted text; the skin gives it a colour. */
+/* Highlighted text; the skin gives it a color. */
 mark {
   background: none;
   color: inherit;

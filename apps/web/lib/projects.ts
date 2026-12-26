@@ -51,7 +51,7 @@ export type ProjectSummary = {
   art?: Art;
 };
 
-function summarise(p: (typeof posts)[number]): ProjectSummary {
+function summarize(p: (typeof posts)[number]): ProjectSummary {
   const status = articleStatus(p);
   const cover = safeUrl(p.cover, true);
   return {
@@ -73,7 +73,7 @@ function summarise(p: (typeof posts)[number]): ProjectSummary {
   };
 }
 
-export const projectSummaries = projects.map(summarise);
+export const projectSummaries = projects.map(summarize);
 export const findPost = (slug: string) => posts.find((p) => p.slug === slug);
 
 export function searchIndex() {

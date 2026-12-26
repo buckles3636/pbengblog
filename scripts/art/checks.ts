@@ -1,5 +1,5 @@
 // Turns an untrusted model answer into an art file and checks it against the brief.
-import { ART_COLS, ART_ROWS, normaliseFrame, type ArtFile } from "../../shared/ascii-art";
+import { ART_COLS, ART_ROWS, normalizeFrame, type ArtFile } from "../../shared/ascii-art";
 import { MAX_FRAMES, MIN_FRAMES } from "./brief";
 
 type Patch = { row: number; col: number; text: string; accent: boolean };
@@ -12,7 +12,7 @@ export type Answer = {
   frames: { patches: Patch[] }[];
 };
 
-const clean = (f: unknown) => normaliseFrame(String(f ?? "").replace(/[^\x20-\x7e\n]/g, " "));
+const clean = (f: unknown) => normalizeFrame(String(f ?? "").replace(/[^\x20-\x7e\n]/g, " "));
 
 export function toArt(slug: string, raw: Answer, source: ArtFile["source"]): ArtFile {
   // The model output is untrusted: coerce types, clip patches to the grid, then validate.

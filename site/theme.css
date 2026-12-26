@@ -1,15 +1,15 @@
-/* Skin: a technical drawing. One colour of ink on paper, and a drawn box around what matters now.
+/* Skin: a technical drawing. One color of ink on paper, and a drawn box around what matters now.
    Loaded last. site/editor.css imports this file, so a change here reaches the editor too. */
 :root {
   /* Yours to change */
-  --brand: #1f5fe0; /* any colour; everything below and the demo's pictures are made from it */
+  --brand: #1f5fe0; /* any color; everything below and the demo's pictures are made from it */
   --sans: "Atkinson Hyperlegible Next Variable", "Skin Fallback", system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --radius: 5px;
   --max: 1280px; /* page width */
   --column: 680px; /* reading width */
 
-  /* Made from --brand: light, dark. Lightness is fixed, so contrast holds for any colour. */
+  /* Made from --brand: light, dark. Lightness is fixed, so contrast holds for any color. */
   --bg: light-dark(
     oklch(from var(--brand) 0.987 calc(c * 0.03) h),
     oklch(from var(--brand) 0.213 calc(c * 0.25) h)
@@ -552,7 +552,7 @@ body:not(.editor-app) {
     border-bottom: 0;
     border-radius: var(--radius);
   }
-  .search-results [aria-selected="true"] a {
+  .search-results a[aria-selected="true"] {
     background: var(--hover);
     color: var(--ink);
   }
@@ -581,7 +581,7 @@ body:not(.editor-app) {
     padding-inline: 20px;
   }
 
-  /* Article: one centred column, contents in the margin */
+  /* Article: one centered column, contents in the margin */
   .crumbs,
   .doc-head,
   .doc-body:not(.has-toc),
