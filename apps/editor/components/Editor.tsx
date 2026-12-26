@@ -21,6 +21,8 @@ import { en } from "@blocknote/core/locales";
 import "@blocknote/mantine/style.css";
 import type { Block } from "../../../shared/content";
 import { useDarkTheme } from "../../../shared/ThemeToggle";
+import { uploadMedia } from "../lib/api";
+
 const schema = BlockNoteSchema.create().extend({
   blockSpecs: { mathBlock: createReactMathBlockSpec() },
   inlineContentSpecs: { math: createReactInlineMathSpec() },
@@ -44,17 +46,7 @@ export default function Editor({
     schema,
     dictionary: { ...en, math: locales.en },
     initialContent: blocks.length ? (blocks as any) : undefined,
-    uploadFile: async (file) => {
-      const form = new FormData();
-      form.append("file", file);
-      const response = await fetch("/api/uploads", {
-        method: "POST",
-        body: form,
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
-      return data.url;
-    },
+    uploadFile: (file) => uploadMedia(file),
   });
   return (
     <BlockNoteView

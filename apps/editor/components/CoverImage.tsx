@@ -1,6 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { safeUrl } from "../../../shared/content";
+import { uploadMedia } from "../lib/api";
+
 export default function CoverImage({
   value,
   onChange,
@@ -25,16 +27,7 @@ export default function CoverImage({
     setUploading(true);
     onUploading(true);
     try {
-      const form = new FormData();
-      form.append("file", file);
-      const response = await fetch("/api/uploads", {
-        method: "POST",
-        body: form,
-        signal: AbortSignal.timeout(120000),
-      });
-      const data = await response.json();
-      if (!response.ok) throw Error(data.error || "Image upload failed.");
-      onChange(data.url);
+      onChange(await uploadMedia(file, AbortSignal.timeout(120000)));
     } catch (error) {
       setError(
         (error as Error).name === "TimeoutError" ? "Upload timed out." : (error as Error).message,

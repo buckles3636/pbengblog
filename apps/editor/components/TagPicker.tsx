@@ -2,16 +2,8 @@
 import { tagStyle } from "../../../shared/tag-colors";
 import { useEffect, useState } from "react";
 import type { Tag } from "../../../shared/content";
-async function request(url: string, method = "GET", body?: unknown): Promise<any> {
-  const response = await fetch(url, {
-    method,
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = await response.json();
-  if (!response.ok) throw Error(data.error || "Unable to update tags");
-  return data;
-}
+import { api } from "../lib/api";
+
 export default function TagPicker({
   selected,
   onChange,
@@ -21,15 +13,15 @@ export default function TagPicker({
   onChange: (tags: Tag[]) => void;
   disabled?: boolean;
 }) {
-  const [tags, setTags] = useState<Tag[]>([]),
-    [name, setName] = useState(""),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [renameId, setRenameId] = useState(""),
-    [rename, setRename] = useState("");
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [renameId, setRenameId] = useState("");
+  const [rename, setRename] = useState("");
   async function load() {
     try {
-      setTags(await request("/api/tags"));
+      setTags(await api("/api/tags"));
       setError("");
     } catch (e) {
       setError((e as Error).message);
@@ -42,7 +34,7 @@ export default function TagPicker({
   async function create() {
     setBusy(true);
     try {
-      const tag: Tag = await request("/api/tags", "POST", { name });
+      const tag: Tag = await api("/api/tags", "POST", { name });
       await load();
       if (!selectedIds.has(tag.id)) onChange([...selected, tag]);
       setName("");
@@ -57,7 +49,7 @@ export default function TagPicker({
     if (!old) return;
     setBusy(true);
     try {
-      const tag: Tag = await request(`/api/tags/${old.id}`, "PUT", {
+      const tag: Tag = await api(`/api/tags/${old.id}`, "PUT", {
         name: rename,
         previousName: old.name,
       });

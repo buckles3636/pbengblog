@@ -1,311 +1,80 @@
 "use client";
 import dynamic from "next/dynamic";
-import { createPortal } from "react-dom";
-import HistoryPanel, { type Revision } from "./HistoryPanel";
-import { publicationActive, type PublicationStatus } from "../../../shared/publication";
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  articleStatus,
-  headings,
-  PROJECT_STATUS_LABELS,
-  PROJECT_STATUSES,
-  type Post,
-  type Block,
-  type ProjectStatus,
-} from "../../../shared/content";
+import { useMemo, useState } from "react";
 import { site } from "../../../site/config";
 import ArticleContent from "../../../shared/ArticleContent";
+import { headings, type Block, type Post } from "../../../shared/content";
 import HeadingOutline from "../../../shared/HeadingOutline";
-import TagPicker from "./TagPicker";
-import CoverImage from "./CoverImage";
+import { publicationActive } from "../../../shared/publication";
+import { signOut } from "../lib/api";
+import { useDrafts } from "../lib/use-drafts";
+import { usePublishing } from "../lib/use-publishing";
+import ArticleFields from "./ArticleFields";
+import ArticleLibrary from "./ArticleLibrary";
+import HistoryPanel, { type Revision } from "./HistoryPanel";
 import PublicationNotice from "./PublicationNotice";
+import SessionActions from "./SessionActions";
+
 const Editor = dynamic(() => import("./Editor"), {
   ssr: false,
   loading: () => <p>Loading…</p>,
 });
-async function api(url: string, method = "GET", body?: unknown) {
-  const res = await fetch(url, {
-    method,
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error ?? "Request failed");
-  return data;
-}
+
 export default function Workspace() {
-  const [posts, setPosts] = useState<Post[]>([]),
-    [post, setPost] = useState<Post | null>(null),
-    [status, setStatus] = useState("Loading…"),
-    [error, setError] = useState(""),
-    [preview, setPreview] = useState(false),
-    [tagFilter, setTagFilter] = useState(""),
-    [search, setSearch] = useState(""),
-    [publication, setPublication] = useState<PublicationStatus | null>(null),
-    [publicationError, setPublicationError] = useState(""),
-    [sessionActions, setSessionActions] = useState<HTMLElement | null>(null),
-    [busy, setBusy] = useState(false),
-    [coverUploading, setCoverUploading] = useState(false),
-    [editorKey, setEditorKey] = useState(0),
-    [historyOpen, setHistoryOpen] = useState(false);
-  const current = useRef<Post | null>(null),
-    dirty = useRef(false),
-    saving = useRef(false),
-    changeCounter = useRef(0),
-    publishStarting = useRef(false),
-    publishRequest = useRef<{ key: string; id: string } | null>(null);
-  function select(p: Post) {
-    if (dirty.current && !window.confirm("Unsaved changes remain. Leave this draft?")) return;
-    current.current = p;
-    dirty.current = false;
-    setPost(p);
-    setPreview(false);
-    setHistoryOpen(false);
-    setError("");
-    setStatus(`Saved · revision ${p.version}`);
-    setEditorKey((k) => k + 1);
-  }
-  function change(patch: Partial<Post>) {
-    if (!current.current) return;
-    current.current = { ...current.current, ...patch };
-    dirty.current = true;
-    changeCounter.current++;
-    setPost(current.current);
-    setStatus("Unsaved changes");
-  }
-  async function save() {
-    if (!current.current || saving.current) return null;
-    saving.current = true;
-    setBusy(true);
-    const p = current.current,
-      counter = changeCounter.current;
-    try {
-      const saved = (await api(`/api/posts/${p.id}`, "PUT", p)) as Post;
-      if (current.current?.id === p.id) {
-        current.current =
-          counter === changeCounter.current
-            ? saved
-            : { ...current.current, version: saved.version };
-        dirty.current = counter !== changeCounter.current;
-        setPost(current.current);
-        setStatus(dirty.current ? "Unsaved changes" : `Saved · revision ${saved.version}`);
-      }
-      setPosts((items) => items.map((item) => (item.id === saved.id ? saved : item)));
-      setError("");
-      return saved;
-    } catch (e) {
-      setError((e as Error).message);
-      setStatus("Save failed — draft remains in this tab");
-      return null;
-    } finally {
-      saving.current = false;
-      setBusy(false);
-    }
-  }
-  useEffect(() => {
-    api("/api/posts")
-      .then((items) => {
-        setPosts(items);
-        if (items[0]) select(items[0]);
-        else setStatus("No articles");
-      })
-      .catch((e) => {
-        setError(e.message);
-        setStatus("Unable to load posts");
-      });
-    const interval = setInterval(() => {
-      if (dirty.current && !saving.current) void save();
-    }, 5000);
-    const before = (e: BeforeUnloadEvent) => {
-      if (dirty.current) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", before);
-    return () => {
-      clearInterval(interval);
-      window.removeEventListener("beforeunload", before);
-    };
-  }, []);
-  async function refreshPublication() {
-    const value = (await api("/api/publications")) as PublicationStatus;
-    setPublication(value);
-    setPublicationError("");
-  }
-  useEffect(() => {
-    setSessionActions(document.getElementById("editor-session-actions"));
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
-    async function poll() {
-      try {
-        const value = (await api("/api/publications")) as PublicationStatus;
-        if (!stopped) {
-          setPublication(value);
-          setPublicationError("");
-        }
-      } catch {
-        if (!stopped) setPublicationError("Unable to check publishing progress. Reconnecting…");
-      }
-      if (!stopped) timer = setTimeout(poll, 4000);
-    }
-    void poll();
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }, []);
-  async function restoreRevision(revision: Revision) {
-    if (
-      !current.current ||
-      !window.confirm(
-        `Restore revision ${revision.version} as a new draft? Existing revisions will be kept.`,
-      )
-    )
-      return;
-    if (dirty.current) {
-      await save();
-      if (dirty.current) return;
-    }
-    const latest = current.current;
-    change({
-      ...revision.snapshot,
-      tags: revision.snapshot.tags || [],
-      id: latest.id,
-      version: latest.version,
-      published: latest.published,
-    });
-    setEditorKey((key) => key + 1);
-    setPreview(false);
-    if (await save()) setHistoryOpen(false);
-  }
-  async function openIdeas() {
-    if (dirty.current) {
-      await save();
-      if (dirty.current) return;
-    }
-    window.location.assign("/ideas");
-  }
-  async function logout() {
-    if (dirty.current) {
-      await save();
-      if (dirty.current) return;
-    }
-    try {
-      await api("/api/auth/logout", "POST");
-      window.location.assign("/login");
-    } catch (error) {
-      setError((error as Error).message);
-    }
-  }
-  async function create() {
-    setBusy(true);
-    try {
-      const p = await api("/api/posts", "POST", {
-        title: "Untitled project",
-        slug: `project-${crypto.randomUUID().slice(0, 8)}`,
-        summary: "",
-        category: "Projects",
-        cover: "",
-        blocks: [],
-        status: "progress",
-      });
-      setPosts((items) => [p, ...items]);
-      select(p);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function publish() {
-    if (publishStarting.current) return;
-    publishStarting.current = true;
-    try {
-      const p = dirty.current ? await save() : current.current;
-      if (!p || dirty.current) return;
-      setBusy(true);
-      setError("");
-      if (publication?.enabled) {
-        const key = `${p.id}:${p.version}`;
-        if (publishRequest.current?.key !== key)
-          publishRequest.current = { key, id: crypto.randomUUID() };
-        const result = await api("/api/publications", "POST", {
-          postId: p.id,
-          version: p.version,
-          requestId: publishRequest.current.id,
-        });
-        publishRequest.current = null;
-        setPublication((value) => (value ? { ...value, job: result.job } : value));
-        const { published: _published, notionId: _notionId, ...snapshot } = p;
-        if (current.current?.id === p.id) {
-          current.current = { ...current.current, published: snapshot };
-          setPost(current.current);
-        }
-        setPosts((items) =>
-          items.map((item) => (item.id === p.id ? { ...item, published: snapshot } : item)),
-        );
-      } else {
-        const saved = await api(`/api/posts/${p.id}/publish`, "POST", {
-          version: p.version,
-        });
-        if (current.current?.id === p.id) {
-          current.current = { ...current.current, published: saved.published };
-          setPost(current.current);
-        }
-        setPosts((items) =>
-          items.map((item) => (item.id === p.id ? { ...item, published: saved.published } : item)),
-        );
-        setStatus("Snapshot saved");
-      }
-    } catch (error) {
-      setError((error as Error).message);
-      void refreshPublication().catch(() => {});
-    } finally {
-      setBusy(false);
-      publishStarting.current = false;
-    }
-  }
-  const filteredPosts = posts.filter((p) => {
-    const query = search.trim().toLocaleLowerCase();
-    const haystack = [p.title, p.summary, ...(p.tags || []).map((tag) => tag.name)]
-      .join(" ")
-      .toLocaleLowerCase();
-    return (
-      (!tagFilter || p.tags?.some((tag) => tag.id === tagFilter)) &&
-      (!query || haystack.includes(query))
-    );
-  });
+  const drafts = useDrafts();
+  const { publication, offline, publish } = usePublishing(drafts);
+  const [preview, setPreview] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const { post, error } = drafts;
+  const busy = drafts.busy || uploading;
+  const deploying = publicationActive(publication?.job || null);
+  const canPublish =
+    publication && !offline && (!publication.enabled || (publication.available && !deploying));
   const blocks = post?.blocks;
   const outline = useMemo(() => headings(blocks ?? []), [blocks]);
-  const deploymentBusy = publicationActive(publication?.job || null);
+
+  // A field may answer late, after another article was opened; that answer is dropped.
+  function change(patch: Partial<Post>) {
+    if (drafts.current.current?.id === post?.id) drafts.change(patch);
+  }
+  function showEditor() {
+    setPreview(false);
+    setHistoryOpen(false);
+  }
+  async function restore(revision: Revision) {
+    if (await drafts.restore(revision)) showEditor();
+  }
+  async function openIdeas() {
+    if (await drafts.settle()) window.location.assign("/ideas");
+  }
+  async function leave() {
+    if (await drafts.settle()) await signOut().catch((e) => drafts.setError(e.message));
+  }
+
   return (
     <>
-      {sessionActions &&
-        createPortal(
-          <>
-            {publication?.siteUrl && (
-              <a
-                className="website-link"
-                href={publication.siteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View website
-              </a>
-            )}
-            <button className="sign-out" onClick={logout} disabled={busy || coverUploading}>
-              Sign out
-            </button>
-          </>,
-          sessionActions,
+      <SessionActions>
+        {publication?.siteUrl && (
+          <a
+            className="website-link"
+            href={publication.siteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View website
+          </a>
         )}
+        <button className="sign-out" onClick={leave} disabled={busy}>
+          Sign out
+        </button>
+      </SessionActions>
       {!site.ideasUrl && (
         <nav className="workspace-tabs" aria-label="Workspace">
           <a href="/" aria-current="page">
             Articles
           </a>
-          <button disabled={busy || coverUploading} onClick={openIdeas}>
+          <button disabled={busy} onClick={openIdeas}>
             Project ideas
           </button>
         </nav>
@@ -315,10 +84,10 @@ export default function Workspace() {
           <h1>Articles</h1>
         </div>
         <span className="save-status" role="status">
-          {status}
+          {drafts.status}
         </span>
       </div>
-      <PublicationNotice publication={publication} error={publicationError} />
+      <PublicationNotice publication={publication} error={offline} />
       {error && (
         <p className="error" role="alert">
           {error}{" "}
@@ -330,109 +99,30 @@ export default function Workspace() {
         </p>
       )}
       <div className="editor-layout">
-        <aside className="post-list" aria-label="Article library">
-          <div className="library-heading">
-            <h2>Library</h2>
-            <span>{posts.length}</span>
-          </div>
-          <div className="sidebar-tools">
-            <button className="primary" onClick={create} disabled={busy || coverUploading}>
-              ＋ New article
-            </button>
-            <label className="article-search">
-              Search articles
-              <input
-                type="search"
-                placeholder="Search articles…"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </label>
-            <label>
-              Tags
-              <select
-                aria-label="Filter by tag"
-                value={tagFilter}
-                onChange={(e) => setTagFilter(e.target.value)}
-              >
-                <option value="">All tags</option>
-                {[...new Map(posts.flatMap((p) => p.tags ?? []).map((t) => [t.id, t])).values()]
-                  .sort((a, b) => a.name.localeCompare(b.name))
-                  .map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          </div>
-          <p className="article-count">
-            {filteredPosts.length} {filteredPosts.length === 1 ? "article" : "articles"}
-          </p>
-          <div className="article-list">
-            {filteredPosts.map((p) => (
-              <button
-                key={p.id}
-                className={post?.id === p.id ? "selected" : ""}
-                aria-pressed={post?.id === p.id}
-                onClick={() => select(p)}
-                disabled={busy || coverUploading}
-              >
-                {p.title}
-                <small>
-                  {p.published
-                    ? p.version > p.published.version
-                      ? "Unpublished changes"
-                      : "Saved"
-                    : "Draft"}
-                  {p.entryDate ? ` · ${p.entryDate}` : ""}
-                </small>
-              </button>
-            ))}
-            {!filteredPosts.length && (
-              <div className="sidebar-empty">
-                <p>No articles match your search.</p>
-                <button
-                  onClick={() => {
-                    setSearch("");
-                    setTagFilter("");
-                  }}
-                >
-                  Clear filters
-                </button>
-              </div>
-            )}
-          </div>
-        </aside>
+        <ArticleLibrary
+          posts={drafts.posts}
+          selected={post?.id}
+          disabled={busy}
+          onSelect={(next) => drafts.select(next) && showEditor()}
+          onCreate={async () => (await drafts.create()) && showEditor()}
+        />
         <section className="document-panel">
           {post ? (
             <>
               <div className="toolbar">
-                <button onClick={() => void save()} disabled={busy || coverUploading}>
+                <button onClick={() => void drafts.save()} disabled={busy}>
                   Save draft
                 </button>
-                <button onClick={() => setPreview((p) => !p)}>
-                  {preview ? "Edit" : "Preview"}
-                </button>
-                <button
-                  onClick={publish}
-                  disabled={
-                    busy ||
-                    coverUploading ||
-                    !publication ||
-                    !!publicationError ||
-                    (publication.enabled && (!publication.available || deploymentBusy))
-                  }
-                  className="primary"
-                >
-                  {publication?.enabled
-                    ? deploymentBusy
+                <button onClick={() => setPreview(!preview)}>{preview ? "Edit" : "Preview"}</button>
+                <button onClick={publish} disabled={busy || !canPublish} className="primary">
+                  {!publication?.enabled
+                    ? "Save snapshot"
+                    : deploying
                       ? "Publishing…"
-                      : "Publish to website"
-                    : "Save snapshot"}
+                      : "Publish to website"}
                 </button>
                 <button
-                  onClick={() => setHistoryOpen((open) => !open)}
+                  onClick={() => setHistoryOpen(!historyOpen)}
                   aria-expanded={historyOpen}
                   aria-controls="revision-history"
                 >
@@ -443,101 +133,29 @@ export default function Workspace() {
                 <HistoryPanel
                   postId={post.id}
                   version={post.version}
-                  busy={busy || coverUploading}
-                  onRestore={restoreRevision}
+                  busy={busy}
+                  onRestore={restore}
                   onClose={() => setHistoryOpen(false)}
                 />
               )}
               <div className="document-content">
-                <div className="article-intro">
-                  <label className="wide">
-                    Article title
-                    <input value={post.title} onChange={(e) => change({ title: e.target.value })} />
-                  </label>
-                  <label className="wide">
-                    Short description
-                    <textarea
-                      value={post.summary}
-                      onChange={(e) => change({ summary: e.target.value })}
-                    />
-                  </label>
-                </div>
-                <label className="status-field">
-                  Status
-                  <select
-                    value={articleStatus(post)}
-                    onChange={(e) => change({ status: e.target.value as ProjectStatus })}
-                  >
-                    {PROJECT_STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {PROJECT_STATUS_LABELS[s]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <CoverImage
-                  key={post.id}
-                  value={post.cover}
-                  disabled={busy}
-                  onUploading={setCoverUploading}
-                  onChange={(cover) => {
-                    if (current.current?.id === post.id) change({ cover });
-                  }}
+                <ArticleFields
+                  post={post}
+                  busy={drafts.busy}
+                  uploading={uploading}
+                  onUploading={setUploading}
+                  onChange={change}
                 />
-                <details className="article-settings">
-                  <summary>
-                    <span>Article details</span>
-                  </summary>
-                  <div className="editor-meta">
-                    <label>
-                      URL slug
-                      <input value={post.slug} onChange={(e) => change({ slug: e.target.value })} />
-                    </label>
-                    <label>
-                      Category
-                      <input
-                        value={post.category}
-                        onChange={(e) => change({ category: e.target.value })}
-                      />
-                    </label>
-                    <label className="wide">
-                      Entry date
-                      <input
-                        value={post.entryDate ?? ""}
-                        placeholder="YYYY, YYYY-MM, or YYYY-MM-DD"
-                        aria-label="Entry date"
-                        onChange={(e) => change({ entryDate: e.target.value })}
-                      />
-                    </label>
-                  </div>
-                  <TagPicker
-                    key={post.id}
-                    selected={post.tags ?? []}
-                    onChange={(tags) => {
-                      if (current.current?.id === post.id) change({ tags });
-                    }}
-                    disabled={busy || coverUploading}
-                  />
-                </details>
                 <div className="writing-heading">
                   <h2>Body</h2>
                 </div>
                 {preview ? (
-                  <>
-                    <div className="preview-label">Draft preview</div>
-                    <h1>{post.title}</h1>
-                    <div className="article-grid">
-                      <div className="prose">
-                        <ArticleContent blocks={post.blocks} />
-                      </div>
-                      <HeadingOutline items={outline} />
-                    </div>
-                  </>
+                  <ArticlePreview post={post} outline={outline} />
                 ) : (
                   <div className="article-grid">
                     <div className="editing-area">
                       <Editor
-                        key={`${post.id}-${editorKey}`}
+                        key={`${post.id}-${drafts.editorKey}`}
                         blocks={post.blocks}
                         onChange={(blocks: Block[]) => change({ blocks })}
                       />
@@ -551,6 +169,21 @@ export default function Workspace() {
             <div className="empty">No article selected.</div>
           )}
         </section>
+      </div>
+    </>
+  );
+}
+
+function ArticlePreview({ post, outline }: { post: Post; outline: ReturnType<typeof headings> }) {
+  return (
+    <>
+      <div className="preview-label">Draft preview</div>
+      <h1>{post.title}</h1>
+      <div className="article-grid">
+        <div className="prose">
+          <ArticleContent blocks={post.blocks} />
+        </div>
+        <HeadingOutline items={outline} />
       </div>
     </>
   );

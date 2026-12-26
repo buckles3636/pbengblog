@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Post } from "../../../shared/content";
+import { api } from "../lib/api";
+
 export type Revision = { version: number; created_at: string; snapshot: Post };
 export default function HistoryPanel({
   postId,
@@ -22,12 +24,7 @@ export default function HistoryPanel({
     const controller = new AbortController();
     setLoading(true);
     setError("");
-    fetch(`/api/posts/${postId}/revisions`, { signal: controller.signal })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Unable to load history");
-        return data;
-      })
+    api<Revision[]>(`/api/posts/${postId}/revisions`, "GET", undefined, controller.signal)
       .then(setItems)
       .catch((error) => {
         if (!controller.signal.aborted) setError(error.message);
