@@ -23,14 +23,14 @@ Setup prints the editor's address and where the password is. The website is on h
 
 **Write.** Type `/` for headings, lists, tables, code and LaTeX equations. Paste images. Drafts save themselves.
 
-![Typing a sentence, adding an equation from the slash menu and pasting a picture](docs/images/write.webp)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/write-dark.webp"><img src="docs/images/write-light.webp" alt="Typing a sentence, adding an equation from the slash menu and pasting a picture"></picture>
 
-|                                                                                               |                                                                                   |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| **Publish.** One button builds the website and puts it online.                                | **Search.** `/` or Ctrl/Cmd-K searches every article.                             |
-| ![Publishing an article and following its progress](docs/images/publish.webp)                 | ![Searching for a word and opening a result](docs/images/search.webp)             |
-| **Filter.** By tag, status or text, as a gallery or an index.                                 | **Light and dark.** Follows the system until you choose.                          |
-| ![Filtering projects by tag and switching between gallery and index](docs/images/filter.webp) | ![Switching the website between its light and dark theme](docs/images/theme.webp) |
+|                                                                                                                                                                                                                         |                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Publish.** One button builds the website and puts it online.                                                                                                                                                          | **Search.** `/` or Ctrl/Cmd-K searches every article.                                                                                                                                                      |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/publish-dark.webp"><img src="docs/images/publish-light.webp" alt="Publishing an article and following its progress"></picture>                | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/search-dark.webp"><img src="docs/images/search-light.webp" alt="Searching for a word and opening a result"></picture>            |
+| **Filter.** By tag, status or text, as a gallery or an index.                                                                                                                                                           | **Light and dark.** Follows the system until you choose.                                                                                                                                                   |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/filter-dark.webp"><img src="docs/images/filter-light.webp" alt="Filtering projects by tag and switching between gallery and index"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/theme-dark.webp"><img src="docs/images/theme-light.webp" alt="Switching the website between its light and dark theme"></picture> |
 
 **Keep track.** Tags, revision history and a private list of project ideas.
 

@@ -78,7 +78,9 @@ class Clip {
       await this.hold(delay);
     }
   }
-  async save(name: string) {
+  /** `startAtEnd` opens the loop on its result, so it also works as a still. */
+  async save(name: string, startAtEnd = false) {
+    if (startAtEnd) this.frames.unshift(this.frames.pop()!);
     const file = path.join(out, `${name}.webp`);
     await sharp(
       this.frames.map((frame) => frame.image),
@@ -138,6 +140,7 @@ const text = (value: string) => [{ type: "text", text: value, styles: {} }];
 
 /** A new draft for the camera, opened in the editor. */
 async function draft(title: string, blocks: object[]) {
+  await db().query("DELETE FROM posts WHERE slug='belt-tension'");
   const context = await browser.newContext({ storageState: session });
   const response = await context.request.post(`${editor}/api/posts`, {
     headers: { Origin: editor },
@@ -171,16 +174,16 @@ async function paste(page: Page, name: string) {
 
 const wide = { width: 1000, height: 625 }; // half-width clips, 8:5
 
-const jobs: Record<string, () => Promise<void>> = {
-  async write() {
+const jobs: Record<string, (theme: Theme) => Promise<void>> = {
+  async write(theme) {
     await draft("Belt tension from its sound", [
       { id: "h", type: "heading", props: { level: 2 }, content: text("Method") },
       { id: "p", type: "paragraph", content: [] },
     ]);
-    const page = await open(`${editor}/`, 1180, 1500, "light", 1.5);
+    const page = await open(`${editor}/`, 1180, 1500, theme, 1.5);
     await page.locator(".bn-editor p").first().click();
     const heading = (await page.locator(".bn-editor h2").first().boundingBox())!;
-    const clip = new Clip(page, { x: heading.x - 70, y: heading.y - 30, width: 830, height: 470 });
+    const clip = new Clip(page, { x: heading.x - 70, y: heading.y - 30, width: 830, height: 440 });
     await clip.hold(500);
     await clip.type("Pluck the belt. Its pitch gives the tension:", 32);
     await page.keyboard.press("Enter");
@@ -202,11 +205,13 @@ const jobs: Record<string, () => Promise<void>> = {
     await page.locator('.bn-editor img[src^="/media/"]').waitFor();
     await page.waitForTimeout(500);
     await clip.hold(1800);
-    await clip.save("write");
+    await clip.save(`write-${theme}`, true);
+    await page.getByRole("button", { name: "Save draft" }).click(); // the publish clip shows it
+    await page.getByText("Saved · revision").waitFor();
     await page.context().close();
   },
-  async search() {
-    const page = await open(web, wide.width, wide.height, "light", 1.2);
+  async search(theme) {
+    const page = await open(web, wide.width, wide.height, theme, 1.2);
     const clip = new Clip(page, { x: 0, y: 0, ...wide });
     await clip.hold(900);
     await page.keyboard.press("Control+k");
@@ -221,11 +226,11 @@ const jobs: Record<string, () => Promise<void>> = {
     await page.waitForLoadState("load");
     await page.waitForTimeout(500);
     await clip.hold(1600);
-    await clip.save("search");
+    await clip.save(`search-${theme}`);
     await page.context().close();
   },
-  async filter() {
-    const page = await open(web, wide.width, 1000, "light", 1.2);
+  async filter(theme) {
+    const page = await open(web, wide.width, 1000, theme, 1.2);
     const { y } = (await page.locator("#projects").boundingBox())!;
     const clip = new Clip(page, { x: 0, y, ...wide });
     const button = (name: string) =>
@@ -235,20 +240,21 @@ const jobs: Record<string, () => Promise<void>> = {
     await clip.click(button("Index"), 1300);
     await clip.click(button("All"), 1300);
     await clip.click(button("Gallery"), 800);
-    await clip.save("filter");
+    await clip.save(`filter-${theme}`);
     await page.context().close();
   },
-  async theme() {
-    const page = await open(web, wide.width, 1000, "light", 1.2);
+  async theme(theme) {
+    const page = await open(web, wide.width, 1000, theme, 1.2);
     const clip = new Clip(page, { x: 0, y: 0, ...wide });
     await clip.hold(900);
     await clip.click(".theme-button", 2400);
     await clip.click(".theme-button", 1500);
-    await clip.save("theme");
+    await clip.save(`theme-${theme}`);
     await page.context().close();
   },
-  async publish() {
-    const page = await open(`${editor}/`, wide.width, wide.height, "light", 1.2);
+  async publish(theme) {
+    await db().query("DELETE FROM publication_jobs");
+    const page = await open(`${editor}/`, wide.width, wide.height, theme, 1.2);
     const clip = new Clip(page, { x: 0, y: 0, ...wide });
     const notice = page.locator(".publication-status");
     const step = async (state: string, message: string, delay: number) => {
@@ -261,21 +267,20 @@ const jobs: Record<string, () => Promise<void>> = {
     await step("building", "Building website from the saved publication", 1300);
     await step("deploying", "Deploying website", 1200);
     await step("succeeded", "Published to website", 2000);
-    await clip.save("publish");
+    await clip.save(`publish-${theme}`);
     await page.context().close();
   },
-  async hero() {
-    for (const theme of themes) {
-      const shot = async (url: string, width: number, height: number) => {
-        const page = await open(url, width, height, theme);
-        const image = (await page.screenshot()).toString("base64");
-        await page.context().close();
-        return `<img width="${width}" src="data:image/png;base64,${image}">`;
-      };
-      const home = await shot(web, 1280, 800);
-      const article = await shot(`${web}/bench-top-torque-sensor`, 390, 760);
-      const page = await open("about:blank", 1360, 900, theme, 1.5);
-      await page.setContent(`<style>
+  async hero(theme) {
+    const shot = async (url: string, width: number, height: number) => {
+      const page = await open(url, width, height, theme);
+      const image = (await page.screenshot()).toString("base64");
+      await page.context().close();
+      return `<img width="${width}" src="data:image/png;base64,${image}">`;
+    };
+    const home = await shot(web, 1280, 800);
+    const article = await shot(`${web}/bench-top-torque-sensor`, 390, 760);
+    const page = await open("about:blank", 1360, 900, theme, 1.5);
+    await page.setContent(`<style>
         body { margin: 0; }
         img { position: absolute; left: 10px; top: 10px; border-radius: 12px;
           box-shadow: 0 0 0 1px #80808060, 0 8px 24px #00000030; }
@@ -283,25 +288,22 @@ const jobs: Record<string, () => Promise<void>> = {
           box-shadow: 0 0 0 1px #80808080, 0 0 0 9px ${theme === "light" ? "#26272b" : "#000"},
             0 16px 40px #00000050; }
       </style>${home}${article}`);
-      await page.waitForTimeout(200);
-      await sharp(await page.screenshot({ omitBackground: true }))
-        .webp({ quality: 88 })
-        .toFile(path.join(out, `hero-${theme}.webp`));
-      await page.context().close();
-    }
+    await page.waitForTimeout(200);
+    await sharp(await page.screenshot({ omitBackground: true }))
+      .webp({ quality: 88 })
+      .toFile(path.join(out, `hero-${theme}.webp`));
+    await page.context().close();
   },
-  async editor() {
-    for (const theme of themes) {
-      const page = await open(`${editor}/`, 1280, 800, theme, 1.5);
-      await page.getByRole("button", { name: /Bench-top torque sensor/ }).click();
-      await page.locator(".cover-thumbnail img").waitFor();
-      await page.locator(".bn-editor").waitFor();
-      await page.waitForTimeout(600);
-      await sharp(await page.screenshot())
-        .webp({ quality: 88 })
-        .toFile(path.join(out, `editor-${theme}.webp`));
-      await page.context().close();
-    }
+  async editor(theme) {
+    const page = await open(`${editor}/`, 1280, 800, theme, 1.5);
+    await page.getByRole("button", { name: /Bench-top torque sensor/ }).click();
+    await page.locator(".cover-thumbnail img").waitFor();
+    await page.locator(".bn-editor").waitFor();
+    await page.waitForTimeout(600);
+    await sharp(await page.screenshot())
+      .webp({ quality: 88 })
+      .toFile(path.join(out, `editor-${theme}.webp`));
+    await page.context().close();
   },
 };
 
@@ -312,7 +314,7 @@ try {
   await signIn();
   const chosen = process.argv.slice(2);
   for (const [name, job] of Object.entries(jobs))
-    if (!chosen.length || chosen.includes(name)) await job();
+    if (!chosen.length || chosen.includes(name)) for (const theme of themes) await job(theme);
 } finally {
   await browser?.close();
   server.kill();

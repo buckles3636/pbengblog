@@ -102,7 +102,7 @@ The first pull into a blog that already contributed its changes here is `pull-te
 ## README pictures
 
 ```sh
-npm run build && npm run media          # all, about a minute; needs Playwright's Chromium
+npm run build && npm run media          # all, under two minutes; needs Playwright's Chromium
 npm run media write hero                # chosen ones
 ```
 
