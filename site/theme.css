@@ -338,8 +338,10 @@ body:not(.editor-app) {
     font-weight: 600;
   }
   .filters button[aria-pressed="true"]:not(:first-child) {
-    min-height: 26px;
+    height: 26px;
+    min-height: 0;
     margin-block: 3px;
+    padding-block: 0;
   }
   .view-toggle {
     padding: 2px;

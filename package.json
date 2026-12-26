@@ -25,6 +25,7 @@
     "preview:export": "tsx scripts/publish.ts --preview",
     "build:preview": "tsx scripts/build-published.ts --preview",
     "test:e2e": "bash scripts/test-db.sh e2e",
+    "media": "bash scripts/test-db.sh media",
     "test:py": "python3 -B -m unittest discover -s tests -p '*_test.py'",
     "art": "tsx scripts/art/render.ts",
     "format": "prettier --write .",
