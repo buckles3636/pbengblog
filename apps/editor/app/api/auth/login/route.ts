@@ -8,10 +8,10 @@ import {
   sessionCookie,
 } from "../../../../../../lib/auth";
 import { readBody, HttpError } from "../../../../../../lib/http";
+
 export async function POST(request: Request) {
   if (!trustedProxy(request)) return authError("Not found", 404);
-  if (!sameOrigin(request))
-    return authError("Cross-origin login is forbidden", 403);
+  if (!sameOrigin(request)) return authError("Cross-origin login is forbidden", 403);
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return authError("Expected JSON", 415);
   try {
@@ -38,8 +38,7 @@ export async function POST(request: Request) {
         error instanceof HttpError ? error.status : 400,
       );
     }
-    if (!credentialsMatch(body?.password))
-      return authError("Incorrect password", 401);
+    if (!credentialsMatch(body?.password)) return authError("Incorrect password", 401);
     const token = await createSession();
     return Response.json(
       { ok: true },

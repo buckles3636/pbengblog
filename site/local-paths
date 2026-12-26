@@ -1,0 +1,2 @@
+# Paths that exist only in this blog and not in the template, one per line.
+# scripts/pull-template.sh keeps them and scripts/check-template.sh ignores them.

@@ -1,0 +1,5 @@
+{
+  "provider": "directory",
+  "siteRoot": "/srv/www/your-blog",
+  "url": "https://example.com"
+}

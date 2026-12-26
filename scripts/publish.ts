@@ -1,18 +1,17 @@
-import { exportSnapshot } from "../lib/export";
+// Exports the published articles as a release folder, or every draft with --preview.
+import { parseArgs } from "node:util";
+import { z } from "zod";
 import { db } from "../lib/db";
+import { exportSnapshot } from "../lib/export";
+
+const { values } = parseArgs({
+  options: { preview: { type: "boolean" }, "publication-id": { type: "string" } },
+});
+const publicationId = z.uuid().optional().parse(values["publication-id"]);
 try {
-  const index = process.argv.indexOf("--publication-id");
-  const publicationId = index >= 0 ? process.argv[index + 1] : undefined;
-  if (index >= 0 && !/^[0-9a-f-]{36}$/i.test(publicationId || ""))
-    throw new Error("Invalid publication ID");
-  const result = await exportSnapshot(
-    process.argv.includes("--preview"),
-    publicationId,
-  );
-  console.log(JSON.stringify(result, null, 2));
-  console.log(
-    "Private snapshot ready. Use npm run build:published to build it. Nothing was deployed.",
-  );
+  const release = await exportSnapshot(values.preview, publicationId);
+  console.log(JSON.stringify(release, null, 2));
+  console.log("Exported. Nothing was deployed; npm run build:published builds it.");
 } finally {
   await db().end();
 }

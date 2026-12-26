@@ -1,23 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { draftSchema, safeUrl, headings } from "../shared/content";
-import { demo } from "../shared/demo";
-import { imageType } from "../lib/media";
-import {
-  credentialsMatch,
-  sameOrigin,
-  sessionCookie,
-  sessionToken,
-} from "../lib/auth";
+import { safeUrl, headings } from "../shared/content";
+import { draftSchema } from "../shared/article-schema";
+import { article } from "./fixtures/article";
+import { imageType, videoType } from "../lib/media";
+import { credentialsMatch, sameOrigin, sessionCookie, sessionToken } from "../lib/auth";
 import { readBody } from "../lib/http";
+
 test("content accepts equations and nested headings", () => {
-  assert.equal(draftSchema.parse(demo).blocks.length, demo.blocks.length);
-  assert.equal(headings(demo.blocks).length, 3);
+  assert.equal(draftSchema.parse(article).blocks.length, article.blocks.length);
+  assert.equal(headings(article.blocks).length, 3);
 });
+
 test("content rejects malformed nested blocks, duplicate anchors, and unsafe URLs", () => {
   assert.equal(
     draftSchema.safeParse({
-      ...demo,
+      ...article,
       blocks: [
         {
           id: "x",
@@ -30,7 +28,7 @@ test("content rejects malformed nested blocks, duplicate anchors, and unsafe URL
   );
   assert.equal(
     draftSchema.safeParse({
-      ...demo,
+      ...article,
       blocks: [
         {
           id: "x",
@@ -42,38 +40,37 @@ test("content rejects malformed nested blocks, duplicate anchors, and unsafe URL
     false,
   );
   assert.equal(
-    draftSchema.safeParse({ ...demo, blocks: [{ id: "x", type: "unknown" }] })
-      .success,
+    draftSchema.safeParse({ ...article, blocks: [{ id: "x", type: "unknown" }] }).success,
     false,
   );
-  assert.equal(draftSchema.safeParse({ ...demo, slug: "api" }).success, false);
+  assert.equal(draftSchema.safeParse({ ...article, slug: "api" }).success, false);
 });
+
 test("URL filtering blocks executable and network-path URLs", () => {
-  for (const url of [
-    "javascript:alert(1)",
-    "//evil.test",
-    "/\\evil.test",
-    "data:text/html,hello",
-  ])
+  for (const url of ["javascript:alert(1)", "//evil.test", "/\\evil.test", "data:text/html,hello"])
     assert.equal(safeUrl(url), undefined);
   assert.equal(safeUrl("/media/test.png"), "/media/test.png");
 });
+
 test("uploads reject mislabeled HTML", () => {
   assert.equal(imageType(Buffer.from("<svg onload='alert(1)'/>")), null);
-  assert.equal(
-    imageType(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))?.mime,
-    "image/png",
-  );
+  assert.equal(imageType(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))?.mime, "image/png");
 });
+
+test("uploads accept MP4 video and reject other files", () => {
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypisom")]);
+  assert.equal(videoType(mp4)?.mime, "video/mp4");
+  assert.equal(videoType(Buffer.from("<html>ftypisom")), null);
+  assert.equal(videoType(Buffer.from([0, 0, 0, 24, 102, 116, 121, 112])), null);
+});
+
 test("request body limits apply even without Content-Length", async () => {
   await assert.rejects(
-    readBody(
-      new Request("http://localhost", { method: "POST", body: "123456" }),
-      3,
-    ),
+    readBody(new Request("http://localhost", { method: "POST", body: "123456" }), 3),
     /too large/,
   );
 });
+
 test("credentials accept an owner-selected password and reject invalid input", () => {
   const password = process.env.EDITOR_PASSWORD;
   process.env.EDITOR_PASSWORD = "test-pass!";
@@ -89,6 +86,7 @@ test("credentials accept an owner-selected password and reject invalid input", (
     else process.env.EDITOR_PASSWORD = password;
   }
 });
+
 test("origin checks and HTTPS cookie protections cannot use forwarded headers", () => {
   const origin = process.env.EDITOR_ORIGIN;
   process.env.EDITOR_ORIGIN = "https://editor.example.com";

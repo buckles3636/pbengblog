@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Restores a backup into a throwaway database and folder, and checks every media file.
 set -euo pipefail
 umask 077
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -19,9 +20,7 @@ docker compose exec -T db sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" 
 while read -r expected filename; do
   [[ -z "$filename" ]] && continue
   actual="$(sha256sum "$restore_dir/uploads/$filename")"
-  [[ "${actual%% *}" == "$expected" ]] || { printf 'Media checksum mismatch: %s
-' "$filename" >&2; exit 1; }
+  [[ "${actual%% *}" == "$expected" ]] || { printf 'Media checksum mismatch: %s\n' "$filename" >&2; exit 1; }
 done < "$restore_dir/media-checksums"
 docker compose exec -T db sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$1" -c "SELECT (SELECT count(*) FROM posts) AS posts, (SELECT count(*) FROM revisions) AS revisions, (SELECT count(*) FROM media) AS media, (SELECT count(*) FROM tags) AS tags, (SELECT count(*) FROM post_tags) AS post_tags"' sh "$test_db"
-printf 'Restore verified in an isolated database; live database unchanged.
-'
+echo 'Restore verified in an isolated database; live database unchanged.'

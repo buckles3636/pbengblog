@@ -1,96 +1,99 @@
-import { mkdir, readFile, writeFile, rename, copyFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID, createHash } from "node:crypto";
-import { dataDir } from "./env";
+import { draftSchema } from "../shared/article-schema";
+import type { Article } from "../shared/content";
+import { computeActivity } from "./activity";
 import { db } from "./db";
+import { dataDir } from "./env";
 import { listPosts } from "./posts";
-import { draftSchema, type Article } from "../shared/content";
-export async function exportSnapshot(preview = false, publicationId?: string) {
-  if (preview && publicationId)
-    throw new Error("Publication jobs cannot export drafts");
-  // One SQL statement observes a consistent view of every published article.
-  const result = await db().query(
+
+/** The articles frozen in a publication job. */
+async function frozenArticles(publicationId: string): Promise<Article[]> {
+  const job = await db().query(
+    "SELECT articles FROM publication_jobs WHERE id=$1 AND state='building'",
+    [publicationId],
+  );
+  if (!job.rows[0]) throw new Error("No building publication job found");
+  return job.rows[0].articles;
+}
+
+async function drafts(): Promise<Article[]> {
+  return (await listPosts()).map(({ published: _, notionId: __, ...article }) => article);
+}
+
+/** One statement, so all articles come from the same moment. */
+async function publishedArticles(): Promise<Article[]> {
+  const { rows } = await db().query(
     "SELECT published FROM posts WHERE published IS NOT NULL ORDER BY updated_at DESC",
   );
-  let frozen: Article[] | undefined;
-  if (publicationId) {
-    const job = await db().query(
-      "SELECT articles FROM publication_jobs WHERE id=$1 AND state='building'",
-      [publicationId],
-    );
-    if (!job.rows[0]) throw new Error("No building publication job found");
-    frozen = job.rows[0].articles;
-  }
-  const articles: Article[] =
-    frozen ??
-    (preview
-      ? (await listPosts()).map(
-          ({ published: _published, notionId: _notionId, ...article }) =>
-            article,
-        )
-      : result.rows.map((r) => r.published));
-  const slugs = new Set<string>(),
-    media = new Set<string>();
-  function walk(value: unknown) {
-    if (typeof value === "string" && value.startsWith("/media/"))
-      media.add(value.slice(7));
-    else if (Array.isArray(value)) value.forEach(walk);
-    else if (value && typeof value === "object")
-      Object.values(value).forEach(walk);
-  }
+  return rows.map((row) => row.published);
+}
+
+function validate(articles: Article[]) {
+  const slugs = new Set<string>();
   for (const article of articles) {
     draftSchema.parse(article);
-    if (slugs.has(article.slug))
-      throw new Error(`Duplicate URL: ${article.slug}`);
+    if (slugs.has(article.slug)) throw new Error(`Duplicate URL: ${article.slug}`);
     slugs.add(article.slug);
-    walk(article);
   }
-  const id = `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
-  const dir = path.join(dataDir, "releases", id);
-  await mkdir(path.join(dir, "media"), { recursive: true, mode: 0o700 });
+}
+
+/** Names of all /media files that a value refers to. */
+function mediaIn(value: unknown): string[] {
+  if (typeof value === "string") return value.startsWith("/media/") ? [value.slice(7)] : [];
+  return value && typeof value === "object" ? Object.values(value).flatMap(mediaIn) : [];
+}
+
+/** Copies the files after comparing each with the hash stored at upload. Returns the hashes. */
+async function copyMedia(names: Set<string>, target: string) {
   const checksums: Record<string, string> = {};
-  for (const name of media) {
-    if (!/^[a-f0-9-]+\.(png|jpg|jpeg|webp|gif)$/.test(name))
+  for (const name of names) {
+    if (!/^[a-f0-9-]+\.(png|jpg|jpeg|webp|gif|mp4)$/.test(name))
       throw new Error(`Invalid media filename: ${name}`);
-    const data = await readFile(path.join(dataDir, "uploads", name));
-    const hash = createHash("sha256").update(data).digest("hex");
-    const row = await db().query("SELECT sha256 FROM media WHERE filename=$1", [
-      name,
-    ]);
-    if (!row.rows[0] || row.rows[0].sha256 !== hash)
-      throw new Error(`Media integrity check failed: ${name}`);
-    await copyFile(
-      path.join(dataDir, "uploads", name),
-      path.join(dir, "media", name),
-    );
+    const source = path.join(dataDir, "uploads", name);
+    const hash = createHash("sha256")
+      .update(await readFile(source))
+      .digest("hex");
+    const { rows } = await db().query("SELECT sha256 FROM media WHERE filename=$1", [name]);
+    if (rows[0]?.sha256 !== hash) throw new Error(`Media integrity check failed: ${name}`);
+    await copyFile(source, path.join(target, name));
     checksums[name] = hash;
   }
-  await writeFile(
-    path.join(dir, "articles.json"),
-    JSON.stringify(articles, null, 2) + "\n",
-  );
-  await writeFile(
-    path.join(dir, "manifest.json"),
-    JSON.stringify(
-      {
-        id,
-        preview,
-        publicationId,
-        createdAt: new Date().toISOString(),
-        articles: articles.length,
-        media: checksums,
-      },
-      null,
-      2,
-    ) + "\n",
-  );
-  const pointer = path.join(
-      dataDir,
-      "releases",
-      preview ? "preview-current.json" : "current.json",
-    ),
-    temp = `${pointer}.${randomUUID()}.tmp`;
-  await writeFile(temp, JSON.stringify({ id }) + "\n");
-  await rename(temp, pointer);
-  return { id, dir, articles: articles.length, images: media.size };
+  return checksums;
+}
+
+/** Writes a release folder, then makes it current. A failure leaves the previous one current. */
+export async function exportSnapshot(preview = false, publicationId?: string) {
+  if (preview && publicationId) throw new Error("Publication jobs cannot export drafts");
+  const articles = publicationId
+    ? await frozenArticles(publicationId)
+    : await (preview ? drafts() : publishedArticles());
+  validate(articles);
+
+  const createdAt = new Date().toISOString();
+  const id = `${createdAt.replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
+  const releases = path.join(dataDir, "releases");
+  const dir = path.join(releases, id);
+  await mkdir(path.join(dir, "media"), { recursive: true, mode: 0o700 });
+  const media = await copyMedia(new Set(mediaIn(articles)), path.join(dir, "media"));
+  const ids = articles.map((article) => article.id);
+  const writeJson = (name: string, value: unknown) =>
+    writeFile(path.join(dir, name), JSON.stringify(value, null, 2) + "\n");
+  await writeJson("articles.json", articles);
+  await writeJson("activity.json", preview ? {} : await computeActivity(ids, publicationId));
+  await writeJson("manifest.json", {
+    id,
+    preview,
+    publicationId,
+    createdAt,
+    articles: articles.length,
+    media,
+  });
+
+  const pointer = path.join(releases, preview ? "preview-current.json" : "current.json");
+  const temporary = `${pointer}.${randomUUID()}.tmp`;
+  await writeFile(temporary, JSON.stringify({ id }) + "\n");
+  await rename(temporary, pointer);
+  return { id, dir, articles: articles.length, images: Object.keys(media).length };
 }

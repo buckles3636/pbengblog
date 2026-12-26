@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Runs a command with this repository in a Node container, for hosts without Node.
 set -euo pipefail
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 container_args=()

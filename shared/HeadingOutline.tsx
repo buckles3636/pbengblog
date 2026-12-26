@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+
 export default function HeadingOutline({
   items,
   editor = false,
@@ -16,9 +17,7 @@ export default function HeadingOutline({
       for (const item of items) {
         const el =
           document.getElementById(item.id) ||
-          (editor
-            ? document.querySelector(`[data-id="${CSS.escape(item.id)}"]`)
-            : null);
+          (editor ? document.querySelector(`[data-id="${CSS.escape(item.id)}"]`) : null);
         if (el && el.getBoundingClientRect().top <= 130) next = item.id;
       }
       setActive(next);
@@ -46,12 +45,9 @@ export default function HeadingOutline({
           onClick={(event) => {
             if (editor) {
               event.preventDefault();
-              const el = document.querySelector(
-                `[data-id="${CSS.escape(item.id)}"]`,
-              );
+              const el = document.querySelector(`[data-id="${CSS.escape(item.id)}"]`);
               el?.scrollIntoView({
-                behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-                  .matches
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
                   ? "auto"
                   : "smooth",
                 block: "start",

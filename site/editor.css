@@ -1,0 +1,79 @@
+/* Editor skin: colours and type, matching site/theme.css. Loaded last. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --soft: #f7f7f5;
+  --ink: #2f2e2b;
+  --muted: #6b6a66;
+  --line: #e6e5e2;
+  --control-line: #b9b8b4;
+  --accent: #2f2e2b;
+  --accent-hover: #4a4945;
+  --on-accent: #ffffff;
+  --ok-ink: #2f5f4a;
+  --ok-bg: #e7f3ed;
+  --ok-line: #b7d6c5;
+  --warn-bg: #fff1e6;
+  --warn-line: #e2bf9d;
+  --error-ink: #9e2e27;
+  --error-bg: #fff0ee;
+  --error-line: #edc2bc;
+  --screen: #202020;
+  --screen-ink: #ededeb;
+  --screen-accent: #7fc4e8;
+  --radius: 6px;
+  --sans: "Geist Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: var(--sans);
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #191919;
+    --surface: #202020;
+    --soft: #2a2a2a;
+    --ink: #ededeb;
+    --muted: #a3a29f;
+    --line: #373735;
+    --control-line: #5a5956;
+    --accent: #ededeb;
+    --accent-hover: #d6d5cf;
+    --on-accent: #191919;
+    --ok-ink: #a9d8c0;
+    --ok-bg: #1c2e25;
+    --ok-line: #35584a;
+    --warn-bg: #33261a;
+    --warn-line: #6b4d2d;
+    --error-ink: #ff9d92;
+    --error-bg: #2a1513;
+    --error-line: #5c2a25;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #191919;
+  --surface: #202020;
+  --soft: #2a2a2a;
+  --ink: #ededeb;
+  --muted: #a3a29f;
+  --line: #373735;
+  --control-line: #5a5956;
+  --accent: #ededeb;
+  --accent-hover: #d6d5cf;
+  --on-accent: #191919;
+  --ok-ink: #a9d8c0;
+  --ok-bg: #1c2e25;
+  --ok-line: #35584a;
+  --warn-bg: #33261a;
+  --warn-line: #6b4d2d;
+  --error-ink: #ff9d92;
+  --error-bg: #2a1513;
+  --error-line: #5c2a25;
+}
+.editor-app .editor-brand-mark {
+  width: auto;
+  padding: 0 8px;
+  height: 32px;
+  font-size: 15px;
+}

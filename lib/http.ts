@@ -6,10 +6,8 @@ export class HttpError extends Error {
     super(message);
   }
 }
-export async function readBody(
-  request: Request,
-  limit: number,
-): Promise<Buffer> {
+
+export async function readBody(request: Request, limit: number): Promise<Buffer> {
   if (Number(request.headers.get("content-length") ?? 0) > limit)
     throw new HttpError(413, "Request too large");
   const reader = request.body?.getReader();
@@ -32,6 +30,7 @@ export async function readBody(
   }
   return Buffer.concat(chunks);
 }
+
 export async function readJson(request: Request): Promise<unknown> {
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     throw new HttpError(415, "Expected JSON");

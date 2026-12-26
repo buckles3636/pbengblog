@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Writes the database and media with checksums to a new folder and prints its path.
 set -euo pipefail
 umask 077
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,11 +11,9 @@ mkdir -p "$backup_dir"
 # Copying uploads after the consistent database dump includes all referenced media.
 docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom --no-owner --no-acl' > "$backup_dir/database.dump.partial"
 mv "$backup_dir/database.dump.partial" "$backup_dir/database.dump"
-# Ask the application for DATA_DIR rather than evaluating .env as shell code.
-data_dir="$(bash scripts/node.sh node --input-type=module -e 'import {config} from "dotenv"; config({quiet:true}); console.log(process.env.DATA_DIR||".local")')"
-if [[ "$data_dir" != /* ]]; then data_dir="$project_dir/$data_dir"; fi
-mkdir -p "$data_dir/uploads"
-tar -C "$data_dir" -czf "$backup_dir/uploads.tar.gz" uploads
+data_dir="$(bash scripts/node.sh node_modules/.bin/tsx scripts/setting.ts DATA_DIR)"
+[[ "$data_dir" = /* ]] || data_dir="$project_dir/$data_dir"
+mkdir -p "$data_dir"/{uploads,ascii-art}
+tar -C "$data_dir" -czf "$backup_dir/uploads.tar.gz" uploads ascii-art
 (cd "$backup_dir" && sha256sum database.dump uploads.tar.gz > SHA256SUMS)
-printf '%s
-' "$backup_dir"
+echo "$backup_dir"

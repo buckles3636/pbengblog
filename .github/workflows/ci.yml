@@ -1,30 +1,63 @@
 name: checks
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  verify:
+  code:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: test
-          POSTGRES_PASSWORD: test-only-password
-          POSTGRES_DB: pbengblog_test
-        ports: ["5432:5432"]
-        options: --health-cmd "pg_isready -U test -d pbengblog_test" --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://test:test-only-password@localhost:5432/pbengblog_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - &install
+        run: npm ci
+      - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
-      - run: npm run db:migrate
+      - name: Python tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          . "$RUNNER_TEMP/venv/bin/activate"
+          pip install --quiet -r scripts/publisher-requirements.txt
+          npm run test:py
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *node
+      - *install
       - run: npm run test:db
+      - name: Setup works on a fresh clone and can be repeated
+        run: npm run setup && npm run setup
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *node
+      - *install
       - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: >
+          docker run --rm -v "$PWD:/repo:ro"
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git --no-banner --redact /repo

@@ -1,20 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { convertPage, rich, unwrap, rewriteLink } from "../lib/notion-import";
-import { draftSchema } from "../shared/content";
-import { demo } from "../shared/demo";
+import { convertPage, rich, unwrap, rewriteLink } from "../scripts/notion/convert";
+import { draftSchema } from "../shared/article-schema";
+import { article } from "./fixtures/article";
+
 test("Notion nested wrappers, equations, links, and missing-image warnings survive conversion", () => {
   assert.deepEqual(unwrap({ value: { value: { id: "p" }, role: "reader" } }), {
     id: "p",
   });
-  const routes = new Map([
-    ["123456781234123412341234567890ab", "original-url"],
-  ]);
+  const routes = new Map([["123456781234123412341234567890ab", "original-url"]]);
   assert.equal(
-    rewriteLink(
-      "https://www.notion.so/123456781234123412341234567890ab",
-      routes,
-    ),
+    rewriteLink("https://www.notion.so/123456781234123412341234567890ab", routes),
     "/original-url",
   );
   assert.deepEqual(rich([["equation", [["e", "x^2"]]]], routes, []), [
@@ -40,8 +36,5 @@ test("Notion nested wrappers, equations, links, and missing-image warnings survi
   assert.equal(converted.blocks[1].type, "mathBlock");
   assert.equal(converted.warnings.length, 2);
   assert.match(JSON.stringify(converted.blocks), /Preserve me/);
-  assert.equal(
-    draftSchema.safeParse({ ...demo, blocks: converted.blocks }).success,
-    true,
-  );
+  assert.equal(draftSchema.safeParse({ ...article, blocks: converted.blocks }).success, true);
 });

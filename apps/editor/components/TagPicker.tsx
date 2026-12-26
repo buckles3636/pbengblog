@@ -2,20 +2,8 @@
 import { tagStyle } from "../../../shared/tag-colors";
 import { useEffect, useState } from "react";
 import type { Tag } from "../../../shared/content";
-async function request(
-  url: string,
-  method = "GET",
-  body?: unknown,
-): Promise<any> {
-  const response = await fetch(url, {
-    method,
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = await response.json();
-  if (!response.ok) throw Error(data.error || "Unable to update tags");
-  return data;
-}
+import { api } from "../lib/api";
+
 export default function TagPicker({
   selected,
   onChange,
@@ -25,15 +13,15 @@ export default function TagPicker({
   onChange: (tags: Tag[]) => void;
   disabled?: boolean;
 }) {
-  const [tags, setTags] = useState<Tag[]>([]),
-    [name, setName] = useState(""),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [renameId, setRenameId] = useState(""),
-    [rename, setRename] = useState("");
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [renameId, setRenameId] = useState("");
+  const [rename, setRename] = useState("");
   async function load() {
     try {
-      setTags(await request("/api/tags"));
+      setTags(await api("/api/tags"));
       setError("");
     } catch (e) {
       setError((e as Error).message);
@@ -46,7 +34,7 @@ export default function TagPicker({
   async function create() {
     setBusy(true);
     try {
-      const tag: Tag = await request("/api/tags", "POST", { name });
+      const tag: Tag = await api("/api/tags", "POST", { name });
       await load();
       if (!selectedIds.has(tag.id)) onChange([...selected, tag]);
       setName("");
@@ -61,7 +49,7 @@ export default function TagPicker({
     if (!old) return;
     setBusy(true);
     try {
-      const tag: Tag = await request(`/api/tags/${old.id}`, "PUT", {
+      const tag: Tag = await api(`/api/tags/${old.id}`, "PUT", {
         name: rename,
         previousName: old.name,
       });
@@ -87,9 +75,7 @@ export default function TagPicker({
               disabled={!selectedIds.has(tag.id) && selected.length >= 30}
               onChange={(e) =>
                 onChange(
-                  e.target.checked
-                    ? [...selected, tag]
-                    : selected.filter((t) => t.id !== tag.id),
+                  e.target.checked ? [...selected, tag] : selected.filter((t) => t.id !== tag.id),
                 )
               }
             />
@@ -97,9 +83,6 @@ export default function TagPicker({
           </label>
         ))}
       </div>
-      {!tags.length && !error && (
-        <p className="status">Create your first tag below.</p>
-      )}
       <div className="tag-controls">
         <label>
           New tag
@@ -115,20 +98,13 @@ export default function TagPicker({
             }}
           />
         </label>
-        <button
-          type="button"
-          disabled={!name.trim() || selected.length >= 30}
-          onClick={create}
-        >
+        <button type="button" disabled={!name.trim() || selected.length >= 30} onClick={create}>
           Create & add
         </button>
       </div>
       <details>
         <summary>Manage tags</summary>
-        <p className="status">
-          Rename a tag across drafts. Published articles keep their saved tags
-          until you publish them again.
-        </p>
+        <p className="status">Renames reach published articles when you republish them.</p>
         <div className="tag-controls">
           <label>
             Tag to rename
@@ -136,9 +112,7 @@ export default function TagPicker({
               value={renameId}
               onChange={(e) => {
                 setRenameId(e.target.value);
-                setRename(
-                  tags.find((t) => t.id === e.target.value)?.name ?? "",
-                );
+                setRename(tags.find((t) => t.id === e.target.value)?.name ?? "");
               }}
             >
               <option value="">Choose a tag</option>
@@ -151,17 +125,9 @@ export default function TagPicker({
           </label>
           <label>
             New name
-            <input
-              value={rename}
-              maxLength={60}
-              onChange={(e) => setRename(e.target.value)}
-            />
+            <input value={rename} maxLength={60} onChange={(e) => setRename(e.target.value)} />
           </label>
-          <button
-            type="button"
-            disabled={!renameId || !rename.trim()}
-            onClick={update}
-          >
+          <button type="button" disabled={!renameId || !rename.trim()} onClick={update}>
             Rename tag
           </button>
           <button type="button" onClick={load}>

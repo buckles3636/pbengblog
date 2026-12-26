@@ -1,5 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { api } from "../lib/api";
+
 export default function LoginForm() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -9,18 +11,10 @@ export default function LoginForm() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          password: form.get("password"),
-        }),
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error || "Unable to sign in");
+      await api("/api/auth/login", "POST", { password: form.get("password") });
       window.location.assign("/");
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Unable to sign in");
+      setError((error as Error).message);
       setBusy(false);
     }
   }

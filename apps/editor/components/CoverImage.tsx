@@ -1,6 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { safeUrl } from "../../../shared/content";
+import { uploadMedia } from "../lib/api";
+
 export default function CoverImage({
   value,
   onChange,
@@ -25,22 +27,10 @@ export default function CoverImage({
     setUploading(true);
     onUploading(true);
     try {
-      const form = new FormData();
-      form.append("file", file);
-      const response = await fetch("/api/uploads", {
-        method: "POST",
-        body: form,
-        signal: AbortSignal.timeout(120000),
-      });
-      const data = await response.json();
-      if (!response.ok)
-        throw Error(data.error || "Image upload failed. Please try again.");
-      onChange(data.url);
+      onChange(await uploadMedia(file, AbortSignal.timeout(120000)));
     } catch (error) {
       setError(
-        (error as Error).name === "TimeoutError"
-          ? "Upload timed out. Please try again."
-          : (error as Error).message,
+        (error as Error).name === "TimeoutError" ? "Upload timed out." : (error as Error).message,
       );
     } finally {
       setUploading(false);
@@ -63,7 +53,7 @@ export default function CoverImage({
         </div>
         <div className="cover-copy">
           <h2>Cover image</h2>
-          <p>Give your article a face. PNG, JPG, WebP or GIF, up to 12 MB.</p>
+          <p>PNG, JPG, WebP or GIF, up to 12 MB</p>
           <div className="cover-actions">
             <input
               ref={input}
@@ -82,11 +72,7 @@ export default function CoverImage({
               disabled={disabled || uploading}
               onClick={() => input.current?.click()}
             >
-              {uploading
-                ? "Uploading…"
-                : value
-                  ? "Replace cover"
-                  : "Upload cover"}
+              {uploading ? "Uploading…" : value ? "Replace cover" : "Upload cover"}
             </button>
             {value && (
               <button
