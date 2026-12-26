@@ -3,6 +3,7 @@ import { readJson } from "../../../../../../lib/http";
 import { deleteIdea, ideasMoved, writeIdea } from "../../../../../../lib/ideas";
 import { apiError } from "../../../../api-error";
 import { z } from "zod";
+
 type Context = { params: Promise<{ id: string }> };
 export async function PUT(request: Request, context: Context) {
   const denied = (await guard(request)) ?? ideasMoved();
@@ -13,6 +14,7 @@ export async function PUT(request: Request, context: Context) {
     return apiError(e);
   }
 }
+
 export async function DELETE(request: Request, context: Context) {
   const denied = (await guard(request)) ?? ideasMoved();
   if (denied) return denied;

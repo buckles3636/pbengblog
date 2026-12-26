@@ -8,12 +8,14 @@ export type PublicationJob = {
   created_at: string;
   updated_at: string;
 };
+
 export type PublicationStatus = {
   enabled: boolean;
   available: boolean;
   siteUrl: string | null;
   job: PublicationJob | null;
 };
+
 export function publicationActive(job: PublicationJob | null) {
   return !!job && ["queued", "building", "deploying", "needs_review"].includes(job.state);
 }

@@ -3,6 +3,7 @@ import { readJson } from "../../../../../lib/http";
 import { enqueuePublication, publicationStatus } from "../../../../../lib/publications";
 import { apiError } from "../../../api-error";
 import { z } from "zod";
+
 export async function GET(request: Request) {
   const denied = await guard(request);
   if (denied) return denied;
@@ -14,6 +15,7 @@ export async function GET(request: Request) {
     return apiError(error);
   }
 }
+
 export async function POST(request: Request) {
   const denied = await guard(request);
   if (denied) return denied;

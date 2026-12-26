@@ -2,6 +2,7 @@ import { guard } from "../../../../../lib/auth";
 import { dataDir } from "../../../../../lib/env";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+
 export async function GET(request: Request, context: { params: Promise<{ name: string }> }) {
   const denied = await guard(request);
   if (denied) return denied;

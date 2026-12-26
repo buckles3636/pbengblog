@@ -11,6 +11,7 @@ export function ideasMoved() {
   const error = `Project ideas have moved to ${site.ideasUrl}.`;
   return Response.json({ error }, { status: 410 });
 }
+
 const tagsSql = `COALESCE((SELECT jsonb_agg(jsonb_build_object('id',t.id,'name',t.name) ORDER BY lower(t.name),t.id) FROM idea_tags it JOIN tags t ON t.id=it.tag_id WHERE it.idea_id=project_ideas.id),'[]'::jsonb) AS tags`;
 function fromRow(row: any): ProjectIdea {
   return {
@@ -23,6 +24,7 @@ function fromRow(row: any): ProjectIdea {
     tags: row.tags ?? [],
   };
 }
+
 export async function listIdeas(): Promise<ProjectIdea[]> {
   return (
     await db().query(
@@ -30,6 +32,7 @@ export async function listIdeas(): Promise<ProjectIdea[]> {
     )
   ).rows.map(fromRow);
 }
+
 export async function writeIdea(input: unknown, id?: string): Promise<ProjectIdea> {
   if (id) z.uuid().parse(id);
   const value = id ? ideaSaveSchema.parse(input) : ideaInputSchema.parse(input);
@@ -72,6 +75,7 @@ export async function writeIdea(input: unknown, id?: string): Promise<ProjectIde
     client.release();
   }
 }
+
 export async function deleteIdea(id: string, version: unknown) {
   z.uuid().parse(id);
   const expected = z.number().int().positive().parse(version);

@@ -29,6 +29,7 @@ export const posts = source.map((post) => ({
   updatedAt: importedAt(post.slug) ?? post.updatedAt,
   tags: post.tags ?? [],
 }));
+
 export const isPage = (slug: string) => site.pages.includes(slug);
 export const projects = posts
   .filter((p) => !isPage(p.slug))

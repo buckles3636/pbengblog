@@ -87,4 +87,5 @@ export function searchIndex() {
     text: blockText(p.blocks).slice(0, 40000),
   }));
 }
+
 export type SearchEntry = ReturnType<typeof searchIndex>[number];

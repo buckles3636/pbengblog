@@ -18,6 +18,7 @@ function readUrl(): Filters {
   const get = (key: keyof Filters) => params.get(key) ?? "";
   return { tag: get("tag"), status: get("status"), view: get("view"), q: get("q") };
 }
+
 function writeUrl(filters: Filters, replace: boolean) {
   const url = new URL(location.href);
   for (const [key, value] of Object.entries(filters))

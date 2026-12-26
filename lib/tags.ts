@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { db } from "./db";
-import { tagNameSchema, type Tag } from "../shared/content";
+import { type Tag } from "../shared/content";
+import { tagNameSchema } from "../shared/article-schema";
 import { HttpError } from "./http";
+
 export async function listTags(): Promise<Tag[]> {
   return (await db().query("SELECT id,name FROM tags ORDER BY lower(name),id")).rows;
 }
+
 export async function createTag(input: unknown): Promise<Tag> {
   const name = tagNameSchema.parse(input);
   // Reuse an existing spelling; concurrent creates also return the same tag.
@@ -16,6 +19,7 @@ export async function createTag(input: unknown): Promise<Tag> {
     )
   ).rows[0];
 }
+
 export async function renameTag(id: string, input: unknown, expected: unknown): Promise<Tag> {
   const name = tagNameSchema.parse(input),
     previous = tagNameSchema.parse(expected);
@@ -32,6 +36,7 @@ export async function renameTag(id: string, input: unknown, expected: unknown): 
     throw e;
   }
 }
+
 export const postTagsSql = `COALESCE((SELECT jsonb_agg(jsonb_build_object('id',t.id,'name',t.name) ORDER BY lower(t.name),t.id) FROM post_tags pt JOIN tags t ON t.id=pt.tag_id WHERE pt.post_id=posts.id),'[]'::jsonb) AS tags`;
 export async function assignTags(client: PoolClient, postId: string, tags: Tag[]): Promise<Tag[]> {
   const ids = [...new Set(tags.map((t) => t.id))].sort();

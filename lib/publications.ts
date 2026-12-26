@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "./db";
 import { publishPostInTransaction, ConflictError } from "./posts";
 import { HttpError } from "./http";
-import { draftSchema } from "../shared/content";
+import { draftSchema } from "../shared/article-schema";
 import { site } from "../site/config";
 
 const fields = "id,post_id,post_version,title,state,message,created_at,updated_at";
@@ -22,6 +22,7 @@ export async function publicationStatus() {
     job: latest.rows[0] || null,
   };
 }
+
 export async function enqueuePublication(postId: string, version: number, requestId: string) {
   if (process.env.PUBLISHER_ENABLED !== "true")
     throw new HttpError(503, "Website publishing is not configured.");

@@ -7,21 +7,26 @@ export const SESSION_SECONDS = 12 * 60 * 60;
 export function editorOrigin() {
   return new URL(process.env.EDITOR_ORIGIN || "http://localhost:3011").origin;
 }
+
 export function cookieName() {
   return editorOrigin().startsWith("https:") ? "__Host-pb-session" : "pb_session";
 }
+
 function secret() {
   const value = process.env.EDITOR_SESSION_SECRET;
   if (!value || value.length < 32 || value.startsWith("replace-with-"))
     throw new Error("Configure EDITOR_SESSION_SECRET with at least 32 random characters");
   return value;
 }
+
 function digest(value: string) {
   return createHmac("sha256", secret()).update(value).digest("hex");
 }
+
 function credentialVersion() {
   return digest(JSON.stringify(["password-only", process.env.EDITOR_PASSWORD]));
 }
+
 export function credentialsMatch(password: unknown): boolean {
   const expectedPassword = process.env.EDITOR_PASSWORD;
   if (
@@ -35,6 +40,7 @@ export function credentialsMatch(password: unknown): boolean {
   const passwordMatches = timingSafeEqual(hash(password), hash(expectedPassword));
   return passwordMatches;
 }
+
 export function sessionToken(request: Request): string | undefined {
   const matches = (request.headers.get("cookie") || "")
     .split(";")
@@ -44,6 +50,7 @@ export function sessionToken(request: Request): string | undefined {
   const token = matches[0].slice(cookieName().length + 1);
   return /^[A-Za-z0-9_-]{43}$/.test(token) ? token : undefined;
 }
+
 export async function authorized(request: Request): Promise<boolean> {
   const token = sessionToken(request);
   if (!token) return false;
@@ -53,6 +60,7 @@ export async function authorized(request: Request): Promise<boolean> {
   );
   return result.rowCount === 1;
 }
+
 export function trustedProxy(request: Request): boolean {
   const expected = process.env.EDITOR_PROXY_SECRET;
   if (!expected) return true; // Direct loopback / SSH mode.
@@ -61,15 +69,18 @@ export function trustedProxy(request: Request): boolean {
   const hash = (value: string) => createHash("sha256").update(value).digest();
   return timingSafeEqual(hash(supplied), hash(expected));
 }
+
 export function sameOrigin(request: Request): boolean {
   return request.headers.get("origin") === editorOrigin();
 }
+
 export function authError(message: string, status: number) {
   return Response.json(
     { error: message },
     { status, headers: { "Cache-Control": "private, no-store" } },
   );
 }
+
 export async function guard(request: Request): Promise<Response | undefined> {
   if (!trustedProxy(request)) return authError("Not found", 404);
   try {
@@ -81,6 +92,7 @@ export async function guard(request: Request): Promise<Response | undefined> {
   if (!["GET", "HEAD"].includes(request.method) && !sameOrigin(request))
     return authError("Cross-origin writes are forbidden", 403);
 }
+
 // Trust Vercel's replaced client-IP header only behind the authenticated proxy.
 // The global cap also prevents distributed guessing or forged client headers.
 export async function loginAllowance(request: Request): Promise<number> {
@@ -120,6 +132,7 @@ export async function loginAllowance(request: Request): Promise<number> {
     connection.release();
   }
 }
+
 export async function createSession() {
   await db().query(
     "DELETE FROM editor_sessions WHERE expires_at<=now() OR credential_version<>$1",
@@ -132,10 +145,12 @@ export async function createSession() {
   );
   return token;
 }
+
 export async function revokeSession(request: Request) {
   const token = sessionToken(request);
   if (token) await db().query("DELETE FROM editor_sessions WHERE token_hash=$1", [digest(token)]);
 }
+
 export function sessionCookie(token: string, clear = false) {
   return `${cookieName()}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${clear ? 0 : SESSION_SECONDS}${editorOrigin().startsWith("https:") ? "; Secure" : ""}`;
 }

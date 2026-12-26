@@ -125,6 +125,7 @@ test("search, tag filtering, visible history, and publication progress survive r
     await db().query("DELETE FROM tags WHERE id=$1", [tag.id]);
   }
 });
+
 test.afterAll(async () => {
   await db().end();
   delete (globalThis as { pbPool?: unknown }).pbPool;

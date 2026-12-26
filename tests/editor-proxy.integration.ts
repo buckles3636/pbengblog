@@ -26,6 +26,7 @@ const routes: OwnAuthRoute[] = [
     },
   },
 ];
+
 const request = (path: string, headers: Record<string, string> = {}) =>
   new NextRequest(`http://127.0.0.1:3011${path}`, { headers });
 const viaProxy = { "x-editor-proxy-key": process.env.EDITOR_PROXY_SECRET };

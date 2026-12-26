@@ -2,6 +2,7 @@ import { guard } from "../../../../../lib/auth";
 import { readBody, HttpError } from "../../../../../lib/http";
 import { storeMedia } from "../../../../../lib/media";
 import { apiError } from "../../../api-error";
+
 export async function POST(request: Request) {
   const denied = await guard(request);
   if (denied) return denied;

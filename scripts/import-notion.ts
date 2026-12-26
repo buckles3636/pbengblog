@@ -6,7 +6,7 @@ import { db } from "../lib/db";
 import { dataDir } from "../lib/env";
 import { createPost } from "../lib/posts";
 import { createTag } from "../lib/tags";
-import { draftSchema } from "../shared/content";
+import { draftSchema } from "../shared/article-schema";
 import { fetchPage, walkPage } from "./notion/client";
 import { convertPage, plain } from "./notion/convert";
 import { importImage } from "./notion/images";

@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { db } from "./db";
 import type { PoolClient } from "pg";
-import { articleStatus, draftSchema, type Post, type Article } from "../shared/content";
+import { articleStatus, type Post, type Article } from "../shared/content";
+import { draftSchema } from "../shared/article-schema";
 import { assignTags, postTagsSql } from "./tags";
+
 export class ConflictError extends Error {}
 function fromRow(row: Record<string, any>): Post {
   return {
@@ -22,14 +24,17 @@ function fromRow(row: Record<string, any>): Post {
     status: row.status,
   };
 }
+
 export async function listPosts(): Promise<Post[]> {
   const r = await db().query(`SELECT posts.*, ${postTagsSql} FROM posts ORDER BY updated_at DESC`);
   return r.rows.map(fromRow);
 }
+
 export async function getPost(id: string): Promise<Post | null> {
   const r = await db().query(`SELECT posts.*, ${postTagsSql} FROM posts WHERE id = $1`, [id]);
   return r.rows[0] ? fromRow(r.rows[0]) : null;
 }
+
 export async function createPost(input: unknown, notionId?: string): Promise<Post> {
   const draft = draftSchema.parse(input),
     id = randomUUID();
@@ -66,6 +71,7 @@ export async function createPost(input: unknown, notionId?: string): Promise<Pos
     client.release();
   }
 }
+
 export async function savePost(id: string, input: unknown): Promise<Post> {
   const draft = draftSchema.parse(input);
   if (!draft.version) throw new ConflictError("A version is required.");
@@ -108,6 +114,7 @@ export async function savePost(id: string, input: unknown): Promise<Post> {
     client.release();
   }
 }
+
 export async function publishPostInTransaction(
   client: PoolClient,
   id: string,
@@ -129,6 +136,7 @@ export async function publishPostInTransaction(
   await client.query("UPDATE posts SET published=$2 WHERE id=$1", [id, JSON.stringify(snapshot)]);
   return { ...post, published: snapshot as Article };
 }
+
 export async function publishPost(id: string, version: number): Promise<Post> {
   const client = await db().connect();
   try {

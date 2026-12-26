@@ -2,6 +2,7 @@
 // World units: one column is 1 unit wide and one row is 2 units tall, which
 // matches a monospace cell rendered at line-height 1.2 (0.6em x 1.2em).
 import { ART_COLS as COLS, ART_ROWS as ROWS } from "../../shared/ascii-art";
+
 export { COLS, ROWS };
 
 const RAMP = " .:-=+*#%@";

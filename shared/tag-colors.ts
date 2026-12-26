@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Tag } from "./content";
+
 // Stable by tag ID, including after renaming. Text and selection outlines remain
 // meaningful without color; soft backgrounds keep the notebook palette readable.
 export function tagStyle(tag: Tag): CSSProperties {

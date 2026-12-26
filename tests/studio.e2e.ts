@@ -10,6 +10,7 @@ const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6JQUAAAAASUVORK5CYII=",
   "base64",
 );
+
 test("password-only studio uploads and removes covers, preserves failed replacements, and follows dark OS mode with readable contrast", async ({
   page,
 }) => {
@@ -104,6 +105,7 @@ test("password-only studio uploads and removes covers, preserves failed replacem
     await db().query("DELETE FROM posts WHERE id=$1", [post.id]);
   }
 });
+
 test.afterAll(async () => {
   await db().end();
   delete (globalThis as { pbPool?: unknown }).pbPool;

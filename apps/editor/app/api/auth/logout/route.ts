@@ -5,6 +5,7 @@ import {
   sameOrigin,
   sessionCookie,
 } from "../../../../../../lib/auth";
+
 export async function POST(request: Request) {
   if (!trustedProxy(request)) return authError("Not found", 404);
   if (!sameOrigin(request)) return authError("Cross-origin logout is forbidden", 403);

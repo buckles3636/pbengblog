@@ -89,6 +89,7 @@ const flag = (name: string) => {
   const i = argv.indexOf(name);
   return i >= 0 ? argv[i + 1] : undefined;
 };
+
 const sourceFile = argv[0]?.startsWith("--") ? undefined : argv[0];
 const dry = argv.includes("--dry-run");
 const only = flag("--slug");

@@ -51,6 +51,7 @@ export type PostRow = {
   published_version: number | null;
   first_published: Date | string | null;
 };
+
 export type RevisionRow = {
   post_id: string;
   version: number;

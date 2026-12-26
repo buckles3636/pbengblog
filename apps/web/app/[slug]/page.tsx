@@ -17,6 +17,7 @@ export const dynamicParams = false;
 export function generateStaticParams() {
   return posts.map((p) => ({ slug: p.slug }));
 }
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = findPost((await params).slug);
   const text = { title: p?.title, description: p?.summary };

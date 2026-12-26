@@ -7,6 +7,7 @@ const defaults: Record<string, string | undefined> = {
   EDITOR_PORT: "3011",
   WEB_PORT: "3012",
 };
+
 const name = process.argv[2];
 if (!(name in defaults)) throw new Error(`Unknown setting: ${name}`);
 const value = process.env[name] || defaults[name];

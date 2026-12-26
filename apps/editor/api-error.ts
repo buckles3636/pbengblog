@@ -1,6 +1,7 @@
 import { HttpError } from "../../lib/http";
 import { ZodError } from "zod";
 import { ConflictError } from "../../lib/posts";
+
 export function apiError(e: unknown): Response {
   if (e instanceof HttpError) return Response.json({ error: e.message }, { status: e.status });
   if (e instanceof ZodError)

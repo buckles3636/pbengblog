@@ -13,6 +13,7 @@ function kindOf(url: string, host: string): Kind {
   if (/\.(pdf|zip|step|stp|stl|kicad|gbr)$/i.test(url)) return "File";
   return "Reference";
 }
+
 function labelOf(label: string, url: URL, host: string, kind: Kind) {
   const text = label.trim();
   if (text && !/^https?:\/\//.test(text)) return text;

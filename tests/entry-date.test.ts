@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { entryDateSchema } from "../shared/content";
+import { entryDateSchema } from "../shared/article-schema";
+
 test("entry dates preserve precision and reject impossible dates", () => {
   for (const value of ["", "2018", "2018-03", "2024-02-29"])
     assert.equal(entryDateSchema.parse(value), value);

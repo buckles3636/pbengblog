@@ -5,7 +5,9 @@ import { dataDir } from "./env";
 import { db } from "./db";
 import { listPosts } from "./posts";
 import { computeActivity } from "./activity";
-import { draftSchema, type Article } from "../shared/content";
+import { type Article } from "../shared/content";
+import { draftSchema } from "../shared/article-schema";
+
 export async function exportSnapshot(preview = false, publicationId?: string) {
   if (preview && publicationId) throw new Error("Publication jobs cannot export drafts");
   // One SQL statement observes a consistent view of every published article.

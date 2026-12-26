@@ -57,6 +57,7 @@ test("sessions expire, revoke on logout/credential rotation, and enforce origin/
     false,
   );
 });
+
 test("concurrent login attempts cannot bypass per-client or global rate limits", async () => {
   await db().query("DELETE FROM editor_login_limits");
   const request = req("", { "x-vercel-forwarded-for": "192.0.2.1" });
@@ -77,6 +78,7 @@ test("concurrent login attempts cannot bypass per-client or global rate limits",
     300,
   );
 });
+
 test.after(async () => {
   await db().end();
 });

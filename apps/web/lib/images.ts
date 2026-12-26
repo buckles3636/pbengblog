@@ -24,6 +24,7 @@ export function responsive(url: string | undefined): ImageSource {
     height,
   };
 }
+
 /** The smallest version, for cards and thumbnails. */
 export function thumbnail(url: string | undefined) {
   const { src, srcSet } = responsive(url);

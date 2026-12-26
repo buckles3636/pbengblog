@@ -10,6 +10,7 @@ const post = (id: string, o: Partial<PostRow> = {}): PostRow => ({
   first_published: null,
   ...o,
 });
+
 const rev = (
   post_id: string,
   version: number,

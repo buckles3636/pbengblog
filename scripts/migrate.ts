@@ -3,6 +3,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { root } from "../lib/env";
 import { db } from "../lib/db";
+
 const client = await db().connect();
 try {
   await client.query("SELECT pg_advisory_lock(563632025)");

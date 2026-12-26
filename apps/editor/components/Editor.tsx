@@ -27,6 +27,7 @@ const schema = BlockNoteSchema.create().extend({
   blockSpecs: { mathBlock: createReactMathBlockSpec() },
   inlineContentSpecs: { math: createReactInlineMathSpec() },
 });
+
 function BlockSideMenu() {
   const heading = useExtensionState(SideMenuExtension, {
     selector: (state) => state?.block.type === "heading",

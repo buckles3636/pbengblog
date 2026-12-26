@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { convertPage, rich, unwrap, rewriteLink } from "../scripts/notion/convert";
-import { draftSchema } from "../shared/content";
+import { draftSchema } from "../shared/article-schema";
 import { article } from "./fixtures/article";
+
 test("Notion nested wrappers, equations, links, and missing-image warnings survive conversion", () => {
   assert.deepEqual(unwrap({ value: { value: { id: "p" }, role: "reader" } }), {
     id: "p",

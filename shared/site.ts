@@ -24,4 +24,5 @@ export type SiteConfig = {
   /** Send Project ideas to another app instead of the built-in page. */
   ideasUrl?: string;
 };
+
 export const isExternal = (href: string) => /^https?:/.test(href);

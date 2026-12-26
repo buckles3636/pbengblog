@@ -1,5 +1,6 @@
 import { config } from "dotenv";
 import path from "node:path";
+
 export const root = path.resolve(
   /* turbopackIgnore: true */
   process.cwd(),

@@ -1,5 +1,6 @@
 import type { Block, Inline } from "../../shared/content";
 import { safeUrl } from "../../shared/content";
+
 export type NotionBlock = {
   id: string;
   type: string;
@@ -8,11 +9,13 @@ export type NotionBlock = {
   format?: Record<string, any>;
   [key: string]: any;
 };
+
 export function unwrap(record: any): any {
   let value = record;
   for (let i = 0; i < 4 && value?.value; i++) value = value.value;
   return value;
 }
+
 export function plain(value: any): string {
   return Array.isArray(value)
     ? value.map((v) => (typeof v === "string" ? v : (v[0] ?? ""))).join("")
@@ -20,6 +23,7 @@ export function plain(value: any): string {
       ? value
       : "";
 }
+
 export function rewriteLink(href: string, routes: Map<string, string>): string {
   try {
     const url = new URL(href, "https://www.notion.so");
@@ -41,6 +45,7 @@ export function rewriteLink(href: string, routes: Map<string, string>): string {
   } catch {}
   return href;
 }
+
 export function rich(value: any, routes: Map<string, string>, warnings: string[]): Inline[] {
   if (!Array.isArray(value)) return [];
   return value.map((part: any): Inline => {
@@ -79,6 +84,7 @@ export function rich(value: any, routes: Map<string, string>, warnings: string[]
     return href && safeUrl(href) ? { type: "link", href, content: [node] } : node;
   });
 }
+
 export function convertPage(
   pageId: string,
   records: Record<string, NotionBlock>,

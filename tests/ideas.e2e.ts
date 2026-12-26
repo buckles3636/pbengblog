@@ -103,6 +103,7 @@ test("private ideas support reusable tags, details, completion, conflicts and de
     if (id) await db().query("DELETE FROM project_ideas WHERE id=$1", [id]);
   }
 });
+
 test.afterAll(async () => {
   await db().end();
   delete (globalThis as { pbPool?: unknown }).pbPool;

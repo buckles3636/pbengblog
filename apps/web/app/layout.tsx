@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   icons: { icon: { url: "/icon.svg", type: "image/svg+xml", sizes: "any" } },
 };
+
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: site.themeColor.light },

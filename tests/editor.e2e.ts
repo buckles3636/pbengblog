@@ -9,6 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
 });
+
 test("editor saves headings and equations, pastes images, and recovers revisions", async ({
   page,
 }) => {
@@ -100,6 +101,7 @@ test("editor saves headings and equations, pastes images, and recovers revisions
     await db().query("DELETE FROM posts WHERE id=$1", [post.id]);
   }
 });
+
 test.afterAll(async () => {
   await db().end();
   delete (globalThis as { pbPool?: unknown }).pbPool;

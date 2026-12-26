@@ -21,6 +21,7 @@ const exists = (file: string) =>
 async function copy(from: string, to: string, filter?: (source: string) => boolean) {
   if (await exists(from)) await cp(from, to, { recursive: true, preserveTimestamps: true, filter });
 }
+
 /** Files below a directory, as paths relative to it. */
 async function filesIn(dir: string) {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true }).catch(() => []);
@@ -28,6 +29,7 @@ async function filesIn(dir: string) {
     .filter((e) => e.isFile())
     .map((e) => path.relative(dir, path.join(e.parentPath, e.name)).replaceAll(path.sep, "/"));
 }
+
 const onlyJson = (dir: string) => (source: string) => source === dir || source.endsWith(".json");
 
 await mkdir(out, { recursive: true });
@@ -66,9 +68,11 @@ async function describe(file: string) {
     await sharp(source).rotate().resize({ width: w }).webp({ quality: 78 }).toFile(target);
   }
 }
+
 const queue = (await filesIn(out)).filter(
   (file) => !file.startsWith("media-sized/") && /\.(jpe?g|png|gif|webp)$/i.test(file),
 );
+
 const images = queue.length;
 await Promise.all(
   Array.from({ length: 4 }, async () => {

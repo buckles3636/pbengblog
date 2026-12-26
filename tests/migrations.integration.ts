@@ -23,6 +23,7 @@ async function withOldSchema(run: (client: PoolClient) => Promise<void>) {
     client.release();
   }
 }
+
 async function addPost(client: PoolClient, slug: string, tag?: string) {
   const id = randomUUID();
   await client.query(
@@ -34,10 +35,12 @@ async function addPost(client: PoolClient, slug: string, tag?: string) {
   await client.query("INSERT INTO tags (id,name) VALUES ($1,$2)", [tagId, tag]);
   await client.query("INSERT INTO post_tags (post_id,tag_id) VALUES ($1,$2)", [id, tagId]);
 }
+
 async function statuses(client: PoolClient) {
   const { rows } = await client.query("SELECT slug,status FROM posts ORDER BY slug");
   return Object.fromEntries(rows.map((row) => [row.slug, row.status]));
 }
+
 async function definition(client: PoolClient) {
   const { rows } = await client.query(
     `SELECT a.atttypid::regtype::text AS type, a.attnotnull AS required,

@@ -5,6 +5,7 @@ const text = (id: string, value: string): Block => ({
   type: "paragraph",
   content: [{ type: "text", text: value, styles: {} }],
 });
+
 const heading = (id: string, value: string): Block => ({
   id,
   type: "heading",

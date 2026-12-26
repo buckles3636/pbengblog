@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { publicationActive, type PublicationStatus } from "../../../shared/publication";
+
 export default function PublicationNotice({
   publication,
   error,

@@ -4,6 +4,7 @@ import path from "node:path";
 import { db } from "./db";
 import { dataDir } from "./env";
 import { HttpError } from "./http";
+
 export function imageType(bytes: Buffer): { extension: string; mime: string } | null {
   if (bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])))
     return { extension: "png", mime: "image/png" };
@@ -15,6 +16,7 @@ export function imageType(bytes: Buffer): { extension: string; mime: string } | 
     return { extension: "webp", mime: "image/webp" };
   return null;
 }
+
 /** MP4 (ISO base media) files start with a size field followed by an "ftyp" box. */
 export function videoType(bytes: Buffer): { extension: string; mime: string } | null {
   if (
@@ -25,6 +27,7 @@ export function videoType(bytes: Buffer): { extension: string; mime: string } | 
     return { extension: "mp4", mime: "video/mp4" };
   return null;
 }
+
 export async function storeMedia(bytes: Buffer, originalName: string) {
   if (!bytes.length || bytes.length > 12 * 1024 * 1024)
     throw new HttpError(413, "Uploads must be between 1 byte and 12 MB");

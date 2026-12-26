@@ -3,7 +3,8 @@ import { guard } from "../../../../../lib/auth";
 import { createTag, listTags } from "../../../../../lib/tags";
 import { apiError } from "../../../api-error";
 import { z } from "zod";
-import { tagNameSchema } from "../../../../../shared/content";
+import { tagNameSchema } from "../../../../../shared/article-schema";
+
 export async function GET(request: Request) {
   const denied = await guard(request);
   if (denied) return denied;
@@ -13,6 +14,7 @@ export async function GET(request: Request) {
     return apiError(e);
   }
 }
+
 export async function POST(request: Request) {
   const denied = await guard(request);
   if (denied) return denied;
