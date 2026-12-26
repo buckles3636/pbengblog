@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
+# Prepares a release and deploys it. Options go to scripts/deploy.py; add --production to go live.
 set -euo pipefail
-project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$project_dir"
+cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 mkdir -p .local
 exec 9>.local/publish.lock
 flock -n 9 || { echo 'Another release is running.' >&2; exit 1; }

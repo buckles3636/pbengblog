@@ -1,60 +1,100 @@
-import importlib.util
 import json
-from pathlib import Path
+import sys
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
 import uuid
+from pathlib import Path
+from unittest.mock import Mock, patch
 
-spec=importlib.util.spec_from_file_location('publisher',Path(__file__).resolve().parents[1]/'scripts/publisher.py')
-publisher=importlib.util.module_from_spec(spec)
-spec.loader.exec_module(publisher)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import publisher
+import releases
+
 
 class PublisherTests(unittest.TestCase):
     def setUp(self):
-        self.temp=tempfile.TemporaryDirectory()
-        self.root=Path(self.temp.name)
-        self.root_patch=patch.object(publisher,'ROOT',self.root);self.root_patch.start()
-        self.worker=publisher.Publisher.__new__(publisher.Publisher)
-        self.worker.folder=self.root/'.local/publications';self.worker.folder.mkdir(parents=True)
-        self.worker.update=Mock()
-        self.job={'id':uuid.uuid4(),'state':'queued'}
-    def tearDown(self):
-        self.root_patch.stop();self.temp.cleanup()
-    def test_uncertain_submission_is_never_blindly_retried(self):
-        self.assertEqual(publisher.outcome({}),'needs_review')
-        self.assertEqual(publisher.outcome({'phase':'submitting'}),'needs_review')
-        self.assertEqual(publisher.outcome({'phase':'uploading'}),'failed')
-        self.assertEqual(publisher.outcome({'phase':'deploying','id':'dpl_test'}),'reconcile')
-        self.assertEqual(publisher.outcome({'phase':'ready','id':'dpl_test'}),'succeeded')
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        root = patch.object(releases, "ROOT", self.root)
+        root.start()
+        self.addCleanup(root.stop)
+        self.worker = publisher.Publisher.__new__(publisher.Publisher)
+        self.worker.folder = self.root / ".local/publications"
+        self.worker.folder.mkdir(parents=True)
+        self.worker.update = Mock()
+        self.worker.run = Mock(return_value=0)
+        self.job = {"id": uuid.uuid4(), "state": "queued"}
+
+    def prepare(self, publication_id):
+        release = self.root / ".local/releases/test-release"
+        release.mkdir(parents=True)
+        manifest = {"id": "test-release", "publicationId": str(publication_id)}
+        (release / "manifest.json").write_text(json.dumps(manifest))
+        (self.root / ".local/prepared-release").write_text(".local/releases/test-release\n")
+        return release
+
+    def record(self, **values):
+        _, path = self.worker.paths(self.job)
+        path.write_text(json.dumps({"release": "test", **values}))
+
+    def assert_state(self, state):
+        self.assertEqual(self.worker.update.call_args.args[1], state)
+
     def test_build_failure_never_calls_deployer(self):
-        self.worker.run=Mock(return_value=1)
+        self.worker.run.return_value = 1
         self.worker.execute(self.job)
-        self.assertEqual(self.worker.run.call_count,1)
-        self.assertEqual(self.worker.update.call_args.args[1],'failed')
+        self.assertEqual(self.worker.run.call_count, 1)
+        self.assert_state("failed")
+
     def test_fixed_commands_and_exact_job_release(self):
-        release=self.root/'.local/releases/test-release';release.mkdir(parents=True)
-        (release/'manifest.json').write_text(json.dumps({'id':'test-release','publicationId':str(self.job['id'])}))
-        (self.root/'.local/prepared-release').write_text('.local/releases/test-release')
-        self.worker.run=Mock(return_value=0);self.worker.reconcile=Mock()
+        release = self.prepare(self.job["id"])
+        self.worker.reconcile = Mock()
         self.worker.execute(self.job)
-        self.assertEqual(self.worker.run.call_args_list[0].args[0],['bash','scripts/prepare-release.sh','--publication-id',str(self.job['id'])])
-        self.assertEqual(self.worker.run.call_args_list[1].args[0][:4],['python3','scripts/deploy.py',str(release),'--production'])
+        prepare, deploy = [call.args[0] for call in self.worker.run.call_args_list]
+        job_id = str(self.job["id"])
+        expected = ["bash", "scripts/prepare-release.sh", "--publication-id", job_id]
+        self.assertEqual(prepare, expected)
+        expected = ["python3", "scripts/deploy.py", str(release), "--production"]
+        self.assertEqual(deploy[:4], expected)
         self.worker.reconcile.assert_called_once()
+
     def test_mismatched_release_never_deploys(self):
-        release=self.root/'.local/releases/test-release';release.mkdir(parents=True)
-        (release/'manifest.json').write_text(json.dumps({'id':'test-release','publicationId':str(uuid.uuid4())}))
-        (self.root/'.local/prepared-release').write_text('.local/releases/test-release')
-        self.worker.run=Mock(return_value=0)
+        self.prepare(uuid.uuid4())
         self.worker.execute(self.job)
-        self.assertEqual(self.worker.run.call_count,1)
-        self.assertEqual(self.worker.update.call_args.args[1],'failed')
+        self.assertEqual(self.worker.run.call_count, 1)
+        self.assert_state("failed")
+
+    def test_interrupted_deployment_is_reconciled(self):
+        self.prepare(self.job["id"])
+        self.worker.run.side_effect = [0, RuntimeError("interrupted")]
+        self.worker.execute(self.job)
+        self.assert_state("needs_review")
+
     def test_missing_deployment_receipt_requires_review(self):
         self.worker.reconcile(self.job)
-        self.assertEqual(self.worker.update.call_args.args[1],'needs_review')
-    def test_completed_receipt_recovers_success(self):
-        _,record=self.worker.paths(self.job)
-        record.write_text(json.dumps({'phase':'ready','id':'dpl_test','release':'test'}))
+        self.assert_state("needs_review")
+
+    def test_completed_vercel_receipt_recovers_success(self):
+        self.record(phase="ready", id="dpl_test")
         self.worker.reconcile(self.job)
-        self.assertEqual(self.worker.update.call_args.args[1],'succeeded')
-if __name__=='__main__': unittest.main()
+        self.assert_state("succeeded")
+
+    def test_directory_receipt_recovers_from_disk(self):
+        job_id = str(self.job["id"])
+        self.record(provider="local", phase="deploying", id="local-test", publicationId=job_id)
+        with patch.object(publisher.deploy_directory, "recover", return_value="succeeded") as call:
+            self.worker.reconcile(self.job)
+        call.assert_called_once()
+        self.assert_state("succeeded")
+
+    def test_directory_receipt_of_another_job_requires_review(self):
+        self.record(provider="local", phase="ready", id="local-test", publicationId="wrong")
+        with patch.object(publisher.deploy_directory, "recover") as call:
+            self.worker.reconcile(self.job)
+        call.assert_not_called()
+        self.assert_state("needs_review")
+
+
+if __name__ == "__main__":
+    unittest.main()

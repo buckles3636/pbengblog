@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up PBEngBlog database and media
+
+[Service]
+Type=oneshot
+WorkingDirectory=@PROJECT_DIR@
+EnvironmentFile=@PROJECT_DIR@/.local/backup.env
+ExecStart=/usr/bin/bash "@PROJECT_DIR@/scripts/backup-offsite.sh"
+UMask=0077

@@ -1,0 +1,124 @@
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+IDENTITY = {
+    "GIT_AUTHOR_NAME": "Test",
+    "GIT_AUTHOR_EMAIL": "test@example.com",
+    "GIT_COMMITTER_NAME": "Test",
+    "GIT_COMMITTER_EMAIL": "test@example.com",
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+}
+
+
+class TemplateTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.template = self.root / "template"
+        self.template.mkdir()
+        self.env = {**os.environ, **IDENTITY, "PB_TEMPLATE_URL": str(self.template)}
+        self.git(self.template, "init", "-qb", "main")
+        (self.template / "scripts").mkdir()
+        for name in ("template.sh", "pull-template.sh", "check-template.sh"):
+            shutil.copy(SCRIPTS / name, self.template / "scripts")
+        self.commit(
+            self.template,
+            {"lib.txt": "one\n", "README.md": "template\n", "site/config": "template\n"},
+        )
+        self.blog = self.root / "blog"
+        self.git(self.root, "clone", "-q", str(self.template), str(self.blog))
+        self.commit(
+            self.blog,
+            {
+                "README.md": "blog\n",
+                "site/config": "blog\n",
+                "site/local-paths": "# comment\nprivate/\n",
+                "private/own.txt": "own\n",
+            },
+        )
+
+    def git(self, repo, *args):
+        run = subprocess.run(
+            ["git", "-C", str(repo), *args], env=self.env, capture_output=True, text=True
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        return run.stdout.strip()
+
+    def commit(self, repo, files):
+        for name, content in files.items():
+            path = repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+        self.git(repo, "add", "-A")
+        self.git(repo, "commit", "-qm", "change")
+
+    def script(self, name):
+        command = ["bash", str(self.blog / "scripts" / name)]
+        return subprocess.run(command, env=self.env, capture_output=True, text=True)
+
+    def read(self, name):
+        return (self.blog / name).read_text()
+
+    def assert_pulled(self, result):
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.git(self.blog, "status", "--porcelain"), "")
+        self.assertEqual(len(self.git(self.blog, "log", "-1", "--format=%P").split()), 2)
+        self.assertEqual(self.read("site/config"), "blog\n")
+        self.assertEqual(self.read("README.md"), "blog\n")
+        self.assertEqual(self.read("private/own.txt"), "own\n")
+        check = self.script("check-template.sh")
+        self.assertEqual(check.returncode, 0, check.stderr)
+
+    def test_pull_takes_shared_changes_and_keeps_own_paths(self):
+        changes = {"lib.txt": "two\n", "site/config": "new\n", "site/extra": "x", "README.md": "new\n"}
+        self.commit(self.template, changes)
+        self.assert_pulled(self.script("pull-template.sh"))
+        self.assertEqual(self.read("lib.txt"), "two\n")
+        self.assertFalse((self.blog / "site/extra").exists())
+        self.assertIn("Already up to date", self.script("pull-template.sh").stdout)
+
+    def test_first_pull_after_a_history_rewrite(self):
+        env = {**self.env, "GIT_AUTHOR_EMAIL": "new@example.com"}
+        self.env = env
+        self.git(self.template, "commit", "-q", "--amend", "--reset-author", "--no-edit")
+        self.commit(self.template, {"lib.txt": "two\n", "site/config": "new\n"})
+        self.assert_pulled(self.script("pull-template.sh"))
+        self.assertEqual(self.read("lib.txt"), "two\n")
+        self.commit(self.template, {"lib.txt": "three\n"})
+        self.assert_pulled(self.script("pull-template.sh"))
+        self.assertEqual(self.read("lib.txt"), "three\n")
+
+    def test_conflict_stops_with_the_file_listed(self):
+        self.commit(self.template, {"lib.txt": "two\n", "site/config": "new\n"})
+        self.commit(self.blog, {"lib.txt": "mine\n"})
+        head = self.git(self.blog, "rev-parse", "HEAD")
+        result = self.script("pull-template.sh")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr.splitlines()[1:], ["lib.txt"])
+        self.assertEqual(self.git(self.blog, "rev-parse", "HEAD"), head)
+        self.assertEqual(self.read("site/config"), "blog\n")
+        self.git(self.blog, "merge", "--abort")
+        self.assertEqual(self.read("lib.txt"), "mine\n")
+
+    def test_uncommitted_work_is_refused(self):
+        (self.blog / "lib.txt").write_text("unsaved\n")
+        self.assertEqual(self.script("pull-template.sh").returncode, 1)
+        self.assertEqual(self.read("lib.txt"), "unsaved\n")
+
+    def test_check_lists_shared_changes_only(self):
+        self.assertEqual(self.script("check-template.sh").returncode, 0)
+        self.commit(self.blog, {"lib.txt": "mine\n", "site/config": "again\n"})
+        (self.blog / "stray.txt").write_text("x")
+        result = self.script("check-template.sh")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr.splitlines()[1:], ["lib.txt", "stray.txt"])
+
+
+if __name__ == "__main__":
+    unittest.main()

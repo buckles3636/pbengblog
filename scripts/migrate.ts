@@ -14,10 +14,9 @@ try {
     .sort()) {
     const sql = await readFile(path.join(root, "db/migrations", name), "utf8"),
       checksum = createHash("sha256").update(sql).digest("hex");
-    const existing = await client.query(
-      "SELECT checksum FROM schema_migrations WHERE name=$1",
-      [name],
-    );
+    const existing = await client.query("SELECT checksum FROM schema_migrations WHERE name=$1", [
+      name,
+    ]);
     if (existing.rows[0]) {
       if (existing.rows[0].checksum !== checksum)
         throw new Error(`Applied migration changed: ${name}`);
@@ -26,10 +25,10 @@ try {
     await client.query("BEGIN");
     try {
       await client.query(sql);
-      await client.query(
-        "INSERT INTO schema_migrations (name,checksum) VALUES ($1,$2)",
-        [name, checksum],
-      );
+      await client.query("INSERT INTO schema_migrations (name,checksum) VALUES ($1,$2)", [
+        name,
+        checksum,
+      ]);
       await client.query("COMMIT");
       console.log(`Applied ${name}`);
     } catch (e) {

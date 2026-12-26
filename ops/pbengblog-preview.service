@@ -1,0 +1,13 @@
+[Unit]
+Description=PBEngBlog private website preview
+After=network.target
+
+[Service]
+WorkingDirectory=@PROJECT_DIR@
+ExecStart=/usr/bin/python3 "@PROJECT_DIR@/scripts/serve-preview.py"
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
