@@ -43,7 +43,13 @@ class OffsiteBackupTests(unittest.TestCase):
         result = self.backup("3")
         self.assertEqual(result.returncode, 0, result.stderr)
         purged = [call.split("/")[-1] for call in self.calls() if call.startswith("purge")]
-        self.assertEqual(purged, ["20260101T000000-1"])
+        self.assertEqual(purged, ["incoming", "20260101T000000-1"])
+
+    def test_an_unverified_upload_never_gets_a_dated_name(self):
+        self.stub("bin/rclone", 'echo "$*" >> calls; [ "$1" != check ]')
+        self.assertEqual(self.backup("3").returncode, 1)
+        self.assertEqual([call.split()[0] for call in self.calls()], ["purge", "copy", "check"])
+        self.assertNotIn("remote:blog/2026", " ".join(self.calls()))
 
     def test_invalid_retention_stops_before_any_remote_call(self):
         for keep in ("0", "-1", "014", "two", "99999999999999999999"):

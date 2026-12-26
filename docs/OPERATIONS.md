@@ -71,7 +71,7 @@ PB_BACKUP_KEY=/path/to/passphrase  # optional: encrypts with GPG AES-256
 PB_BACKUP_KEEP=14                  # newest copies to keep
 ```
 
-The passphrase and `.env` are not in the backup; store them elsewhere. To restore for real: stop the publisher, `pg_restore --exit-on-error --single-transaction --no-owner --no-acl` into an empty database, unpack the media into `DATA_DIR`, run `npm run db:migrate`, delete `editor_sessions`, and mark unfinished `publication_jobs` as failed.
+`.local/backups` is never pruned; delete old copies yourself. The passphrase and `.env` are not in the backup; store them elsewhere. To restore for real: stop the publisher, `pg_restore --exit-on-error --single-transaction --no-owner --no-acl` into an empty database, unpack the media into `DATA_DIR`, run `npm run db:migrate`, delete `editor_sessions`, and mark unfinished `publication_jobs` as failed.
 
 ## Editor on a domain
 
