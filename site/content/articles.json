@@ -465,6 +465,15 @@
         ]
       },
       {
+        "id": "enc-disc",
+        "type": "image",
+        "props": {
+          "url": "/media/encoder-disc.webp",
+          "caption": "The slotted disc and the two gates that read it.",
+          "name": "encoder-disc.webp"
+        }
+      },
+      {
         "id": "two-signals-four-states",
         "type": "heading",
         "props": {
