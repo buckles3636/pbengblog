@@ -1,8 +1,4 @@
-// Prints a free loopback port, so the browser tests never reach another program.
-import { createServer } from "node:net";
+// Prints a free port, so the browser tests never reach another program.
+import { freePort } from "../lib/free-port";
 
-const server = createServer().listen(0, "127.0.0.1", () => {
-  const address = server.address();
-  if (address && typeof address === "object") console.log(address.port);
-  server.close();
-});
+console.log(await freePort(0));

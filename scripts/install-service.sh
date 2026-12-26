@@ -10,12 +10,17 @@ require() {
   [[ -f "$1" ]] || { echo "Create $1 first; see docs/OPERATIONS.md." >&2; exit 1; }
 }
 
+setting() {
+  bash scripts/node.sh node_modules/.bin/tsx scripts/setting.ts "$1"
+}
+
 install_unit() {
   local escaped template
   escaped="${project_dir//\\/\\\\}"
   escaped="${escaped//\"/\\\"}"
   escaped="${escaped//%/%%}"
   template="$(<"ops/$1")"
+  template="${template//@WEB_PORT@/"${web_port:-}"}"
   mkdir -p "$units"
   printf '%s\n' "${template//@PROJECT_DIR@/"$escaped"}" > "$units/$1"
 }
@@ -25,7 +30,7 @@ prepare_publisher() {
   python3 -m venv .local/publisher-venv
   .local/publisher-venv/bin/pip install --disable-pip-version-check -r scripts/publisher-requirements.txt
   local url
-  url="$(bash scripts/node.sh node_modules/.bin/tsx scripts/setting.ts DATABASE_URL)"
+  url="$(setting DATABASE_URL)"
   DATABASE_URL="$url" .local/publisher-venv/bin/python scripts/publisher.py --write-config
 }
 
@@ -42,6 +47,7 @@ case "${1:-}" in
     start=pbengblog-backup.timer
     ;;
   preview)
+    web_port="$(setting WEB_PORT)"
     install_unit pbengblog-preview.service
     start=pbengblog-preview.service
     ;;

@@ -9,8 +9,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "npm run dev --workspace @pbengblog/editor",
-    "dev:web": "npm run dev --workspace @pbengblog/web",
+    "setup": "tsx scripts/setup.ts",
+    "dev": "tsx scripts/dev.ts",
     "build": "npm run build --workspaces",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p apps/editor && tsc --noEmit -p apps/web",
     "db:migrate": "tsx scripts/migrate.ts",
@@ -50,7 +50,6 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.58.0",
-    "@types/katex": "^0.16.7",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.0",
     "@types/react": "^19.2.0",

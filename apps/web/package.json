@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "assets": "tsx ../../scripts/assemble-public.ts",
-    "dev": "npm run assets && next dev --hostname 127.0.0.1 --port 3012",
+    "dev": "npm run assets && next dev --hostname 127.0.0.1 --port ${WEB_PORT:-3012}",
     "build": "npm run assets && next build"
   }
 }

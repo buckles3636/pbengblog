@@ -4,7 +4,7 @@ After=network.target
 
 [Service]
 WorkingDirectory=@PROJECT_DIR@
-ExecStart=/usr/bin/python3 "@PROJECT_DIR@/scripts/serve-preview.py"
+ExecStart=/usr/bin/python3 "@PROJECT_DIR@/scripts/serve-preview.py" @WEB_PORT@
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true
