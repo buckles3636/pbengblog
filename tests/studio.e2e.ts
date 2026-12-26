@@ -39,21 +39,22 @@ test("password-only studio uploads and removes covers, preserves failed replacem
     await expect(page.getByRole("textbox", { name: "Article title" })).toHaveValue(post.title);
     await expect(page.getByRole("region", { name: "Website publishing" })).toHaveCount(0);
     const filter = page.getByRole("combobox", { name: "Filter by tag" });
-    const colors = await filter.evaluate((e) => ({
-      color: getComputedStyle(e).color,
-      background: getComputedStyle(e).backgroundColor,
-      scheme: getComputedStyle(e).colorScheme,
-    }));
+    const colors = await filter.evaluate((e) => {
+      const { color, backgroundColor, colorScheme } = getComputedStyle(e);
+      const draw = new OffscreenCanvas(1, 1).getContext("2d")!;
+      const rgb = (value: string) => {
+        draw.fillStyle = value; // reads any notation, oklch() too
+        draw.fillRect(0, 0, 1, 1);
+        return [...draw.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      return { color: rgb(color), background: rgb(backgroundColor), scheme: colorScheme };
+    });
     expect(colors.scheme).toBe("dark"); // the editor follows the OS theme unless toggled
-    const luminance = (color: string) => {
-      const rgb = color
-        .match(/[\d.]+/g)!
-        .slice(0, 3)
-        .map(Number)
-        .map((v) => {
-          const c = v / 255;
-          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-        });
+    const luminance = (color: number[]) => {
+      const rgb = color.map((v) => {
+        const c = v / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
       return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
     };
     const textLight = luminance(colors.color);
