@@ -75,7 +75,18 @@ The passphrase and `.env` are not in the backup; store them elsewhere. To restor
 
 ## Editor on a domain
 
-Use any HTTPS reverse proxy that sets `x-editor-proxy-key`, and set `EDITOR_ORIGIN` to the domain. To route through Vercel instead, copy [editor-deploy-config.example.json](editor-deploy-config.example.json) to `.local/editor-deploy-config.json`, then run `python3 scripts/deploy-editor.py --setup` once and without the flag to update.
+Use any HTTPS reverse proxy that sets `x-editor-proxy-key`, and set `EDITOR_ORIGIN` to the domain. To route through Vercel instead, create `.local/editor-deploy-config.json`, then run `python3 scripts/deploy-editor.py --setup` once, and without the flag to update:
+
+```json
+{
+  "projectName": "your-blog-editor",
+  "teamId": "team_YOUR_TEAM_ID",
+  "tokenFile": "/absolute/path/to/vercel-token",
+  "proxyKeyFile": "/absolute/path/to/editor-proxy-key",
+  "domain": "edit.example.com",
+  "origin": "https://your-server.example/editor-upstream"
+}
+```
 
 ## Downstream blogs
 
