@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { convertPage, rich, unwrap, rewriteLink } from "../lib/notion-import";
+import { convertPage, rich, unwrap, rewriteLink } from "../scripts/notion/convert";
 import { draftSchema } from "../shared/content";
 import { article } from "./fixtures/article";
 test("Notion nested wrappers, equations, links, and missing-image warnings survive conversion", () => {

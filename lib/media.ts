@@ -54,5 +54,3 @@ export async function storeMedia(bytes: Buffer, originalName: string) {
   }
   return { url: `/media/${filename}`, name: originalName };
 }
-/** Notion importer name; uploads use storeMedia. */
-export const storeImage = storeMedia;

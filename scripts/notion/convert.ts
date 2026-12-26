@@ -1,5 +1,5 @@
-import type { Block, Inline } from "../shared/content";
-import { safeUrl } from "../shared/content";
+import type { Block, Inline } from "../../shared/content";
+import { safeUrl } from "../../shared/content";
 export type NotionBlock = {
   id: string;
   type: string;
