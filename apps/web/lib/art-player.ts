@@ -30,6 +30,7 @@ const CENTRED = 0.85;
 const REVEAL_DELAY_MS = 700;
 
 const cache = new Map<string, Promise<Frames>>();
+
 function load(src: string) {
   if (!cache.has(src))
     cache.set(

@@ -40,6 +40,7 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
 
 /** Tags that used to encode the status. */
 export const isLegacyStatusTag = (name: string) => /finished|in progress|coming soon/i.test(name);
+
 export function legacyStatus(tagNames: string[], comingSoon?: boolean): ProjectStatus {
   if (comingSoon) return "soon";
   const names = tagNames.map((n) => n.toLowerCase());

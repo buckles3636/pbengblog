@@ -23,11 +23,11 @@ export default function PixelReveal({
   const img = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const im = img.current!,
-      cv = canvas.current!;
+    const im = img.current!;
+    const cv = canvas.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0,
-      cancelled = false;
+    let raf = 0;
+    let cancelled = false;
     const run = () => {
       if (cancelled || !im.naturalWidth) return;
       const r = im.getBoundingClientRect();

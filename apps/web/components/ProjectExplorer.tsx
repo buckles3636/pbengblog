@@ -1,17 +1,13 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { PROJECT_STATUS_LABELS } from "../../../shared/content";
 import type { ProjectSummary } from "../lib/projects";
 import { Gallery, Index } from "./ProjectViews";
 
 /** Filters live in the URL, so a filtered list can be shared and Back works. */
 type Filters = { tag: string; status: string; view: string; q: string };
 const NONE: Filters = { tag: "", status: "", view: "", q: "" };
-const STATUSES = [
-  { id: "", label: "Any status" },
-  { id: "progress", label: "In progress" },
-  { id: "complete", label: "Complete" },
-  { id: "writeup", label: "Writeup pending" },
-];
+const STATUSES = ["progress", "complete", "writeup"] as const;
 
 function readUrl(): Filters {
   const params = new URLSearchParams(location.search);
@@ -104,9 +100,10 @@ export default function ProjectExplorer({ projects }: { projects: ProjectSummary
             value={status}
             onChange={(e) => update({ status: e.target.value })}
           >
-            {STATUSES.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
+            <option value="">Any status</option>
+            {STATUSES.map((id) => (
+              <option key={id} value={id}>
+                {PROJECT_STATUS_LABELS[id]}
               </option>
             ))}
           </select>

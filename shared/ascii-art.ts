@@ -145,8 +145,8 @@ export function fallbackArt(slug: string, title: string): ArtFile {
   }
   const seed = hash(slug);
   const n = 16;
-  const frames: string[] = [],
-    accent: string[] = [];
+  const frames: string[] = [];
+  const accent: string[] = [];
   for (let i = 0; i < n; i++) {
     const g = Array.from({ length: ART_ROWS }, () => Array(ART_COLS).fill(" "));
     const a = Array.from({ length: ART_ROWS }, () => Array(ART_COLS).fill(" "));
@@ -162,9 +162,9 @@ export function fallbackArt(slug: string, title: string): ArtFile {
         x += 4;
       }
     });
-    const f1 = 1 + (seed % 3),
-      f2 = 2 + ((seed >> 3) % 4),
-      ph = (seed % 100) / 15;
+    const f1 = 1 + (seed % 3);
+    const f2 = 2 + ((seed >> 3) % 4);
+    const ph = (seed % 100) / 15;
     for (let c = 0; c < ART_COLS; c++) {
       const th = (c / ART_COLS) * Math.PI * 2;
       const v =

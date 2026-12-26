@@ -14,6 +14,7 @@ const MAX_RESOURCES = 8;
 type Params = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
+
 export function generateStaticParams() {
   return posts.map((p) => ({ slug: p.slug }));
 }

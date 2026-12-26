@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { drawField } from "../lib/magnetic-field";
 
 /**
  * Dot-matrix magnetic field: a slowly turning two-pole rotor plus a third pole
@@ -13,86 +14,28 @@ export default function FieldCanvas() {
     const cv = canvas.current!;
     const ctx = cv.getContext("2d")!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    let w = 0,
-      h = 0,
-      dpr = 1,
-      raf = 0,
-      visible = false,
-      angle = 0.6,
-      last = 0,
-      lastReadout = 0;
+    let width = 0;
+    let height = 0;
+    let scale = 1;
+    let raf = 0;
+    let visible = false;
+    let ready = false;
+    let angle = 0.6;
+    let last = 0;
+    let lastReadout = 0;
     const pointer = { x: 0.72, y: 0.4, active: false, tx: 0.72, ty: 0.4 };
     const resize = () => {
       const r = cv.getBoundingClientRect();
-      dpr = Math.min(2, devicePixelRatio || 1);
-      w = r.width;
-      h = r.height;
-      cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
+      scale = Math.min(2, devicePixelRatio || 1);
+      width = r.width;
+      height = r.height;
+      cv.width = Math.round(width * scale);
+      cv.height = Math.round(height * scale);
       draw();
     };
-    const colors = () => {
-      const s = getComputedStyle(cv);
-      return {
-        ink: s.getPropertyValue("--ink").trim() || "#111",
-        accent: s.getPropertyValue("--accent").trim() || "#8f5200",
-        faint: s.getPropertyValue("--line").trim() || "#ccc",
-      };
-    };
     const draw = () => {
-      if (!w) return;
-      const { ink, accent, faint } = colors();
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      const step = w < 420 ? 14 : 16;
-      const cx = w * 0.42,
-        cy = h * 0.5,
-        rr = Math.min(w, h) * 0.22;
-      const poles = [
-        { x: cx + Math.cos(angle) * rr, y: cy + Math.sin(angle) * rr, q: 1 },
-        { x: cx - Math.cos(angle) * rr, y: cy - Math.sin(angle) * rr, q: -1 },
-        { x: pointer.x * w, y: pointer.y * h, q: pointer.active ? 1.4 : 0.7 },
-      ];
-      let peak = 0;
-      for (let y = step / 2; y < h; y += step)
-        for (let x = step / 2; x < w; x += step) {
-          let bx = 0,
-            by = 0;
-          for (const p of poles) {
-            const dx = x - p.x,
-              dy = y - p.y;
-            const d2 = dx * dx + dy * dy + 120;
-            bx += (p.q * dx) / d2;
-            by += (p.q * dy) / d2;
-          }
-          const mag = Math.hypot(bx, by);
-          const m = Math.min(1, mag * 26);
-          const near = Math.hypot(x - poles[2].x, y - poles[2].y) < step * 3.2;
-          if (m < 0.08) {
-            ctx.fillStyle = faint;
-            ctx.fillRect(x - 1, y - 1, 2, 2);
-            continue;
-          }
-          const len = 2 + m * (step * 0.42);
-          const ux = bx / mag,
-            uy = by / mag;
-          ctx.strokeStyle = near ? accent : ink;
-          ctx.globalAlpha = near ? 1 : 0.25 + m * 0.6;
-          ctx.lineWidth = 1.6;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(x - ux * len, y - uy * len);
-          ctx.lineTo(x + ux * len, y + uy * len);
-          ctx.stroke();
-          if (near) peak = Math.max(peak, m);
-        }
-      ctx.globalAlpha = 1;
-      for (const [k, p] of poles.slice(0, 2).entries()) {
-        ctx.fillStyle = k ? ink : accent;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      if (!width) return;
+      const peak = drawField(ctx, { width, height, scale, angle, pointer });
       const now = performance.now();
       if (now - lastReadout > 120) {
         lastReadout = now;
@@ -114,7 +57,6 @@ export default function FieldCanvas() {
       pointer.y += (pointer.ty - pointer.y) * 0.18;
       draw();
     };
-    let ready = false;
     const sync = () => {
       if (!ready) return;
       const run = visible && !reduce.matches && !document.hidden;

@@ -119,6 +119,7 @@ function VideoFigure({ block, context, url }: { block: Block; context: Context; 
 }
 
 const ATTACHMENTS: Record<string, string> = { video: "Video", audio: "Audio", file: "File" };
+
 function Attachment({ block }: { block: Block }) {
   const href = safeUrl(block.props?.url);
   return (

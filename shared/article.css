@@ -88,7 +88,7 @@ h4:hover .anchor {
   font-size: 10.5px;
   line-height: normal;
   background: var(--screen-accent);
-  color: #111;
+  color: var(--screen);
   padding: 3px 7px;
 }
 .prose blockquote {
