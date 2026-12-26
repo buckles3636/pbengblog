@@ -6,7 +6,7 @@ import { db } from "../lib/db";
 import { createPost, savePost, publishPost, getPost } from "../lib/posts";
 import { enqueuePublication, publicationStatus } from "../lib/publications";
 import { exportSnapshot } from "../lib/export";
-import { demo } from "../shared/demo";
+import { article } from "./fixtures/article";
 if (!process.env.DATABASE_URL?.endsWith("/publish_test"))
   throw new Error("Use disposable publish_test database");
 process.env.PUBLISHER_ENABLED = "true";
@@ -14,7 +14,7 @@ test("publication queue is atomic, deduplicated, durable, and isolates drafts", 
   const ids: string[] = [];
   try {
     const first = await createPost({
-      ...demo,
+      ...article,
       tags: [],
       title: "First publication",
       slug: `test-${randomUUID()}`,
@@ -23,7 +23,7 @@ test("publication queue is atomic, deduplicated, durable, and isolates drafts", 
     });
     ids.push(first.id);
     const other = await createPost({
-      ...demo,
+      ...article,
       tags: [],
       title: "Other published",
       slug: `test-${randomUUID()}`,
@@ -32,7 +32,7 @@ test("publication queue is atomic, deduplicated, durable, and isolates drafts", 
     });
     ids.push(other.id);
     const draft = await createPost({
-      ...demo,
+      ...article,
       tags: [],
       title: "Never publish this draft",
       slug: `test-${randomUUID()}`,
@@ -43,23 +43,13 @@ test("publication queue is atomic, deduplicated, durable, and isolates drafts", 
     await publishPost(other.id, other.version);
     await savePost(other.id, { ...other, title: "Other private edit" });
     await db().query("DELETE FROM publisher_state");
-    await assert.rejects(
-      enqueuePublication(first.id, first.version, randomUUID()),
-      /offline/,
-    );
+    await assert.rejects(enqueuePublication(first.id, first.version, randomUUID()), /offline/);
     assert.equal((await getPost(first.id))?.published, null);
     await db().query(
       "INSERT INTO publisher_state(id,heartbeat_at) VALUES(true,now()) ON CONFLICT(id) DO UPDATE SET heartbeat_at=now()",
     );
-    await assert.rejects(
-      enqueuePublication(first.id, 999, randomUUID()),
-      /Save the current/,
-    );
-    assert.equal(
-      (await db().query("SELECT count(*)::int n FROM publication_jobs")).rows[0]
-        .n,
-      0,
-    );
+    await assert.rejects(enqueuePublication(first.id, 999, randomUUID()), /Save the current/);
+    assert.equal((await db().query("SELECT count(*)::int n FROM publication_jobs")).rows[0].n, 0);
     const requestId = randomUUID();
     const queued = await Promise.all([
       enqueuePublication(first.id, first.version, requestId),
@@ -82,49 +72,31 @@ test("publication queue is atomic, deduplicated, durable, and isolates drafts", 
       ...first,
       title: "Later private edit",
     });
-    await db().query(
-      "UPDATE publication_jobs SET state='building' WHERE id=$1",
-      [queued[0].job.id],
-    );
+    await db().query("UPDATE publication_jobs SET state='building' WHERE id=$1", [
+      queued[0].job.id,
+    ]);
     const release = await exportSnapshot(false, queued[0].job.id);
-    const articles = JSON.parse(
-      await readFile(`${release.dir}/articles.json`, "utf8"),
-    );
+    const articles = JSON.parse(await readFile(`${release.dir}/articles.json`, "utf8"));
     assert.deepEqual(articles.map((p: any) => p.title).sort(), [
       "First publication",
       "Other published",
     ]);
     assert.equal(
-      JSON.parse(await readFile(`${release.dir}/manifest.json`, "utf8"))
-        .publicationId,
+      JSON.parse(await readFile(`${release.dir}/manifest.json`, "utf8")).publicationId,
       queued[0].job.id,
     );
-    await assert.rejects(
-      exportSnapshot(true, queued[0].job.id),
-      /cannot export drafts/,
-    );
-    await db().query("UPDATE publication_jobs SET state='failed' WHERE id=$1", [
-      queued[0].job.id,
-    ]);
-    const retry = await enqueuePublication(
-      first.id,
-      saved.version,
-      randomUUID(),
-    );
+    await assert.rejects(exportSnapshot(true, queued[0].job.id), /cannot export drafts/);
+    await db().query("UPDATE publication_jobs SET state='failed' WHERE id=$1", [queued[0].job.id]);
+    const retry = await enqueuePublication(first.id, saved.version, randomUUID());
     assert.notEqual(retry.job.id, queued[0].job.id);
-    await db().query(
-      "UPDATE publication_jobs SET state='needs_review' WHERE id=$1",
-      [retry.job.id],
-    );
-    await assert.rejects(
-      enqueuePublication(first.id, saved.version, randomUUID()),
-      /needs review/,
-    );
+    await db().query("UPDATE publication_jobs SET state='needs_review' WHERE id=$1", [
+      retry.job.id,
+    ]);
+    await assert.rejects(enqueuePublication(first.id, saved.version, randomUUID()), /needs review/);
     assert.equal((await publicationStatus()).job.id, retry.job.id);
   } finally {
     await db().query("DELETE FROM publication_jobs");
-    for (const id of ids)
-      await db().query("DELETE FROM posts WHERE id=$1", [id]);
+    for (const id of ids) await db().query("DELETE FROM posts WHERE id=$1", [id]);
     await db().end();
   }
 });

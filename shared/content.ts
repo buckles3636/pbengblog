@@ -10,8 +10,7 @@ export type Inline =
       styles?: Record<string, boolean | string>;
     };
 export type TableCell =
-  | Inline[]
-  | { type: "tableCell"; content: Inline[]; props?: Record<string, unknown> };
+  Inline[] | { type: "tableCell"; content: Inline[]; props?: Record<string, unknown> };
 export type Block = {
   id: string;
   type: string;
@@ -36,6 +35,37 @@ export const tagNameSchema = z
   .max(60)
   .regex(/^[^\x00-\x1f\x7f]+$/, "Tag names cannot contain control characters");
 export const tagSchema = z.object({ id: z.uuid(), name: tagNameSchema });
+// Project status is its own field (posts.status). Older published snapshots and
+// revisions carry it as a tag or the comingSoon flag; articleStatus() reads both.
+export const PROJECT_STATUSES = ["progress", "writeup", "complete", "soon"] as const;
+export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
+export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
+  progress: "In progress",
+  writeup: "Writeup pending",
+  complete: "Complete",
+  soon: "Coming soon",
+};
+/** Tags that used to encode the status. */
+export const isLegacyStatusTag = (name: string) => /finished|in progress|coming soon/i.test(name);
+export function legacyStatus(tagNames: string[], comingSoon?: boolean): ProjectStatus {
+  if (comingSoon) return "soon";
+  const names = tagNames.map((n) => n.toLowerCase());
+  if (names.some((n) => n.includes("in progress"))) return "progress";
+  if (names.some((n) => n.includes("awaiting writeup"))) return "writeup";
+  return "complete";
+}
+export function articleStatus(a: {
+  status?: unknown;
+  tags?: { name: string }[];
+  comingSoon?: boolean;
+}): ProjectStatus {
+  return (PROJECT_STATUSES as readonly unknown[]).includes(a.status)
+    ? (a.status as ProjectStatus)
+    : legacyStatus(
+        (a.tags ?? []).map((t) => t.name),
+        a.comingSoon,
+      );
+}
 export type Article = {
   id: string;
   slug: string;
@@ -48,34 +78,26 @@ export type Article = {
   version: number;
   updatedAt: string;
   entryDate?: string;
+  status?: ProjectStatus;
+  /** Only in older snapshots; use articleStatus(). */
+  comingSoon?: boolean;
 };
 export type Post = Article & {
   published: Article | null;
   notionId?: string | null;
 };
-const reserved = new Set([
-  "api",
-  "media",
-  "_next",
-  "robots",
-  "sitemap",
-  "admin",
-]);
+const reserved = new Set(["api", "media", "_next", "robots", "sitemap", "admin"]);
 export const slugSchema = z
   .string()
   .regex(/^[a-z0-9][a-z0-9-]{0,159}$/)
   .refine((v) => !reserved.has(v), "This URL is reserved.");
 export function safeUrl(value: unknown, image = false): string | undefined {
-  if (typeof value !== "string" || !value || /[\\\x00-\x20]/.test(value))
-    return undefined;
+  if (typeof value !== "string" || !value || /[\\\x00-\x20]/.test(value)) return undefined;
   if (/^\/(?!\/)/.test(value)) return value;
   if (value.startsWith("#") && !image) return value;
   try {
     const url = new URL(value);
-    return (image
-      ? ["https:", "http:"]
-      : ["https:", "http:", "mailto:"]
-    ).includes(url.protocol)
+    return (image ? ["https:", "http:"] : ["https:", "http:", "mailto:"]).includes(url.protocol)
       ? value
       : undefined;
   } catch {
@@ -90,10 +112,7 @@ const inlineSchema: z.ZodType<Inline> = z.lazy(() =>
         type: z.literal("text"),
         text: z.string().max(200000),
         styles: z
-          .record(
-            z.string().max(50),
-            z.union([z.boolean(), z.string().max(200)]),
-          )
+          .record(z.string().max(50), z.union([z.boolean(), z.string().max(200)]))
           .optional(),
       })
       .strict(),
@@ -128,10 +147,7 @@ const propsSchema = z.record(
 );
 const tableSchema = z.object({
   type: z.literal("tableContent"),
-  columnWidths: z
-    .array(z.number().nonnegative().optional())
-    .max(100)
-    .optional(),
+  columnWidths: z.array(z.number().nonnegative().optional()).max(100).optional(),
   headerRows: z.number().int().min(0).max(1000).optional(),
   headerCols: z.number().int().min(0).max(100).optional(),
   rows: z
@@ -180,11 +196,7 @@ const blockSchema: z.ZodType<Block> = z.lazy(() =>
       ]),
       props: propsSchema.optional(),
       content: z
-        .union([
-          z.array(inlineSchema).max(20000),
-          z.string().max(200000),
-          tableSchema,
-        ])
+        .union([z.array(inlineSchema).max(20000), z.string().max(200000), tableSchema])
         .optional(),
       children: z.array(blockSchema).max(10000).optional(),
     })
@@ -200,9 +212,7 @@ const blockSchema: z.ZodType<Block> = z.lazy(() =>
         ctx.addIssue({ code: "custom", message: "Invalid attachment URL" });
       if (
         b.type === "table" &&
-        (!b.content ||
-          Array.isArray(b.content) ||
-          typeof b.content === "string")
+        (!b.content || Array.isArray(b.content) || typeof b.content === "string")
       )
         ctx.addIssue({ code: "custom", message: "Table content is required" });
       if (
@@ -222,8 +232,7 @@ function bounded(value: unknown): boolean {
     const { value, depth } = stack.pop()!;
     if (depth > 50 || ++nodes > 250000) return false;
     if (value && typeof value === "object")
-      for (const child of Object.values(value))
-        stack.push({ value: child, depth: depth + 1 });
+      for (const child of Object.values(value)) stack.push({ value: child, depth: depth + 1 });
   }
   return true;
 }
@@ -248,11 +257,15 @@ const blocksSchema = z
   });
 export const entryDateSchema = z.string().refine((value) => {
   if (!value) return true;
-  if (!/^[1-9][0-9]{3}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12][0-9]|3[01]))?)?$/.test(value)) return false;
+  if (!/^[1-9][0-9]{3}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12][0-9]|3[01]))?)?$/.test(value))
+    return false;
   if (value.length < 10) return true;
   return new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
 }, "Use a valid YYYY, YYYY-MM, or YYYY-MM-DD date.");
 export const draftSchema = z.object({
+  // Optional so older snapshots still validate; writers resolve it with articleStatus().
+  status: z.enum(PROJECT_STATUSES).optional(),
+  comingSoon: z.boolean().optional(),
   entryDate: entryDateSchema.default(""),
   title: z.string().trim().min(1).max(200),
   slug: slugSchema,
@@ -266,28 +279,41 @@ export const draftSchema = z.object({
   blocks: blocksSchema,
   version: z.number().int().positive().optional(),
 });
+/** Uploaded MP4 videos are served from the site's own /media/ folder. */
+export function isLocalVideo(url: unknown): url is string {
+  return typeof url === "string" && /^\/media\/[a-f0-9-]+\.mp4$/.test(url);
+}
 export function inlineText(content: Block["content"]): string {
   if (typeof content === "string") return content;
   if (!Array.isArray(content)) return "";
   return content
-    .map((part) =>
-      typeof part === "string" ? part : (part.text ?? inlineText(part.content)),
-    )
+    .map((part) => (typeof part === "string" ? part : (part.text ?? inlineText(part.content))))
     .join("");
 }
-export function headings(
-  blocks: Block[],
-): { id: string; title: string; level: number }[] {
-  return blocks.flatMap((b) => [
-    ...(b.type === "heading"
-      ? [
-          {
-            id: b.id,
-            title: inlineText(b.content),
-            level: Number(b.props?.level ?? 2),
-          },
-        ]
-      : []),
-    ...headings(b.children ?? []),
-  ]);
+/** Every block in document order, children after their parent. */
+export function* eachBlock(blocks: Block[]): Generator<Block> {
+  for (const block of blocks) {
+    yield block;
+    yield* eachBlock(block.children ?? []);
+  }
+}
+export function headings(blocks: Block[]) {
+  return [...eachBlock(blocks)]
+    .filter((b) => b.type === "heading")
+    .map((b) => ({ id: b.id, title: inlineText(b.content), level: Number(b.props?.level ?? 2) }));
+}
+/** Plain text of an article, captions included. */
+export function blockText(blocks: Block[]): string {
+  return [...eachBlock(blocks)]
+    .flatMap((b) => [inlineText(b.content), String(b.props?.caption ?? "")])
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+/** Figure numbers by block ID. Images and uploaded videos count, in document order. */
+export function figureNumbers(blocks: Block[]) {
+  const figures = [...eachBlock(blocks)].filter(
+    (b) => b.type === "image" || (b.type === "video" && isLocalVideo(b.props?.url)),
+  );
+  return new Map(figures.map((b, i) => [b.id, i + 1]));
 }

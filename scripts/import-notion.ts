@@ -6,12 +6,7 @@ import { db } from "../lib/db";
 import { createTag } from "../lib/tags";
 import { createPost } from "../lib/posts";
 import { storeImage } from "../lib/media";
-import {
-  convertPage,
-  unwrap,
-  plain,
-  type NotionBlock,
-} from "../lib/notion-import";
+import { convertPage, unwrap, plain, type NotionBlock } from "../lib/notion-import";
 import { draftSchema } from "../shared/content";
 const args = process.argv.slice(2),
   argument = (name: string) => args[args.indexOf(name) + 1];
@@ -20,8 +15,7 @@ if (!args.includes("--site"))
     "Usage: npm run import:notion -- --site https://your-site.example [--apply] [--limit 1]",
   );
 const site = new URL(argument("--site"));
-if (!["https:", "http:"].includes(site.protocol))
-  throw new Error("Expected website URL");
+if (!["https:", "http:"].includes(site.protocol)) throw new Error("Expected website URL");
 const apply = args.includes("--apply"),
   limit = args.includes("--limit") ? Number(argument("--limit")) : 100;
 const dir = path.join(dataDir, "migrations", site.hostname);
@@ -68,8 +62,7 @@ async function fetchPage(id: string): Promise<Record<string, NotionBlock>> {
     cursor = result.cursor;
     if (!cursor?.stack?.length) break;
     const key = JSON.stringify(cursor);
-    if (cursors.has(key))
-      throw new Error("Notion pagination stopped progressing");
+    if (cursors.has(key)) throw new Error("Notion pagination stopped progressing");
     cursors.add(key);
     if (chunk === 499) throw new Error("Notion page exceeds chunk limit");
     await delay(150);
@@ -93,9 +86,7 @@ async function fetchPage(id: string): Promise<Record<string, NotionBlock>> {
     const ids = [...missing];
     for (let i = 0; i < ids.length; i += 100) {
       const result = await notion("syncRecordValuesMain", {
-        requests: ids
-          .slice(i, i + 100)
-          .map((id) => ({ id, table: "block", version: -1 })),
+        requests: ids.slice(i, i + 100).map((id) => ({ id, table: "block", version: -1 })),
       });
       for (const [key, value] of Object.entries(result.recordMap?.block ?? {}))
         records[key] = unwrap(value);
@@ -117,9 +108,7 @@ function decode(text: string) {
     .replace(/&gt;/g, ">")
     .replace(/&nbsp;/g, " ");
 }
-const html = await (
-  await fetch(site, { signal: AbortSignal.timeout(30000) })
-).text();
+const html = await (await fetch(site, { signal: AbortSignal.timeout(30000) })).text();
 const serialized = html.match(
   /<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/s,
 )?.[1];
@@ -129,17 +118,11 @@ if (!serialized)
   );
 const pageProps = JSON.parse(serialized).props.pageProps,
   root = pageProps.recordMap;
-await writeFile(
-  path.join(dir, "homepage-source.json"),
-  JSON.stringify(pageProps),
-  { mode: 0o600 },
-);
+await writeFile(path.join(dir, "homepage-source.json"), JSON.stringify(pageProps), { mode: 0o600 });
 const pages = Object.values(root.block ?? {})
   .map(unwrap)
   .filter((b: any) => b.type === "page" && plain(b.properties?.title));
-const links = [
-  ...html.matchAll(/<a\b[^>]*href="(\/[^"?#]+)"[^>]*>(.*?)<\/a>/gs),
-]
+const links = [...html.matchAll(/<a\b[^>]*href="(\/[^"?#]+)"[^>]*>(.*?)<\/a>/gs)]
   .map((m) => ({
     slug: decode(m[1]).slice(1),
     text: decode(m[2].replace(/<[^>]+>/g, "")),
@@ -147,17 +130,12 @@ const links = [
   .filter((l) => !l.slug.includes("/"));
 const collections = Object.values(root.collection ?? {}).map(unwrap);
 function property(b: any, name: string) {
-  const collection =
-    collections.find((c: any) => c.id === b.parent_id) || collections[0];
-  const key = Object.entries(collection?.schema ?? {}).find(
-    ([, s]: any) => s.name === name,
-  )?.[0];
+  const collection = collections.find((c: any) => c.id === b.parent_id) || collections[0];
+  const key = Object.entries(collection?.schema ?? {}).find(([, s]: any) => s.name === name)?.[0];
   return key ? b.properties?.[key] : undefined;
 }
 const inventory = pages
-  .filter(
-    (p: any) => p.id.replace(/-/g, "") !== pageProps.pageId.replace(/-/g, ""),
-  )
+  .filter((p: any) => p.id.replace(/-/g, "") !== pageProps.pageId.replace(/-/g, ""))
   .map((p: any) => {
     const title = plain(p.properties?.title),
       link = links.find((l) => l.text.includes(title));
@@ -177,18 +155,14 @@ const inventory = pages
       sourceEdited: p.last_edited_time,
     };
   });
-await writeFile(
-  path.join(dir, "inventory.json"),
-  JSON.stringify(inventory, null, 2),
-  { mode: 0o600 },
-);
+await writeFile(path.join(dir, "inventory.json"), JSON.stringify(inventory, null, 2), {
+  mode: 0o600,
+});
 console.log(
   `Found ${inventory.filter((p: any) => p.public && p.slug).length} linked public pages; ${inventory.filter((p: any) => !p.public).length} non-public records excluded.`,
 );
 if (!apply) {
-  console.log(
-    `Inventory saved to ${dir}. Add --apply to import public pages as drafts.`,
-  );
+  console.log(`Inventory saved to ${dir}. Add --apply to import public pages as drafts.`);
   process.exit(0);
 }
 const routes = new Map<string, string>(
@@ -199,9 +173,7 @@ const routes = new Map<string, string>(
 const report: any[] = [];
 let previousReport: any[] = [];
 try {
-  previousReport = JSON.parse(
-    await readFile(path.join(dir, "report.json"), "utf8"),
-  );
+  previousReport = JSON.parse(await readFile(path.join(dir, "report.json"), "utf8"));
 } catch {}
 async function downloadImage(id: string, url: string): Promise<string> {
   const cacheFile = path.join(
@@ -212,19 +184,11 @@ async function downloadImage(id: string, url: string): Promise<string> {
   );
   try {
     const cached = JSON.parse(await readFile(cacheFile, "utf8"));
-    if (
-      (
-        await db().query("SELECT 1 FROM media WHERE filename=$1", [
-          cached.url.slice(7),
-        ])
-      ).rowCount
-    )
+    if ((await db().query("SELECT 1 FROM media WHERE filename=$1", [cached.url.slice(7)])).rowCount)
       return cached.url;
   } catch {}
   let source = url.startsWith("/") ? `https://www.notion.so${url}` : url;
-  if (
-    /(?:prod-files-secure|secure.notion-static.com|attachment:)/.test(source)
-  ) {
+  if (/(?:prod-files-secure|secure.notion-static.com|attachment:)/.test(source)) {
     const signed = await notion("getSignedFileUrls", {
       urls: [{ permissionRecord: { table: "block", id }, url: source }],
     });
@@ -257,18 +221,14 @@ async function downloadImage(id: string, url: string): Promise<string> {
   return stored.url;
 }
 try {
-  for (const entry of inventory
-    .filter((p: any) => p.public && p.slug)
-    .slice(0, limit)) {
-    if (
-      (await db().query("SELECT id FROM posts WHERE notion_id=$1", [entry.id]))
-        .rowCount
-    ) {
+  for (const entry of inventory.filter((p: any) => p.public && p.slug).slice(0, limit)) {
+    if ((await db().query("SELECT id FROM posts WHERE notion_id=$1", [entry.id])).rowCount) {
       console.log(`Already imported: ${entry.title}`);
       report.push(
-        previousReport.find(
-          (p) => p.id === entry.id && p.status === "imported-draft",
-        ) ?? { ...entry, status: "skipped-existing" },
+        previousReport.find((p) => p.id === entry.id && p.status === "imported-draft") ?? {
+          ...entry,
+          status: "skipped-existing",
+        },
       );
       continue;
     }
@@ -291,8 +251,7 @@ try {
       visit(entry.id);
       for (const image of images) {
         try {
-          const url =
-            plain(image.properties?.source) || image.format?.display_source;
+          const url = plain(image.properties?.source) || image.format?.display_source;
           if (!url) throw new Error("Missing source URL");
           media.set(image.id, await downloadImage(image.id, url));
         } catch (e) {
@@ -302,10 +261,7 @@ try {
       let cover = "";
       if (records[entry.id].format?.page_cover) {
         try {
-          cover = await downloadImage(
-            entry.id,
-            records[entry.id].format!.page_cover,
-          );
+          cover = await downloadImage(entry.id, records[entry.id].format!.page_cover);
         } catch (e) {
           warnings.push(`Cover: ${(e as Error).message}`);
         }
@@ -317,21 +273,14 @@ try {
         slug: entry.slug,
         summary: entry.summary.slice(0, 1000),
         category: entry.category.slice(0, 100),
-        tags: await Promise.all(
-          entry.tags.map((name: string) => createTag(name)),
-        ),
+        tags: await Promise.all(entry.tags.map((name: string) => createTag(name))),
         cover,
         blocks: converted.blocks,
       });
       const post = await createPost(draft, entry.id);
       await db().query(
         "INSERT INTO imports (source_id,post_id,source_url,warnings) VALUES ($1,$2,$3,$4)",
-        [
-          entry.id,
-          post.id,
-          `${site.origin}/${entry.slug}`,
-          JSON.stringify(warnings),
-        ],
+        [entry.id, post.id, `${site.origin}/${entry.slug}`, JSON.stringify(warnings)],
       );
       report.push({
         ...entry,
@@ -354,11 +303,9 @@ try {
       console.error(`  Failed: ${(e as Error).message}`);
       process.exitCode = 1;
     }
-    await writeFile(
-      path.join(dir, "report.json"),
-      JSON.stringify(report, null, 2),
-      { mode: 0o600 },
-    );
+    await writeFile(path.join(dir, "report.json"), JSON.stringify(report, null, 2), {
+      mode: 0o600,
+    });
   }
 } finally {
   await db().end();

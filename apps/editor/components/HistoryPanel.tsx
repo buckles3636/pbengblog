@@ -25,8 +25,7 @@ export default function HistoryPanel({
     fetch(`/api/posts/${postId}/revisions`, { signal: controller.signal })
       .then(async (response) => {
         const data = await response.json();
-        if (!response.ok)
-          throw new Error(data.error || "Unable to load history");
+        if (!response.ok) throw new Error(data.error || "Unable to load history");
         return data;
       })
       .then(setItems)
@@ -39,18 +38,10 @@ export default function HistoryPanel({
     return () => controller.abort();
   }, [postId, version]);
   return (
-    <section
-      id="revision-history"
-      className="history-panel"
-      aria-label="Revision history"
-    >
+    <section id="revision-history" className="history-panel" aria-label="Revision history">
       <div className="panel-heading">
         <div>
           <h2>Revision history</h2>
-          <p>
-            Restore a saved version as a new draft. Your existing history is
-            kept.
-          </p>
         </div>
         <button onClick={onClose} aria-label="Close history">
           Close

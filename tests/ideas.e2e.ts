@@ -8,29 +8,21 @@ test("private ideas support reusable tags, details, completion, conflicts and de
   page,
 }) => {
   const browserErrors: string[] = [];
-  page.on("pageerror", e => browserErrors.push(e.message));
+  page.on("pageerror", (e) => browserErrors.push(e.message));
   const title = `Desk sensor ${randomUUID().slice(0, 8)}`;
   let id = "";
   try {
     expect((await page.request.get(origin + "/api/ideas")).status()).toBe(401);
     await page.goto(origin + "/ideas");
     await expect(page).toHaveURL(/\/login$/);
-    await page
-      .getByLabel("Password", { exact: true })
-      .fill(process.env.EDITOR_PASSWORD!);
+    await page.getByLabel("Password", { exact: true }).fill(process.env.EDITOR_PASSWORD!);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await page
-      .getByRole("button", { name: "Project ideas", exact: true })
-      .click();
-    await expect(
-      page.getByRole("heading", { name: "Project ideas" }),
-    ).toBeVisible();
+    await page.getByRole("button", { name: "Project ideas", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Project ideas" })).toBeVisible();
     await page.getByLabel("Project title", { exact: true }).fill(title);
     await page
       .getByLabel("Details (optional)")
-      .fill(
-        "Measure the workshop temperature.\nUse an enclosure from the parts bin.",
-      );
+      .fill("Measure the workshop temperature.\nUse an enclosure from the parts bin.");
     await page.getByLabel("Server", { exact: true }).check();
     await page.getByRole("button", { name: "Add idea", exact: true }).click();
     const row = page.locator(".ideas-list li").filter({ hasText: title });
@@ -58,13 +50,9 @@ test("private ideas support reusable tags, details, completion, conflicts and de
     ).toBe(400);
     await page.reload();
     await expect(row).toBeVisible();
-    await page
-      .getByLabel("Filter ideas by tag")
-      .selectOption({ label: "Hardware" });
+    await page.getByLabel("Filter ideas by tag").selectOption({ label: "Hardware" });
     await expect(row).toHaveCount(0);
-    await page
-      .getByLabel("Filter ideas by tag")
-      .selectOption({ label: "Server" });
+    await page.getByLabel("Filter ideas by tag").selectOption({ label: "Server" });
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByLabel("Details (optional)").fill("Keep this unsaved note");
@@ -75,25 +63,17 @@ test("private ideas support reusable tags, details, completion, conflicts and de
     });
     expect(newer.status()).toBe(200);
     await page.getByRole("button", { name: "Save idea", exact: true }).click();
-    await expect(page.locator(".idea-form [role=alert]")).toContainText(
-      "another tab",
-    );
-    await expect(page.getByLabel("Details (optional)")).toHaveValue(
-      "Keep this unsaved note",
-    );
+    await expect(page.locator(".idea-form [role=alert]")).toContainText("another tab");
+    await expect(page.getByLabel("Details (optional)")).toHaveValue("Keep this unsaved note");
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
-    await page
-      .getByRole("button", { name: "Reload list", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Reload list", exact: true }).click();
     await expect(page.locator(".idea-form [role=alert]")).toHaveCount(0);
     await row.getByRole("button", { name: "Edit", exact: true }).click();
     await page.getByLabel("Details (optional)").fill("Final project notes");
     await page.getByLabel("Hardware", { exact: true }).check();
     await page.getByRole("button", { name: "Save idea", exact: true }).click();
-    await expect(page.getByLabel("Project title", { exact: true })).toHaveValue(
-      "",
-    );
+    await expect(page.getByLabel("Project title", { exact: true })).toHaveValue("");
     await row.getByRole("checkbox").click();
     await expect(row).toHaveCount(0);
     await page.getByRole("combobox", { name: /^Show/ }).selectOption("done");
@@ -104,11 +84,9 @@ test("private ideas support reusable tags, details, completion, conflicts and de
     await row.getByText("Details", { exact: true }).click();
     await expect(row).toContainText("Final project notes");
     await page.setViewportSize({ width: 390, height: 844 });
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
     await row.getByRole("checkbox").click();
     await page.getByRole("combobox", { name: /^Show/ }).selectOption("open");
     await expect(row).toBeVisible();

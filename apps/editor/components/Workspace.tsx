@@ -2,19 +2,26 @@
 import dynamic from "next/dynamic";
 import { createPortal } from "react-dom";
 import HistoryPanel, { type Revision } from "./HistoryPanel";
+import { publicationActive, type PublicationStatus } from "../../../shared/publication";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  publicationActive,
-  type PublicationStatus,
-} from "../../../shared/publication";
-import { useEffect, useRef, useState } from "react";
-import type { Post, Block } from "../../../shared/content";
-import { ArticleBody, Outline } from "../../../shared/ArticleBody";
+  articleStatus,
+  headings,
+  PROJECT_STATUS_LABELS,
+  PROJECT_STATUSES,
+  type Post,
+  type Block,
+  type ProjectStatus,
+} from "../../../shared/content";
+import { site } from "../../../site/config";
+import ArticleContent from "../../../shared/ArticleContent";
+import HeadingOutline from "../../../shared/HeadingOutline";
 import TagPicker from "./TagPicker";
 import CoverImage from "./CoverImage";
 import PublicationNotice from "./PublicationNotice";
 const Editor = dynamic(() => import("./Editor"), {
   ssr: false,
-  loading: () => <p>Loading notebook…</p>,
+  loading: () => <p>Loading…</p>,
 });
 async function api(url: string, method = "GET", body?: unknown) {
   const res = await fetch(url, {
@@ -48,11 +55,7 @@ export default function Workspace() {
     publishStarting = useRef(false),
     publishRequest = useRef<{ key: string; id: string } | null>(null);
   function select(p: Post) {
-    if (
-      dirty.current &&
-      !window.confirm("Unsaved changes remain. Leave this draft?")
-    )
-      return;
+    if (dirty.current && !window.confirm("Unsaved changes remain. Leave this draft?")) return;
     current.current = p;
     dirty.current = false;
     setPost(p);
@@ -85,15 +88,9 @@ export default function Workspace() {
             : { ...current.current, version: saved.version };
         dirty.current = counter !== changeCounter.current;
         setPost(current.current);
-        setStatus(
-          dirty.current
-            ? "Unsaved changes"
-            : `Saved · revision ${saved.version}`,
-        );
+        setStatus(dirty.current ? "Unsaved changes" : `Saved · revision ${saved.version}`);
       }
-      setPosts((items) =>
-        items.map((item) => (item.id === saved.id ? saved : item)),
-      );
+      setPosts((items) => items.map((item) => (item.id === saved.id ? saved : item)));
       setError("");
       return saved;
     } catch (e) {
@@ -110,7 +107,7 @@ export default function Workspace() {
       .then((items) => {
         setPosts(items);
         if (items[0]) select(items[0]);
-        else setStatus("Create your first article");
+        else setStatus("No articles");
       })
       .catch((e) => {
         setError(e.message);
@@ -148,10 +145,7 @@ export default function Workspace() {
           setPublicationError("");
         }
       } catch {
-        if (!stopped)
-          setPublicationError(
-            "Unable to check publishing progress. Reconnecting…",
-          );
+        if (!stopped) setPublicationError("Unable to check publishing progress. Reconnecting…");
       }
       if (!stopped) timer = setTimeout(poll, 4000);
     }
@@ -185,6 +179,13 @@ export default function Workspace() {
     setPreview(false);
     if (await save()) setHistoryOpen(false);
   }
+  async function openIdeas() {
+    if (dirty.current) {
+      await save();
+      if (dirty.current) return;
+    }
+    window.location.assign("/ideas");
+  }
   async function logout() {
     if (dirty.current) {
       await save();
@@ -207,6 +208,7 @@ export default function Workspace() {
         category: "Projects",
         cover: "",
         blocks: [],
+        status: "progress",
       });
       setPosts((items) => [p, ...items]);
       select(p);
@@ -234,18 +236,14 @@ export default function Workspace() {
           requestId: publishRequest.current.id,
         });
         publishRequest.current = null;
-        setPublication((value) =>
-          value ? { ...value, job: result.job } : value,
-        );
+        setPublication((value) => (value ? { ...value, job: result.job } : value));
         const { published: _published, notionId: _notionId, ...snapshot } = p;
         if (current.current?.id === p.id) {
           current.current = { ...current.current, published: snapshot };
           setPost(current.current);
         }
         setPosts((items) =>
-          items.map((item) =>
-            item.id === p.id ? { ...item, published: snapshot } : item,
-          ),
+          items.map((item) => (item.id === p.id ? { ...item, published: snapshot } : item)),
         );
       } else {
         const saved = await api(`/api/posts/${p.id}/publish`, "POST", {
@@ -256,9 +254,7 @@ export default function Workspace() {
           setPost(current.current);
         }
         setPosts((items) =>
-          items.map((item) =>
-            item.id === p.id ? { ...item, published: saved.published } : item,
-          ),
+          items.map((item) => (item.id === p.id ? { ...item, published: saved.published } : item)),
         );
         setStatus("Snapshot saved");
       }
@@ -272,11 +268,7 @@ export default function Workspace() {
   }
   const filteredPosts = posts.filter((p) => {
     const query = search.trim().toLocaleLowerCase();
-    const haystack = [
-      p.title,
-      p.summary,
-      ...(p.tags || []).map((tag) => tag.name),
-    ]
+    const haystack = [p.title, p.summary, ...(p.tags || []).map((tag) => tag.name)]
       .join(" ")
       .toLocaleLowerCase();
     return (
@@ -284,6 +276,8 @@ export default function Workspace() {
       (!query || haystack.includes(query))
     );
   });
+  const blocks = post?.blocks;
+  const outline = useMemo(() => headings(blocks ?? []), [blocks]);
   const deploymentBusy = publicationActive(publication?.job || null);
   return (
     <>
@@ -300,39 +294,25 @@ export default function Workspace() {
                 View website
               </a>
             )}
-            <button
-              className="sign-out"
-              onClick={logout}
-              disabled={busy || coverUploading}
-            >
+            <button className="sign-out" onClick={logout} disabled={busy || coverUploading}>
               Sign out
             </button>
           </>,
           sessionActions,
         )}
-      <nav className="workspace-tabs" aria-label="Workspace">
-        <a href="/" aria-current="page">
-          Articles
-        </a>
-        <button
-          disabled={busy || coverUploading}
-          onClick={async () => {
-            if (dirty.current) {
-              await save();
-              if (dirty.current) return;
-            }
-            window.location.href = "/ideas";
-          }}
-        >
-          Project ideas
-        </button>
-      </nav>
+      {!site.ideasUrl && (
+        <nav className="workspace-tabs" aria-label="Workspace">
+          <a href="/" aria-current="page">
+            Articles
+          </a>
+          <button disabled={busy || coverUploading} onClick={openIdeas}>
+            Project ideas
+          </button>
+        </nav>
+      )}
       <div className="workspace-heading">
         <div>
           <h1>Articles</h1>
-          <p className="workspace-intro">
-            Write, revise, and publish your projects.
-          </p>
         </div>
         <span className="save-status" role="status">
           {status}
@@ -356,11 +336,7 @@ export default function Workspace() {
             <span>{posts.length}</span>
           </div>
           <div className="sidebar-tools">
-            <button
-              className="primary"
-              onClick={create}
-              disabled={busy || coverUploading}
-            >
+            <button className="primary" onClick={create} disabled={busy || coverUploading}>
               ＋ New article
             </button>
             <label className="article-search">
@@ -380,11 +356,7 @@ export default function Workspace() {
                 onChange={(e) => setTagFilter(e.target.value)}
               >
                 <option value="">All tags</option>
-                {[
-                  ...new Map(
-                    posts.flatMap((p) => p.tags ?? []).map((t) => [t.id, t]),
-                  ).values(),
-                ]
+                {[...new Map(posts.flatMap((p) => p.tags ?? []).map((t) => [t.id, t])).values()]
                   .sort((a, b) => a.name.localeCompare(b.name))
                   .map((t) => (
                     <option key={t.id} value={t.id}>
@@ -395,8 +367,7 @@ export default function Workspace() {
             </label>
           </div>
           <p className="article-count">
-            {filteredPosts.length}{" "}
-            {filteredPosts.length === 1 ? "article" : "articles"}
+            {filteredPosts.length} {filteredPosts.length === 1 ? "article" : "articles"}
           </p>
           <div className="article-list">
             {filteredPosts.map((p) => (
@@ -437,10 +408,7 @@ export default function Workspace() {
           {post ? (
             <>
               <div className="toolbar">
-                <button
-                  onClick={() => void save()}
-                  disabled={busy || coverUploading}
-                >
+                <button onClick={() => void save()} disabled={busy || coverUploading}>
                   Save draft
                 </button>
                 <button onClick={() => setPreview((p) => !p)}>
@@ -453,8 +421,7 @@ export default function Workspace() {
                     coverUploading ||
                     !publication ||
                     !!publicationError ||
-                    (publication.enabled &&
-                      (!publication.available || deploymentBusy))
+                    (publication.enabled && (!publication.available || deploymentBusy))
                   }
                   className="primary"
                 >
@@ -485,10 +452,7 @@ export default function Workspace() {
                 <div className="article-intro">
                   <label className="wide">
                     Article title
-                    <input
-                      value={post.title}
-                      onChange={(e) => change({ title: e.target.value })}
-                    />
+                    <input value={post.title} onChange={(e) => change({ title: e.target.value })} />
                   </label>
                   <label className="wide">
                     Short description
@@ -498,6 +462,19 @@ export default function Workspace() {
                     />
                   </label>
                 </div>
+                <label className="status-field">
+                  Status
+                  <select
+                    value={articleStatus(post)}
+                    onChange={(e) => change({ status: e.target.value as ProjectStatus })}
+                  >
+                    {PROJECT_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {PROJECT_STATUS_LABELS[s]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <CoverImage
                   key={post.id}
                   value={post.cover}
@@ -510,15 +487,11 @@ export default function Workspace() {
                 <details className="article-settings">
                   <summary>
                     <span>Article details</span>
-                    <small>Date, URL, category & tags</small>
                   </summary>
                   <div className="editor-meta">
                     <label>
                       URL slug
-                      <input
-                        value={post.slug}
-                        onChange={(e) => change({ slug: e.target.value })}
-                      />
+                      <input value={post.slug} onChange={(e) => change({ slug: e.target.value })} />
                     </label>
                     <label>
                       Category
@@ -533,13 +506,8 @@ export default function Workspace() {
                         value={post.entryDate ?? ""}
                         placeholder="YYYY, YYYY-MM, or YYYY-MM-DD"
                         aria-label="Entry date"
-                        aria-describedby="entry-date-hint"
                         onChange={(e) => change({ entryDate: e.target.value })}
                       />
-                      <small id="entry-date-hint">
-                        When this project or entry was made, independent of
-                        later edits. Leave blank if unknown.
-                      </small>
                     </label>
                   </div>
                   <TagPicker
@@ -552,19 +520,18 @@ export default function Workspace() {
                   />
                 </details>
                 <div className="writing-heading">
-                  <h2>Write your story</h2>
-                  <span>Autosaved as you go</span>
+                  <h2>Body</h2>
                 </div>
-                <p className="editor-hint">
-                  Paste images directly. Type / for headings, lists, and
-                  equations. Autosaves every five seconds; the website controls
-                  typography.
-                </p>
                 {preview ? (
                   <>
                     <div className="preview-label">Draft preview</div>
                     <h1>{post.title}</h1>
-                    <ArticleBody blocks={post.blocks} />
+                    <div className="article-grid">
+                      <div className="prose">
+                        <ArticleContent blocks={post.blocks} />
+                      </div>
+                      <HeadingOutline items={outline} />
+                    </div>
                   </>
                 ) : (
                   <div className="article-grid">
@@ -575,15 +542,13 @@ export default function Workspace() {
                         onChange={(blocks: Block[]) => change({ blocks })}
                       />
                     </div>
-                    <Outline blocks={post.blocks} editor />
+                    <HeadingOutline items={outline} editor />
                   </div>
                 )}
               </div>
             </>
           ) : (
-            <div className="empty">
-              Create an article to start your notebook.
-            </div>
+            <div className="empty">No article selected.</div>
           )}
         </section>
       </div>

@@ -5,13 +5,9 @@ config({ quiet: true });
 const origin = process.env.EDITOR_ORIGIN || "http://localhost:3011";
 test.beforeEach(async ({ page }) => {
   await page.goto(`${origin}/login`);
-  await page
-    .getByLabel("Password", { exact: true })
-    .fill(process.env.EDITOR_PASSWORD!);
+  await page.getByLabel("Password", { exact: true }).fill(process.env.EDITOR_PASSWORD!);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Sign out", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
 });
 test("editor saves headings and equations, pastes images, and recovers revisions", async ({
   page,
@@ -46,14 +42,12 @@ test("editor saves headings and equations, pastes images, and recovers revisions
   const post = await response.json();
   try {
     await page.goto(`${origin}/`);
-    await expect(
-      page.getByRole("textbox", { name: "Article title" }),
-    ).toHaveValue("Browser test draft");
+    await expect(page.getByRole("textbox", { name: "Article title" })).toHaveValue(
+      "Browser test draft",
+    );
     await expect(page.locator(".bn-editor")).toBeVisible();
     await expect(page.locator(".bn-editor math").first()).toBeVisible();
-    await page
-      .getByRole("textbox", { name: "Article title" })
-      .fill("Browser test saved");
+    await page.getByRole("textbox", { name: "Article title" }).fill("Browser test saved");
     await page.getByRole("button", { name: "Save draft", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("Saved · revision");
     const body = page.locator(".bn-editor [contenteditable=true]").last();
@@ -67,9 +61,7 @@ test("editor saves headings and equations, pastes images, and recovers revisions
         (c) => c.charCodeAt(0),
       );
       const transfer = new DataTransfer();
-      transfer.items.add(
-        new File([bytes], "pasted-test.png", { type: "image/png" }),
-      );
+      transfer.items.add(new File([bytes], "pasted-test.png", { type: "image/png" }));
       document.querySelector(".bn-editor")!.dispatchEvent(
         new ClipboardEvent("paste", {
           bubbles: true,
@@ -78,10 +70,7 @@ test("editor saves headings and equations, pastes images, and recovers revisions
         }),
       );
     });
-    await expect(page.locator('.bn-editor img[src^="/media/"]')).toHaveCount(
-      1,
-      { timeout: 15000 },
-    );
+    await expect(page.locator('.bn-editor img[src^="/media/"]')).toHaveCount(1, { timeout: 15000 });
     await page.getByRole("button", { name: "Save draft", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("Saved · revision");
     await page.getByRole("button", { name: "Preview", exact: true }).click();
@@ -90,24 +79,21 @@ test("editor saves headings and equations, pastes images, and recovers revisions
     await page.getByRole("button", { name: "History", exact: true }).click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Restore r1", exact: true }).click();
-    await expect(
-      page.getByRole("textbox", { name: "Article title" }),
-    ).toHaveValue("Browser test draft");
+    await expect(page.getByRole("textbox", { name: "Article title" })).toHaveValue(
+      "Browser test draft",
+    );
     await page.getByRole("button", { name: "Save draft", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("Saved · revision");
     await page.screenshot({
       path: ".local/editor-browser-check.png",
       fullPage: true,
     });
-    await page
-      .getByRole("textbox", { name: "Article title" })
-      .fill("Saved on sign out");
+    await page.getByRole("textbox", { name: "Article title" }).fill("Saved on sign out");
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await page.waitForURL("**/login");
-    expect(
-      (await db().query("SELECT title FROM posts WHERE id=$1", [post.id]))
-        .rows[0].title,
-    ).toBe("Saved on sign out");
+    expect((await db().query("SELECT title FROM posts WHERE id=$1", [post.id])).rows[0].title).toBe(
+      "Saved on sign out",
+    );
     expect((await page.request.get(`${origin}/api/posts`)).status()).toBe(401);
     expect(errors).toEqual([]);
   } finally {
@@ -116,5 +102,5 @@ test("editor saves headings and equations, pastes images, and recovers revisions
 });
 test.afterAll(async () => {
   await db().end();
-  delete (globalThis as {pbPool?: unknown}).pbPool;
+  delete (globalThis as { pbPool?: unknown }).pbPool;
 });

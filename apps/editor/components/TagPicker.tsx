@@ -2,11 +2,7 @@
 import { tagStyle } from "../../../shared/tag-colors";
 import { useEffect, useState } from "react";
 import type { Tag } from "../../../shared/content";
-async function request(
-  url: string,
-  method = "GET",
-  body?: unknown,
-): Promise<any> {
+async function request(url: string, method = "GET", body?: unknown): Promise<any> {
   const response = await fetch(url, {
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
@@ -87,9 +83,7 @@ export default function TagPicker({
               disabled={!selectedIds.has(tag.id) && selected.length >= 30}
               onChange={(e) =>
                 onChange(
-                  e.target.checked
-                    ? [...selected, tag]
-                    : selected.filter((t) => t.id !== tag.id),
+                  e.target.checked ? [...selected, tag] : selected.filter((t) => t.id !== tag.id),
                 )
               }
             />
@@ -97,9 +91,6 @@ export default function TagPicker({
           </label>
         ))}
       </div>
-      {!tags.length && !error && (
-        <p className="status">Create your first tag below.</p>
-      )}
       <div className="tag-controls">
         <label>
           New tag
@@ -115,20 +106,13 @@ export default function TagPicker({
             }}
           />
         </label>
-        <button
-          type="button"
-          disabled={!name.trim() || selected.length >= 30}
-          onClick={create}
-        >
+        <button type="button" disabled={!name.trim() || selected.length >= 30} onClick={create}>
           Create & add
         </button>
       </div>
       <details>
         <summary>Manage tags</summary>
-        <p className="status">
-          Rename a tag across drafts. Published articles keep their saved tags
-          until you publish them again.
-        </p>
+        <p className="status">Renames reach published articles when you republish them.</p>
         <div className="tag-controls">
           <label>
             Tag to rename
@@ -136,9 +120,7 @@ export default function TagPicker({
               value={renameId}
               onChange={(e) => {
                 setRenameId(e.target.value);
-                setRename(
-                  tags.find((t) => t.id === e.target.value)?.name ?? "",
-                );
+                setRename(tags.find((t) => t.id === e.target.value)?.name ?? "");
               }}
             >
               <option value="">Choose a tag</option>
@@ -151,17 +133,9 @@ export default function TagPicker({
           </label>
           <label>
             New name
-            <input
-              value={rename}
-              maxLength={60}
-              onChange={(e) => setRename(e.target.value)}
-            />
+            <input value={rename} maxLength={60} onChange={(e) => setRename(e.target.value)} />
           </label>
-          <button
-            type="button"
-            disabled={!renameId || !rename.trim()}
-            onClick={update}
-          >
+          <button type="button" disabled={!renameId || !rename.trim()} onClick={update}>
             Rename tag
           </button>
           <button type="button" onClick={load}>

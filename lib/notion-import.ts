@@ -41,11 +41,7 @@ export function rewriteLink(href: string, routes: Map<string, string>): string {
   } catch {}
   return href;
 }
-export function rich(
-  value: any,
-  routes: Map<string, string>,
-  warnings: string[],
-): Inline[] {
+export function rich(value: any, routes: Map<string, string>, warnings: string[]): Inline[] {
   if (!Array.isArray(value)) return [];
   return value.map((part: any): Inline => {
     let text = String(part[0] ?? "");
@@ -54,8 +50,7 @@ export function rich(
     let href: string | undefined;
     for (const mark of marks) {
       const type = mark[0];
-      if (type === "e")
-        return { type: "math", content: String(mark[1] ?? text) };
+      if (type === "e") return { type: "math", content: String(mark[1] ?? text) };
       if (type === "a") href = rewriteLink(String(mark[1]), routes);
       else if (["b", "i", "s", "_", "c"].includes(type))
         styles[
@@ -78,13 +73,10 @@ export function rich(
           warnings.push(`Unresolved page mention: ${mark[1]}`);
           text = `[Notion page ${mark[1]}]`;
         }
-      } else if (type !== "h")
-        warnings.push(`Inline annotation '${type}' needs review`);
+      } else if (type !== "h") warnings.push(`Inline annotation '${type}' needs review`);
     }
     const node: Inline = { type: "text", text, styles };
-    return href && safeUrl(href)
-      ? { type: "link", href, content: [node] }
-      : node;
+    return href && safeUrl(href) ? { type: "link", href, content: [node] } : node;
   });
 }
 export function convertPage(
@@ -109,9 +101,7 @@ export function convertPage(
     const b = records[id];
     if (!b) {
       warnings.push(`Missing source block ${id}`);
-      return [
-        textBlock(id, `[Migration review: source block ${id} was unavailable]`),
-      ];
+      return [textBlock(id, `[Migration review: source block ${id} was unavailable]`)];
     }
     const props = b.properties ?? {},
       title = rich(props.title, routes, warnings),
@@ -128,12 +118,9 @@ export function convertPage(
             ...base,
             type: "heading",
             props: {
-              level: (
-                { header: 1, sub_header: 2, sub_sub_header: 3 } as Record<
-                  string,
-                  number
-                >
-              )[b.type],
+              level: ({ header: 1, sub_header: 2, sub_sub_header: 3 } as Record<string, number>)[
+                b.type
+              ],
             },
             content: title,
           },
@@ -176,10 +163,7 @@ export function convertPage(
         if (!url) {
           warnings.push(`Image ${id} was not downloaded`);
           return [
-            textBlock(
-              id,
-              `[Migration review: missing image — ${plain(props.caption) || id}]`,
-            ),
+            textBlock(id, `[Migration review: missing image — ${plain(props.caption) || id}]`),
             ...children,
           ];
         }
@@ -227,13 +211,8 @@ export function convertPage(
       case "audio":
       case "file":
       case "pdf": {
-        const url = rewriteLink(
-          plain(props.source) || b.format?.display_source || "",
-          routes,
-        );
-        warnings.push(
-          `${b.type} ${id} retained as an external link; attachment not archived`,
-        );
+        const url = rewriteLink(plain(props.source) || b.format?.display_source || "", routes);
+        warnings.push(`${b.type} ${id} retained as an external link; attachment not archived`);
         return [
           {
             ...base,
@@ -268,9 +247,7 @@ export function convertPage(
                   {
                     type: "link",
                     href: `/${slug}`,
-                    content: [
-                      { type: "text", text: plain(props.title), styles: {} },
-                    ],
+                    content: [{ type: "text", text: plain(props.title), styles: {} }],
                   },
                 ]
               : [
@@ -285,10 +262,7 @@ export function convertPage(
       }
       default:
         warnings.push(`Unsupported block '${b.type}' (${id})`);
-        return [
-          textBlock(id, `[Migration review: ${b.type}] ${plain(props.title)}`),
-          ...children,
-        ];
+        return [textBlock(id, `[Migration review: ${b.type}] ${plain(props.title)}`), ...children];
     }
   }
   const root = records[pageId];

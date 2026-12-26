@@ -1,0 +1,192 @@
+/* Article body, used by the website and the editor preview. */
+.prose {
+  font-size: 17.5px;
+  line-height: 1.68;
+  min-width: 0;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 1.05em;
+}
+.prose li {
+  margin: 0.25em 0;
+}
+.prose li::marker {
+  color: var(--muted);
+}
+.prose h2,
+.prose h3,
+.prose h4 {
+  position: relative;
+  line-height: 1.2;
+  margin: 2.1em 0 0.6em;
+  scroll-margin-top: 80px;
+}
+.prose h2 {
+  font-size: 27px;
+  font-weight: 600;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.prose h3 {
+  font-size: 21px;
+  font-weight: 600;
+}
+.prose h4 {
+  font-size: 17.5px;
+  font-weight: 600;
+}
+.anchor {
+  position: absolute;
+  left: -1.1em;
+  text-decoration: none;
+  color: var(--accent);
+  opacity: 0;
+  font-family: var(--mono);
+}
+h2:hover .anchor,
+h3:hover .anchor,
+h4:hover .anchor {
+  opacity: 1;
+}
+.prose a {
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.prose code {
+  font: 0.86em var(--mono);
+  background: var(--surface);
+  padding: 0.1em 0.35em;
+}
+.code-block {
+  position: relative;
+  margin: 1.4em 0;
+}
+.code-block pre {
+  background: var(--screen);
+  color: var(--screen-ink);
+  padding: 16px 18px;
+  overflow-x: auto;
+  font: 13.5px/1.6 var(--mono);
+  margin: 0;
+}
+.code-block pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+.code-lang {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 10.5px;
+  line-height: normal;
+  background: var(--screen-accent);
+  color: #111;
+  padding: 3px 7px;
+}
+.prose blockquote {
+  margin: 1.4em 0;
+  padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+.prose hr {
+  border: 0;
+  border-top: 1px dashed var(--line);
+  margin: 2em 0;
+}
+.figure {
+  margin: 1.8em 0;
+}
+.figure-media {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.figure img,
+.figure video {
+  display: block;
+  margin: 0 auto;
+  max-height: 640px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.figure figcaption {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.fig-no {
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.math-block {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 1.2em 0;
+  padding: 4px 0;
+}
+.inline-equation .katex {
+  font-size: 1.02em;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin: 1.4em 0;
+}
+.prose table {
+  border-collapse: collapse;
+  font-size: 15px;
+  min-width: 100%;
+}
+.prose td {
+  border: 1px solid var(--line);
+  padding: 7px 10px;
+  vertical-align: top;
+}
+.prose tr:first-child td {
+  font-weight: 600;
+  background: var(--surface);
+}
+.attachment {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+}
+.attachment-kind {
+  font-size: 11px;
+  line-height: normal;
+  color: var(--accent);
+}
+.check-item span[aria-hidden] {
+  font-family: var(--mono);
+}
+.block-children {
+  padding-left: 1.4em;
+}
+@media (max-width: 720px) {
+  .prose {
+    font-size: 16.5px;
+  }
+  .prose h2 {
+    font-size: 23px;
+  }
+  .figure figcaption {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

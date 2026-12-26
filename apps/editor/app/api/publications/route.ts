@@ -1,9 +1,6 @@
 import { guard } from "../../../../../lib/auth";
 import { readJson } from "../../../../../lib/http";
-import {
-  enqueuePublication,
-  publicationStatus,
-} from "../../../../../lib/publications";
+import { enqueuePublication, publicationStatus } from "../../../../../lib/publications";
 import { apiError } from "../../../api-error";
 import { z } from "zod";
 export async function GET(request: Request) {

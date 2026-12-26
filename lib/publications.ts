@@ -3,8 +3,9 @@ import { db } from "./db";
 import { publishPostInTransaction, ConflictError } from "./posts";
 import { HttpError } from "./http";
 import { draftSchema } from "../shared/content";
-const fields =
-  "id,post_id,post_version,title,state,message,created_at,updated_at";
+import { site } from "../site/config";
+
+const fields = "id,post_id,post_version,title,state,message,created_at,updated_at";
 export async function publicationStatus() {
   const enabled = process.env.PUBLISHER_ENABLED === "true";
   if (!enabled) return { enabled, available: false, siteUrl: null, job: null };
@@ -12,27 +13,16 @@ export async function publicationStatus() {
     db().query(
       "SELECT heartbeat_at>now()-interval '45 seconds' AS available FROM publisher_state WHERE id=true",
     ),
-    db().query(
-      `SELECT ${fields} FROM publication_jobs ORDER BY created_at DESC LIMIT 1`,
-    ),
+    db().query(`SELECT ${fields} FROM publication_jobs ORDER BY created_at DESC LIMIT 1`),
   ]);
-  let siteUrl: string | null = null;
-  try {
-    const url = new URL(process.env.SITE_URL || "");
-    if (["https:", "http:"].includes(url.protocol)) siteUrl = url.origin;
-  } catch {}
   return {
     enabled,
     available: heartbeat.rows[0]?.available === true,
-    siteUrl,
+    siteUrl: new URL(site.url).origin,
     job: latest.rows[0] || null,
   };
 }
-export async function enqueuePublication(
-  postId: string,
-  version: number,
-  requestId: string,
-) {
+export async function enqueuePublication(postId: string, version: number, requestId: string) {
   if (process.env.PUBLISHER_ENABLED !== "true")
     throw new HttpError(503, "Website publishing is not configured.");
   const client = await db().connect();
@@ -46,9 +36,7 @@ export async function enqueuePublication(
     if (existing.rows[0]) {
       const job = existing.rows[0];
       if (job.post_id !== postId || job.post_version !== version)
-        throw new ConflictError(
-          "This publish request already belongs to another revision.",
-        );
+        throw new ConflictError("This publish request already belongs to another revision.");
       await client.query("COMMIT");
       return { job };
     }
@@ -57,11 +45,7 @@ export async function enqueuePublication(
     );
     if (active.rows[0]) {
       const job = active.rows[0];
-      if (
-        job.post_id === postId &&
-        job.post_version === version &&
-        job.state !== "needs_review"
-      ) {
+      if (job.post_id === postId && job.post_version === version && job.state !== "needs_review") {
         await client.query("COMMIT");
         return { job };
       }
@@ -89,14 +73,7 @@ export async function enqueuePublication(
     const job = await client.query(
       `INSERT INTO publication_jobs(id,request_id,post_id,post_version,title,articles)
       VALUES ($1,$2,$3,$4,$5,$6) RETURNING ${fields}`,
-      [
-        randomUUID(),
-        requestId,
-        postId,
-        version,
-        post.title,
-        JSON.stringify(articles),
-      ],
+      [randomUUID(), requestId, postId, version, post.title, JSON.stringify(articles)],
     );
     await client.query("COMMIT");
     return { job: job.rows[0] };

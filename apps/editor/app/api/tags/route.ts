@@ -17,9 +17,7 @@ export async function POST(request: Request) {
   const denied = await guard(request);
   if (denied) return denied;
   try {
-    const input = z
-      .object({ name: tagNameSchema })
-      .parse(await readJson(request));
+    const input = z.object({ name: tagNameSchema }).parse(await readJson(request));
     return Response.json(await createTag(input.name), { status: 201 });
   } catch (e) {
     return apiError(e);

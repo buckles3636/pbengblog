@@ -1,9 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import {
-  publicationActive,
-  type PublicationStatus,
-} from "../../../shared/publication";
+import { publicationActive, type PublicationStatus } from "../../../shared/publication";
 export default function PublicationNotice({
   publication,
   error,
@@ -33,15 +30,9 @@ export default function PublicationNotice({
   }, [job?.id, job?.state, active]);
   if (!publication?.enabled) return null;
   const serviceError =
-    error ||
-    (!publication.available
-      ? "Publishing is temporarily offline. You can keep writing."
-      : "");
+    error || (!publication.available ? "Publishing is offline. Drafts still save." : "");
   const showJob =
-    job &&
-    (active ||
-      (dismissed !== job.id &&
-        (job.state === "failed" || completed === job.id)));
+    job && (active || (dismissed !== job.id && (job.state === "failed" || completed === job.id)));
   if (!serviceError && !showJob) return null;
   return (
     <section
@@ -55,11 +46,7 @@ export default function PublicationNotice({
       </div>
       <div className="notice-actions">
         {job?.state === "succeeded" && publication.siteUrl && (
-          <a
-            href={publication.siteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href={publication.siteUrl} target="_blank" rel="noopener noreferrer">
             View website ↗
           </a>
         )}

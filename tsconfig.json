@@ -11,11 +11,5 @@
     "resolveJsonModule": true,
     "jsx": "react-jsx"
   },
-  "include": [
-    "lib/**/*.ts",
-    "shared/**/*.ts",
-    "shared/**/*.tsx",
-    "scripts/**/*.ts",
-    "tests/**/*.ts"
-  ]
+  "include": ["lib", "shared", "site", "scripts", "tests", "playwright.config.ts"]
 }

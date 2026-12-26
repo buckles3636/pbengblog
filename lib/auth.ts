@@ -1,10 +1,5 @@
 import "./env";
-import {
-  createHash,
-  createHmac,
-  randomBytes,
-  timingSafeEqual,
-} from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { db } from "./db";
 import { isIP } from "node:net";
 
@@ -13,16 +8,12 @@ export function editorOrigin() {
   return new URL(process.env.EDITOR_ORIGIN || "http://localhost:3011").origin;
 }
 export function cookieName() {
-  return editorOrigin().startsWith("https:")
-    ? "__Host-pb-session"
-    : "pb_session";
+  return editorOrigin().startsWith("https:") ? "__Host-pb-session" : "pb_session";
 }
 function secret() {
   const value = process.env.EDITOR_SESSION_SECRET;
   if (!value || value.length < 32 || value.startsWith("replace-with-"))
-    throw new Error(
-      "Configure EDITOR_SESSION_SECRET with at least 32 random characters",
-    );
+    throw new Error("Configure EDITOR_SESSION_SECRET with at least 32 random characters");
   return value;
 }
 function digest(value: string) {
@@ -41,10 +32,7 @@ export function credentialsMatch(password: unknown): boolean {
   )
     return false;
   const hash = (value: string) => createHash("sha256").update(value).digest();
-  const passwordMatches = timingSafeEqual(
-    hash(password),
-    hash(expectedPassword),
-  );
+  const passwordMatches = timingSafeEqual(hash(password), hash(expectedPassword));
   return passwordMatches;
 }
 export function sessionToken(request: Request): string | undefined {
@@ -86,10 +74,7 @@ export async function guard(request: Request): Promise<Response | undefined> {
   if (!trustedProxy(request)) return authError("Not found", 404);
   try {
     if (!(await authorized(request)))
-      return authError(
-        "Session expired. Sign in in another tab, then save this draft again.",
-        401,
-      );
+      return authError("Session expired. Sign in in another tab, then save this draft again.", 401);
   } catch {
     return authError("Editor authentication temporarily unavailable", 503);
   }
@@ -101,10 +86,7 @@ export async function guard(request: Request): Promise<Response | undefined> {
 export async function loginAllowance(request: Request): Promise<number> {
   if (!trustedProxy(request)) return 300;
   const forwarded = request.headers.get("x-vercel-forwarded-for") || "";
-  const client =
-    process.env.EDITOR_PROXY_SECRET && isIP(forwarded)
-      ? digest(forwarded)
-      : "direct";
+  const client = process.env.EDITOR_PROXY_SECRET && isIP(forwarded) ? digest(forwarded) : "direct";
   const connection = await db().connect();
   try {
     await connection.query("BEGIN");
@@ -127,8 +109,7 @@ export async function loginAllowance(request: Request): Promise<number> {
       `,
         [bucket, limit],
       );
-      if (result.rows[0].attempts > limit)
-        retry = Math.max(retry, result.rows[0].retry);
+      if (result.rows[0].attempts > limit) retry = Math.max(retry, result.rows[0].retry);
     }
     await connection.query("COMMIT");
     return retry;
@@ -153,10 +134,7 @@ export async function createSession() {
 }
 export async function revokeSession(request: Request) {
   const token = sessionToken(request);
-  if (token)
-    await db().query("DELETE FROM editor_sessions WHERE token_hash=$1", [
-      digest(token),
-    ]);
+  if (token) await db().query("DELETE FROM editor_sessions WHERE token_hash=$1", [digest(token)]);
 }
 export function sessionCookie(token: string, clear = false) {
   return `${cookieName()}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${clear ? 0 : SESSION_SECONDS}${editorOrigin().startsWith("https:") ? "; Secure" : ""}`;

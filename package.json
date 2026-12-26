@@ -18,19 +18,25 @@
     "publish": "tsx scripts/publish.ts",
     "import:notion": "tsx scripts/import-notion.ts",
     "test": "tsx --test tests/*.test.ts",
-    "test:db": "tsx --test tests/database.integration.ts",
+    "test:db": "bash scripts/test-db.sh",
     "db:backup": "bash scripts/backup.sh",
     "db:restore-test": "bash scripts/restore-test.sh",
     "build:published": "tsx scripts/build-published.ts",
     "preview:export": "tsx scripts/publish.ts --preview",
     "build:preview": "tsx scripts/build-published.ts --preview",
-    "test:e2e": "playwright test"
+    "test:e2e": "bash scripts/test-db.sh e2e",
+    "test:py": "python3 -B -m unittest discover -s tests -p '*_test.py'",
+    "art": "tsx scripts/art/render.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@blocknote/core": "0.55.0",
     "@blocknote/mantine": "0.55.0",
     "@blocknote/math-block": "0.55.0",
     "@blocknote/react": "0.55.0",
+    "@fontsource/geist-mono": "5.3.0",
+    "@fontsource/geist-sans": "5.3.0",
     "@mantine/core": "^8.3.11",
     "@mantine/hooks": "^8.3.11",
     "dotenv": "^17.2.0",
@@ -39,6 +45,7 @@
     "pg": "^8.16.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "sharp": "0.35.5",
     "zod": "^4.1.0"
   },
   "devDependencies": {
@@ -53,5 +60,6 @@
     "typescript": "^5.9.0"
   },
   "type": "module",
-  "license": "MIT"
+  "license": "MIT",
+  "description": "A notion-like editor and static website for an engineering blog."
 }

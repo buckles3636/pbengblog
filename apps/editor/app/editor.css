@@ -135,8 +135,7 @@
   color: var(--ink);
   gap: 7px;
 }
-.editor-app
-  :is(input:not([type="checkbox"]):not([type="file"]), textarea, select) {
+.editor-app :is(input:not([type="checkbox"]):not([type="file"]), textarea, select) {
   width: 100%;
   min-width: 0;
   border: 1px solid var(--control-line);
@@ -151,7 +150,6 @@
 }
 .editor-app select {
   appearance: auto;
-  color-scheme: light;
   padding-right: 28px;
 }
 .editor-app option {
@@ -493,8 +491,8 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 18px;
-  background: #e7f3ed;
-  border: 1px solid #b7d6c5;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-line);
   border-radius: var(--radius);
   margin: 0 0 20px;
   font-size: 14px;
@@ -505,7 +503,7 @@
 }
 .publication-status span {
   display: block;
-  color: #435e53;
+  color: var(--ok-ink);
   font-size: 12px;
 }
 .notice-actions {
@@ -520,8 +518,8 @@
 }
 .publication-failed,
 .publication-needs_review {
-  background: #fff1e6;
-  border-color: #e2bf9d;
+  background: var(--warn-bg);
+  border-color: var(--warn-line);
 }
 .history-panel {
   margin: 20px 24px;
@@ -575,9 +573,9 @@
   flex-shrink: 0;
 }
 .editor-app .error {
-  color: #9e2e27;
-  background: #fff0ee;
-  border: 1px solid #edc2bc;
+  color: var(--error-ink);
+  background: var(--error-bg);
+  border: 1px solid var(--error-line);
   border-radius: var(--radius);
   padding: 12px 16px;
   font-size: 14px;
@@ -761,45 +759,154 @@
   }
 }
 
-.editor-app
-  .bn-editor
-  .bn-block-content:has(.ProseMirror-trailingBreak:only-child)::after {
+.editor-app .bn-editor .bn-block-content:has(.ProseMirror-trailingBreak:only-child)::after {
   color: var(--muted);
   opacity: 1;
   font-style: normal;
 }
 
 /* Keep the authoring surface quiet; use emphasis for actions and selection. */
-.editor-app .brand { min-width: 0; }
-.editor-brand-mark { flex-shrink: 0; }
-.editor-app .site-header { flex-wrap: wrap; gap: 16px; }
-.editor-app .brand > span:last-child { line-height: 1.25; }
-.editor-app .workspace-tabs { margin-bottom: 24px; }
-.editor-app .save-status { border: 1px solid var(--line); max-width: 100%; overflow-wrap: anywhere; }
-.editor-app .article-list small { display: block; }
-.editor-app .article-list > button.selected { border-color: var(--control-line); box-shadow: inset 3px 0 var(--accent); }
-.editor-app .document-content .article-intro input { border-color: transparent; padding-inline: 0; border-radius: 0; }
-.editor-app .document-content .article-intro input:hover { border-bottom-color: var(--control-line); }
-.editor-app .article-intro textarea { background: var(--surface); }
-.editor-app .editing-area:focus-within { box-shadow: inset 2px 0 var(--line); }
-.editor-app .tag-options { padding: 4px 3px; }
-.editor-app .tag-picker summary { min-height: 36px; padding-block: 8px; }
-.editor-app .outline a { padding-block: 5px; }
-.editor-app .login-card { border-top: 4px solid var(--accent); }
-.editor-app .login-card h1 { margin-top: 0; }
-.editor-app .login-form input { font-size: 16px; }
-.editor-app .skip-link { position: absolute; top: -100px; left: 16px; z-index: 100; padding: 12px 18px; background: var(--surface); }
-.editor-app .skip-link:focus { top: 12px; }
+.editor-app .brand {
+  min-width: 0;
+}
+.editor-brand-mark {
+  flex-shrink: 0;
+}
+.editor-app .site-header {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.editor-app .brand > span:last-child {
+  line-height: 1.25;
+}
+.editor-app .workspace-tabs {
+  margin-bottom: 24px;
+}
+.editor-app .save-status {
+  border: 1px solid var(--line);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.editor-app .article-list small {
+  display: block;
+}
+.editor-app .article-list > button.selected {
+  border-color: var(--control-line);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.editor-app .document-content .article-intro input {
+  border-color: transparent;
+  padding-inline: 0;
+  border-radius: 0;
+}
+.editor-app .document-content .article-intro input:hover {
+  border-bottom-color: var(--control-line);
+}
+.editor-app .article-intro textarea {
+  background: var(--surface);
+}
+.editor-app .editing-area:focus-within {
+  box-shadow: inset 2px 0 var(--line);
+}
+.editor-app .tag-options {
+  padding: 4px 3px;
+}
+.editor-app .tag-picker summary {
+  min-height: 36px;
+  padding-block: 8px;
+}
+.editor-app .outline a {
+  padding-block: 5px;
+}
+.editor-app .login-card {
+  border-top: 4px solid var(--accent);
+}
+.editor-app .login-card h1 {
+  margin-top: 0;
+}
+.editor-app .login-form input {
+  font-size: 16px;
+}
+.editor-app .skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 12px 18px;
+  background: var(--surface);
+}
+.editor-app .skip-link:focus {
+  top: 12px;
+}
 @media (max-width: 540px) {
-  .editor-app .shell { padding-inline: 14px; }
-  .editor-app header.site-header { padding: 14px; }
-  .editor-app .workspace-tabs a, .editor-app .workspace-tabs button { min-height: 44px; padding-inline: 12px; }
-  .editor-app .cover-editor { padding-block: 16px; }
-  .editor-app .cover-row { flex-wrap: wrap; }
-  .editor-app .cover-copy { flex: 1 1 150px; }
-  .editor-app .document-content { padding: 18px 16px; }
-  .editor-app .toolbar button { min-height: 44px; }
-  .editor-app .article-settings > summary { min-height: 48px; }
+  .editor-app .shell {
+    padding-inline: 14px;
+  }
+  .editor-app header.site-header {
+    padding: 14px;
+  }
+  .editor-app .workspace-tabs a,
+  .editor-app .workspace-tabs button {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+  .editor-app .cover-editor {
+    padding-block: 16px;
+  }
+  .editor-app .cover-row {
+    flex-wrap: wrap;
+  }
+  .editor-app .cover-copy {
+    flex: 1 1 150px;
+  }
+  .editor-app .document-content {
+    padding: 18px 16px;
+  }
+  .editor-app .toolbar button {
+    min-height: 44px;
+  }
+  .editor-app .article-settings > summary {
+    min-height: 48px;
+  }
 }
 
-.editor-app .outline > .eyebrow { display: block; margin-bottom: 4px; }
+.editor-app .outline > .eyebrow {
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Project status, on one line with its label. */
+.editor-app .status-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+}
+.editor-app .document-content label.status-field select {
+  width: auto;
+  min-width: 200px;
+  flex: 0 0 auto;
+}
+
+/* Image caption/rename popovers open from the toolbar's first buttons; BlockNote
+   centres them on the button, so they hang off the editor column. Start-align. */
+.editor-app .bn-form-popover:has(input[name="file-caption"], input[name="file-name"]) {
+  translate: calc(50% - 20px) 0;
+}
+.editor-app .bn-form-popover .mantine-TextInput-root {
+  width: min(300px, calc(100vw - 54px));
+}
+.editor-app .bn-form-popover input.mantine-TextInput-input {
+  padding-block: 0;
+  padding-inline-start: var(--input-padding-inline-start);
+  padding-inline-end: var(--input-padding-inline-end);
+}
+
+.editor-app .theme-button {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

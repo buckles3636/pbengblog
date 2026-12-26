@@ -25,9 +25,9 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "../../shared/**/*.ts",
-    "../../shared/**/*.tsx",
-    "../../lib/**/*.ts"
+    "../../shared/**/*",
+    "../../lib/**/*",
+    "../../site/**/*"
   ],
   "exclude": ["node_modules"]
 }

@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1 --port 3012",
-    "build": "next build"
+    "assets": "tsx ../../scripts/assemble-public.ts",
+    "dev": "npm run assets && next dev --hostname 127.0.0.1 --port 3012",
+    "build": "npm run assets && next build"
   }
 }

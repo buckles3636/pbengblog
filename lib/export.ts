@@ -4,10 +4,10 @@ import { randomUUID, createHash } from "node:crypto";
 import { dataDir } from "./env";
 import { db } from "./db";
 import { listPosts } from "./posts";
+import { computeActivity } from "./activity";
 import { draftSchema, type Article } from "../shared/content";
 export async function exportSnapshot(preview = false, publicationId?: string) {
-  if (preview && publicationId)
-    throw new Error("Publication jobs cannot export drafts");
+  if (preview && publicationId) throw new Error("Publication jobs cannot export drafts");
   // One SQL statement observes a consistent view of every published article.
   const result = await db().query(
     "SELECT published FROM posts WHERE published IS NOT NULL ORDER BY updated_at DESC",
@@ -25,23 +25,19 @@ export async function exportSnapshot(preview = false, publicationId?: string) {
     frozen ??
     (preview
       ? (await listPosts()).map(
-          ({ published: _published, notionId: _notionId, ...article }) =>
-            article,
+          ({ published: _published, notionId: _notionId, ...article }) => article,
         )
       : result.rows.map((r) => r.published));
   const slugs = new Set<string>(),
     media = new Set<string>();
   function walk(value: unknown) {
-    if (typeof value === "string" && value.startsWith("/media/"))
-      media.add(value.slice(7));
+    if (typeof value === "string" && value.startsWith("/media/")) media.add(value.slice(7));
     else if (Array.isArray(value)) value.forEach(walk);
-    else if (value && typeof value === "object")
-      Object.values(value).forEach(walk);
+    else if (value && typeof value === "object") Object.values(value).forEach(walk);
   }
   for (const article of articles) {
     draftSchema.parse(article);
-    if (slugs.has(article.slug))
-      throw new Error(`Duplicate URL: ${article.slug}`);
+    if (slugs.has(article.slug)) throw new Error(`Duplicate URL: ${article.slug}`);
     slugs.add(article.slug);
     walk(article);
   }
@@ -50,24 +46,30 @@ export async function exportSnapshot(preview = false, publicationId?: string) {
   await mkdir(path.join(dir, "media"), { recursive: true, mode: 0o700 });
   const checksums: Record<string, string> = {};
   for (const name of media) {
-    if (!/^[a-f0-9-]+\.(png|jpg|jpeg|webp|gif)$/.test(name))
+    if (!/^[a-f0-9-]+\.(png|jpg|jpeg|webp|gif|mp4)$/.test(name))
       throw new Error(`Invalid media filename: ${name}`);
     const data = await readFile(path.join(dataDir, "uploads", name));
     const hash = createHash("sha256").update(data).digest("hex");
-    const row = await db().query("SELECT sha256 FROM media WHERE filename=$1", [
-      name,
-    ]);
+    const row = await db().query("SELECT sha256 FROM media WHERE filename=$1", [name]);
     if (!row.rows[0] || row.rows[0].sha256 !== hash)
       throw new Error(`Media integrity check failed: ${name}`);
-    await copyFile(
-      path.join(dataDir, "uploads", name),
-      path.join(dir, "media", name),
-    );
+    await copyFile(path.join(dataDir, "uploads", name), path.join(dir, "media", name));
     checksums[name] = hash;
   }
+  await writeFile(path.join(dir, "articles.json"), JSON.stringify(articles, null, 2) + "\n");
+  // Homepage "last updated" events (new posts and completions); see lib/activity.ts.
   await writeFile(
-    path.join(dir, "articles.json"),
-    JSON.stringify(articles, null, 2) + "\n",
+    path.join(dir, "activity.json"),
+    JSON.stringify(
+      preview
+        ? {}
+        : await computeActivity(
+            articles.map((a) => a.id),
+            publicationId,
+          ),
+      null,
+      2,
+    ) + "\n",
   );
   await writeFile(
     path.join(dir, "manifest.json"),
@@ -84,11 +86,7 @@ export async function exportSnapshot(preview = false, publicationId?: string) {
       2,
     ) + "\n",
   );
-  const pointer = path.join(
-      dataDir,
-      "releases",
-      preview ? "preview-current.json" : "current.json",
-    ),
+  const pointer = path.join(dataDir, "releases", preview ? "preview-current.json" : "current.json"),
     temp = `${pointer}.${randomUUID()}.tmp`;
   await writeFile(temp, JSON.stringify({ id }) + "\n");
   await rename(temp, pointer);

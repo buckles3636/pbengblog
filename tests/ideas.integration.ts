@@ -32,10 +32,7 @@ test("ideas reject concurrent/stale writes, roll back invalid tags, and never en
     let current = (await listIdeas()).find((i) => i.id === id)!;
     assert.equal(current.version, 2);
     await assert.rejects(
-      writeIdea(
-        { ...current, tags: [{ id: randomUUID(), name: "Missing" }] },
-        id,
-      ),
+      writeIdea({ ...current, tags: [{ id: randomUUID(), name: "Missing" }] }, id),
     );
     assert.equal((await listIdeas()).find((i) => i.id === id)!.version, 2);
     await renameTag(tag.id, "Renamed " + tag.id, name);
@@ -43,20 +40,13 @@ test("ideas reject concurrent/stale writes, roll back invalid tags, and never en
     assert.equal(current.tags[0].name, "Renamed " + tag.id);
     for (const preview of [false, true]) {
       const release = await exportSnapshot(preview);
-      const exported = await readFile(
-        path.join(release.dir, "articles.json"),
-        "utf8",
-      );
+      const exported = await readFile(path.join(release.dir, "articles.json"), "utf8");
       assert.ok(!exported.includes(id));
       assert.ok(!exported.includes(idea.title));
     }
     await assert.rejects(deleteIdea(id, 1));
     await deleteIdea(id, current.version);
-    assert.equal(
-      (await db().query("SELECT * FROM idea_tags WHERE idea_id=$1", [id]))
-        .rowCount,
-      0,
-    );
+    assert.equal((await db().query("SELECT * FROM idea_tags WHERE idea_id=$1", [id])).rowCount, 0);
   } finally {
     if (id) await db().query("DELETE FROM project_ideas WHERE id=$1", [id]);
     if (tagId) await db().query("DELETE FROM tags WHERE id=$1", [tagId]);

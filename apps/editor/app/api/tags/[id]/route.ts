@@ -4,10 +4,7 @@ import { renameTag } from "../../../../../../lib/tags";
 import { apiError } from "../../../../api-error";
 import { z } from "zod";
 import { tagNameSchema } from "../../../../../../shared/content";
-export async function PUT(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
   const denied = await guard(request);
   if (denied) return denied;
   try {

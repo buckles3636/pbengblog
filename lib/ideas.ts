@@ -2,11 +2,15 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db } from "./db";
 import { HttpError } from "./http";
-import {
-  ideaInputSchema,
-  ideaSaveSchema,
-  type ProjectIdea,
-} from "../shared/ideas";
+import { ideaInputSchema, ideaSaveSchema, type ProjectIdea } from "../shared/ideas";
+import { site } from "../site/config";
+
+/** The reply of the ideas API when site/config.ts sends ideas to another app. */
+export function ideasMoved() {
+  if (!site.ideasUrl) return undefined;
+  const error = `Project ideas have moved to ${site.ideasUrl}.`;
+  return Response.json({ error }, { status: 410 });
+}
 const tagsSql = `COALESCE((SELECT jsonb_agg(jsonb_build_object('id',t.id,'name',t.name) ORDER BY lower(t.name),t.id) FROM idea_tags it JOIN tags t ON t.id=it.tag_id WHERE it.idea_id=project_ideas.id),'[]'::jsonb) AS tags`;
 function fromRow(row: any): ProjectIdea {
   return {
@@ -26,10 +30,7 @@ export async function listIdeas(): Promise<ProjectIdea[]> {
     )
   ).rows.map(fromRow);
 }
-export async function writeIdea(
-  input: unknown,
-  id?: string,
-): Promise<ProjectIdea> {
+export async function writeIdea(input: unknown, id?: string): Promise<ProjectIdea> {
   if (id) z.uuid().parse(id);
   const value = id ? ideaSaveSchema.parse(input) : ideaInputSchema.parse(input);
   const client = await db().connect();
@@ -41,20 +42,11 @@ export async function writeIdea(
       [ids],
     );
     if (tags.rowCount !== ids.length)
-      throw new HttpError(
-        400,
-        "Unknown tag. Reload the list and choose an existing tag.",
-      );
+      throw new HttpError(400, "Unknown tag. Reload the list and choose an existing tag.");
     const result = id
       ? await client.query(
           "UPDATE project_ideas SET title=$2,details=$3,done=$4,version=version+1,updated_at=now() WHERE id=$1 AND version=$5 RETURNING *",
-          [
-            id,
-            value.title,
-            value.details,
-            value.done,
-            "version" in value ? value.version : null,
-          ],
+          [id, value.title, value.details, value.done, "version" in value ? value.version : null],
         )
       : await client.query(
           "INSERT INTO project_ideas(id,title,details,done) VALUES($1,$2,$3,$4) RETURNING *",
@@ -67,10 +59,10 @@ export async function writeIdea(
       );
     const idea = fromRow(result.rows[0]);
     await client.query("DELETE FROM idea_tags WHERE idea_id=$1", [idea.id]);
-    await client.query(
-      "INSERT INTO idea_tags(idea_id,tag_id) SELECT $1,unnest($2::uuid[])",
-      [idea.id, ids],
-    );
+    await client.query("INSERT INTO idea_tags(idea_id,tag_id) SELECT $1,unnest($2::uuid[])", [
+      idea.id,
+      ids,
+    ]);
     await client.query("COMMIT");
     return { ...idea, tags: tags.rows };
   } catch (e) {

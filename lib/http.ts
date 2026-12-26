@@ -6,10 +6,7 @@ export class HttpError extends Error {
     super(message);
   }
 }
-export async function readBody(
-  request: Request,
-  limit: number,
-): Promise<Buffer> {
+export async function readBody(request: Request, limit: number): Promise<Buffer> {
   if (Number(request.headers.get("content-length") ?? 0) > limit)
     throw new HttpError(413, "Request too large");
   const reader = request.body?.getReader();

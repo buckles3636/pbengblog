@@ -57,10 +57,7 @@ export default function ProjectIdeas() {
   async function load(refreshPicker = false) {
     setLoading(true);
     try {
-      const [items, allTags] = await Promise.all([
-        api("/api/ideas"),
-        api("/api/tags"),
-      ]);
+      const [items, allTags] = await Promise.all([api("/api/ideas"), api("/api/tags")]);
       setIdeas(items);
       setTags(allTags);
       setError("");
@@ -99,9 +96,9 @@ export default function ProjectIdeas() {
   function remember(saved: ProjectIdea) {
     setIdeas((items) => [saved, ...items.filter((i) => i.id !== saved.id)]);
     setTags((items) =>
-      [
-        ...new Map([...items, ...saved.tags].map((t) => [t.id, t])).values(),
-      ].sort((a, b) => a.name.localeCompare(b.name)),
+      [...new Map([...items, ...saved.tags].map((t) => [t.id, t])).values()].sort((a, b) =>
+        a.name.localeCompare(b.name),
+      ),
     );
   }
   async function save(e: React.FormEvent) {
@@ -142,8 +139,7 @@ export default function ProjectIdeas() {
     }
   }
   async function remove(idea: ProjectIdea) {
-    if (!window.confirm(`Delete “${idea.title}”? This cannot be undone.`))
-      return;
+    if (!window.confirm(`Delete “${idea.title}”? This cannot be undone.`)) return;
     setBusy(true);
     setError("");
     try {
@@ -192,8 +188,7 @@ export default function ProjectIdeas() {
         <div>
           <h1>Project ideas</h1>
           <p className="workspace-intro">
-            A private list for things you want to build. These never appear on
-            your public blog.
+            A private list for things you want to build. These never appear on your public blog.
           </p>
         </div>
       </div>
@@ -218,9 +213,7 @@ export default function ProjectIdeas() {
                 rows={4}
                 maxLength={20000}
                 value={draft.details}
-                onChange={(e) =>
-                  setDraft({ ...draft, details: e.target.value })
-                }
+                onChange={(e) => setDraft({ ...draft, details: e.target.value })}
                 placeholder="A few notes, links, or the next step…"
               />
             </label>
@@ -231,11 +224,7 @@ export default function ProjectIdeas() {
               disabled={busy}
             />
             <div className="idea-actions">
-              <button
-                type="submit"
-                className="primary"
-                disabled={!draft.title.trim() || busy}
-              >
+              <button type="submit" className="primary" disabled={!draft.title.trim() || busy}>
                 {busy ? "Saving…" : editing ? "Save idea" : "Add idea"}
               </button>
               {(editing || dirty) && (
@@ -259,20 +248,14 @@ export default function ProjectIdeas() {
             </p>
           )}
           <p className="status" role="status">
-            {notice ||
-              (dirty
-                ? "Unsaved changes · use the save button below your tags."
-                : "")}
+            {notice || (dirty ? "Unsaved changes · use the save button below your tags." : "")}
           </p>
         </form>
         <section className="ideas-list-panel" aria-label="Project ideas list">
           <div className="idea-filters">
             <label>
               Show
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-              >
+              <select value={status} onChange={(e) => setStatus(e.target.value)}>
                 <option value="open">To do</option>
                 <option value="done">Done</option>
                 <option value="all">All ideas</option>

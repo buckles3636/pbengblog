@@ -3,10 +3,7 @@ import { guard } from "../../../../../../../lib/auth";
 import { publishPost } from "../../../../../../../lib/posts";
 import { apiError } from "../../../../../api-error";
 import { z } from "zod";
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const denied = await guard(request);
   if (denied) return denied;
   try {
