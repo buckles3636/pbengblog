@@ -106,6 +106,29 @@ class TemplateTests(unittest.TestCase):
         self.git(self.blog, "merge", "--abort")
         self.assertEqual(self.read("lib.txt"), "mine\n")
 
+    def test_failed_merge_changes_nothing(self):
+        self.commit(self.template, {"lib.txt": "two\n"})
+        head = self.git(self.blog, "rev-parse", "HEAD")
+        stub = self.root / "bin/git"
+        stub.parent.mkdir()
+        stub.write_text(
+            f"""#!/bin/sh
+if [ "$1" = merge-recursive ]; then echo broken > lib.txt; exit 128; fi
+exec {shutil.which("git")} "$@"
+"""
+        )
+        stub.chmod(0o755)
+        real, self.env = self.env, {**self.env, "PATH": f"{stub.parent}:{self.env['PATH']}"}
+        result = self.script("pull-template.sh")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("git exit 128", result.stderr)
+        self.env = real
+        self.assertEqual(self.git(self.blog, "rev-parse", "HEAD"), head)
+        self.assertEqual(self.git(self.blog, "status", "--porcelain"), "")
+        self.assertFalse((self.blog / ".git/MERGE_HEAD").exists())
+        self.assertEqual(self.read("lib.txt"), "one\n")
+        self.assert_pulled(self.script("pull-template.sh"))
+
     def test_adopt_takes_every_shared_file(self):
         self.commit(self.template, {"lib.txt": "two\n", "site/config": "new\n"})
         self.commit(self.blog, {"lib.txt": "mine\n", "old.txt": "moved into the template\n"})

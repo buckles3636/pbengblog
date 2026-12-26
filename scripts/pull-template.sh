@@ -25,7 +25,7 @@ keep_own_paths() {
 }
 
 main() {
-  local base conflicts version
+  local base conflicts version status=0
   [[ -z "$(git status --porcelain)" ]] || { echo 'Commit your changes first.' >&2; return 1; }
   fetch_template
   version="$(git rev-parse --short "$template_ref")"
@@ -38,7 +38,13 @@ main() {
   else
     base="$(shared_base)"
     [[ -n "$base" ]] || { echo 'No shared commit with the template; see --adopt.' >&2; return 1; }
-    git merge-recursive "$base" -- HEAD "$template_ref" > /dev/null || true
+    git merge-recursive "$base" -- HEAD "$template_ref" > /dev/null || status=$?
+    # 1 means conflicts. Above that the merge did not run; the tree was clean, so restore it.
+    if ((status > 1)); then
+      git reset --quiet --hard
+      echo "The merge failed (git exit $status). Nothing was changed." >&2
+      return 1
+    fi
   fi
   git rev-parse "$template_ref" > "$(git rev-parse --git-path MERGE_HEAD)"
   echo "Pull template $version" > "$(git rev-parse --git-path MERGE_MSG)"
