@@ -36,7 +36,7 @@ Open work includes browser-crash draft recovery, richer attachment conversion, p
 
 The optional host worker reads `publication_jobs` from PostgreSQL. Enqueuing a publication saves the selected article's public snapshot and freezes the complete published set in one transaction. The editor creates jobs through authenticated, same-origin requests; it has no Docker socket or Vercel credential.
 
-One worker runs fixed build and deployment scripts, shares a lock with manual releases, reports heartbeats, and checks remote deployment receipts after interruptions. A submission with an unknown outcome blocks further publication until an operator reviews it. See [Operations](OPERATIONS.md#background-publishing) for installation and recovery.
+One worker runs fixed build and deployment scripts, shares a lock with manual releases, reports heartbeats, and checks remote deployment receipts after interruptions. A submission with an unknown outcome blocks further publication until an operator reviews it. See [Operations](OPERATIONS.md#services) for installation and recovery.
 
 `posts.entry_date` stores an optional year, month, or full date chosen by the author. Revisions and frozen publication snapshots preserve that precision. Saving a post does not change its entry date; an empty date produces no label. The editor and website derive tag colors from stable tag IDs.
 
