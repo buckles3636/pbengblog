@@ -4,6 +4,9 @@ set -euo pipefail
 umask 077
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_dir"
+# Checked first: with 0 the pruning below would delete every backup.
+keep="${PB_BACKUP_KEEP:-14}"
+[[ "$keep" =~ ^[1-9][0-9]{0,3}$ ]] || { echo 'PB_BACKUP_KEEP must be 1 to 9999.' >&2; exit 1; }
 mkdir -p .local
 exec 9>.local/backup-offsite.lock
 flock -n 9 || exit 0
@@ -40,7 +43,6 @@ fi
 
 # Keep the newest PB_BACKUP_KEEP timestamped backups; older ones are deleted
 # permanently, not moved to Google Drive's trash, which counts against the quota.
-keep="${PB_BACKUP_KEEP:-14}"
 mapfile -t backups < <(rclone lsf --dirs-only "$remote" | grep -E '^[0-9]{8}T[0-9]{6}-[0-9]+/$' | sort)
 if (( ${#backups[@]} > keep )); then
   for old in "${backups[@]:0:${#backups[@]}-keep}"; do
