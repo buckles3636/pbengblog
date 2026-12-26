@@ -3,21 +3,21 @@ import { dataDir } from "../../../../../lib/env";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-const TYPES: Record<string, string> = {
-  png: "image/png",
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  webp: "image/webp",
-  gif: "image/gif",
-  mp4: "video/mp4",
-};
+const TYPES = new Map([
+  ["png", "image/png"],
+  ["jpg", "image/jpeg"],
+  ["jpeg", "image/jpeg"],
+  ["webp", "image/webp"],
+  ["gif", "image/gif"],
+  ["mp4", "video/mp4"],
+]);
 
 /** An uploaded file for the owner. Answers byte ranges, which video players ask for. */
 export async function GET(request: Request, context: { params: Promise<{ name: string }> }) {
   const denied = await guard(request);
   if (denied) return denied;
   const { name } = await context.params;
-  const type = TYPES[/^[a-f0-9-]+\.(\w+)$/.exec(name)?.[1] ?? ""];
+  const type = TYPES.get(/^[a-f0-9-]+\.(\w+)$/.exec(name)?.[1] ?? "");
   if (!type) return new Response("Not found", { status: 404 });
   try {
     const data = await readFile(path.join(dataDir, "uploads", name));

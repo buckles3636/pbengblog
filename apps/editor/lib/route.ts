@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { guard } from "../../../lib/auth";
 import { HttpError } from "../../../lib/http";
-import { apiError } from "../api-error";
+import { apiError } from "./api-error";
 
 /** An API route for the signed-in owner. Checks proxy key, session and origin before `handle`. */
 export function ownerRoute<Context>(
