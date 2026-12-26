@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Runs backup.sh, copies the result to PB_BACKUP_REMOTE with rclone, verifies it, prunes old ones.
 set -euo pipefail
 umask 077
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,7 +22,8 @@ if [[ -n "$key" ]]; then
   rclone copy "$backup_dir" "$destination" --include database.dump.gpg --include uploads.tar.gz.gpg --include SHA256SUMS.gpg
   rclone check "$backup_dir" "$destination" --one-way --include '*.gpg'
   # Download again and decrypt: the offsite copy must restore to the original bytes.
-  verify="$(mktemp -d)"; trap 'rm -rf "$verify"' EXIT
+  verify="$(mktemp -d)"
+  trap 'rm -rf "$verify"' EXIT
   rclone copy "$destination" "$verify"
   (cd "$verify" && sha256sum -c --quiet SHA256SUMS.gpg)
   for name in database.dump uploads.tar.gz; do
@@ -37,7 +39,7 @@ else
 fi
 
 # Keep the newest PB_BACKUP_KEEP timestamped backups; older ones are deleted
-# permanently (not to Drive Trash, which would still count against quota).
+# permanently, not moved to Google Drive's trash, which counts against the quota.
 keep="${PB_BACKUP_KEEP:-14}"
 mapfile -t backups < <(rclone lsf --dirs-only "$remote" | grep -E '^[0-9]{8}T[0-9]{6}-[0-9]+/$' | sort)
 if (( ${#backups[@]} > keep )); then

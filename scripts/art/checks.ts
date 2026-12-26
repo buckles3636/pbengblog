@@ -20,14 +20,14 @@ export function toArt(slug: string, raw: Answer, source: ArtFile["source"]): Art
     .split("\n")
     .map((line) => [...line]);
   const list = (Array.isArray(raw.frames) ? raw.frames : []).slice(0, MAX_FRAMES);
-  const frames: string[] = [],
-    accent: string[] = [];
+  const frames: string[] = [];
+  const accent: string[] = [];
   for (const f of list) {
     const art = base.map((row) => [...row]);
     const acc = base.map((row) => row.map(() => " "));
     for (const patch of Array.isArray(f?.patches) ? f.patches.slice(0, 60) : []) {
-      const row = Math.trunc(Number(patch?.row)),
-        col = Math.trunc(Number(patch?.col));
+      const row = Math.trunc(Number(patch?.row));
+      const col = Math.trunc(Number(patch?.col));
       if (!(row >= 0 && row < ART_ROWS && col >= 0 && col < ART_COLS)) continue;
       const chars = [...String(patch?.text ?? "").replace(/[^\x20-\x7e]/g, " ")].slice(
         0,
@@ -56,6 +56,7 @@ export function toArt(slug: string, raw: Answer, source: ArtFile["source"]): Art
 
 // Style checks specific to generated art (on top of shared validateArt/assessArt).
 const PART_NUMBER = /\b(?=[A-Z0-9-]*[A-Z])(?=[A-Z0-9-]*\d)[A-Z0-9]{2,}(?:-[A-Z0-9]+)*\b/;
+
 export function styleProblems(art: ArtFile, source: string): string[] {
   const problems: string[] = [];
   const cells = (art.accent ?? []).map((a) => a.replace(/\s/g, "").length);

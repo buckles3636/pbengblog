@@ -12,8 +12,8 @@ const preview = process.argv.includes("--preview")
   ? process.argv[process.argv.indexOf("--preview") + 1]
   : "";
 for (const s of scenes) {
-  const frames: string[] = [],
-    accent: string[] = [];
+  const frames: string[] = [];
+  const accent: string[] = [];
   for (let i = 0; i < s.frames; i++) {
     const f = s.draw(i, s.frames).frame();
     frames.push(f.text);

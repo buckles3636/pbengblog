@@ -109,9 +109,9 @@ export function convertPage(
       warnings.push(`Missing source block ${id}`);
       return [textBlock(id, `[Migration review: source block ${id} was unavailable]`)];
     }
-    const props = b.properties ?? {},
-      title = rich(props.title, routes, warnings),
-      children = (b.content ?? []).flatMap(convert);
+    const props = b.properties ?? {};
+    const title = rich(props.title, routes, warnings);
+    const children = (b.content ?? []).flatMap(convert);
     const base = { id, children };
     switch (b.type) {
       case "text":

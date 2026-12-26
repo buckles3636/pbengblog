@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Writes the database and media with checksums to a new folder and prints its path.
 set -euo pipefail
 umask 077
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"

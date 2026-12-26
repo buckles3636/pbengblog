@@ -18,6 +18,7 @@ const exists = (file: string) =>
     () => true,
     () => false,
   );
+
 async function copy(from: string, to: string, filter?: (source: string) => boolean) {
   if (await exists(from)) await cp(from, to, { recursive: true, preserveTimestamps: true, filter });
 }
@@ -48,6 +49,7 @@ if (snapshot) {
 
 const manifest: ImageManifest = {};
 const variants = new Set<string>();
+
 async function describe(file: string) {
   const source = path.join(out, file);
   const { width, height } = await sharp(source)

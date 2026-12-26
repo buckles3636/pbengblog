@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (Re)starts the built editor in a read-only container on loopback.
 set -euo pipefail
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_dir"

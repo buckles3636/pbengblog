@@ -74,8 +74,8 @@ export class Canvas {
     y1: number,
     opts: { accent?: boolean; ch?: string } = {},
   ) {
-    const dx = x1 - x0,
-      dy = y1 - y0;
+    const dx = x1 - x0;
+    const dy = y1 - y0;
     const ch = opts.ch ?? slopeChar(dx, dy);
     const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy) / 2) * 2));
     for (let i = 0; i <= steps; i++) {
@@ -85,8 +85,8 @@ export class Canvas {
   }
   poly(points: [number, number][], opts: { accent?: boolean; ch?: string; closed?: boolean } = {}) {
     for (let i = 0; i < points.length - (opts.closed ? 0 : 1); i++) {
-      const a = points[i],
-        b = points[(i + 1) % points.length];
+      const a = points[i];
+      const b = points[(i + 1) % points.length];
       this.line(a[0], a[1], b[0], b[1], opts);
     }
   }
@@ -144,11 +144,11 @@ export class Canvas {
       if (s[i] !== "\u0000") this.put(col + i, row, s[i], opts.accent);
   }
   frame(): { text: string; accent: string } {
-    const lines: string[] = [],
-      acc: string[] = [];
+    const lines: string[] = [];
+    const acc: string[] = [];
     for (let r = 0; r < this.rows; r++) {
-      let t = "",
-        a = "";
+      let t = "";
+      let a = "";
       for (let c = 0; c < this.cols; c++) {
         const i = r * this.cols + c;
         t += this.chars[i];

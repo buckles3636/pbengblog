@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Restores a backup into a throwaway database and folder, and checks every media file.
 set -euo pipefail
 umask 077
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
