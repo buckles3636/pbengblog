@@ -1,0 +1,608 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "slug": "quadrature-encoder-reader",
+    "title": "Quadrature encoder reader",
+    "summary": "A fictional firmware project that turns two square waves into a position. It has no cover, so the site draws its ASCII scene.",
+    "category": "Demo",
+    "tags": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Electronics"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000005",
+        "name": "Firmware"
+      }
+    ],
+    "cover": "",
+    "version": 1,
+    "updatedAt": "2026-10-01T00:00:00.000Z",
+    "entryDate": "2026-10",
+    "status": "complete",
+    "blocks": [
+      {
+        "id": "notice",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "This project is a fictional example included with the open-source template.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "signals",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Two signals, four states",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "signals-text",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The slotted disc interrupts two light gates that sit a quarter slot apart. Channel A leads channel B in one direction and trails it in the other, so the order of the edges gives the direction.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "table",
+        "type": "table",
+        "content": {
+          "type": "tableContent",
+          "rows": [
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "A",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "B",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Previous state",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Count",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "1",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0 0",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "+1",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "1",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "1",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "1 0",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "+1",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "0",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "1",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0 0",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "−1",
+                    "styles": {}
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "decode",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Decode every edge",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "type": "codeBlock",
+        "props": {
+          "language": "c"
+        },
+        "content": "static const int8_t step[16] = {\n   0, -1,  1,  0,   1,  0,  0, -1,\n  -1,  0,  0,  1,   0,  1, -1,  0,\n};\nstate = (state << 2 | read_ab()) & 15;\nposition += step[state];"
+      },
+      {
+        "id": "resolution",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Resolution",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "formula",
+        "type": "mathBlock",
+        "content": "\\Delta\\theta = \\frac{360^\\circ}{4 N}"
+      },
+      {
+        "id": "resolution-text",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "N is the number of slots. A 24-slot disc read on every edge resolves 3.75 degrees.",
+            "styles": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "slug": "bench-top-torque-sensor",
+    "title": "Bench-top torque sensor",
+    "summary": "A fictional design study in strain measurement, calibration, and a simple mechanical load path.",
+    "category": "Demo",
+    "tags": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Electronics"
+      }
+    ],
+    "cover": "/media/torque-sensor.webp",
+    "version": 1,
+    "updatedAt": "2026-09-01T00:00:00.000Z",
+    "blocks": [
+      {
+        "id": "note",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "This is an invented example for the PBEngBlog template. Dimensions and observations illustrate how to document a project; they are not validated design instructions.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "design",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Design intent",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "intro",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The imagined brief is a small fixture that compares the output torque of tabletop gearmotors. A floating motor mount transfers its reaction force through a measured lever arm to a load cell.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "diagram",
+        "type": "image",
+        "props": {
+          "url": "/media/torque-sensor.webp",
+          "caption": "Generated concept illustration of the fictional torque measurement fixture; not a validated mechanical design."
+        }
+      },
+      {
+        "id": "math",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Show your work",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "explain",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Torque is the measured reaction force multiplied by the perpendicular lever-arm length. Keeping the load direction consistent makes the calibration easier to explain.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "formula",
+        "type": "mathBlock",
+        "content": "\\tau = F r"
+      },
+      {
+        "id": "next",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Keep a record",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "An example test log would record the applied mass, lever length, zero offset, and temperature. A real build would need repeated measurements and an uncertainty estimate before drawing conclusions.",
+            "styles": {}
+          }
+        ]
+      }
+    ],
+    "entryDate": "2026-09",
+    "status": "progress"
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "slug": "compact-thermal-test-chamber",
+    "title": "Compact thermal test chamber",
+    "summary": "An invented notebook entry exploring insulation, temperature sensing, and a repeatable test procedure.",
+    "category": "Demo",
+    "tags": [
+      {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "name": "Test Equipment"
+      }
+    ],
+    "cover": "/media/thermal-chamber.webp",
+    "version": 1,
+    "updatedAt": "2026-08-15T00:00:00.000Z",
+    "blocks": [
+      {
+        "id": "notice",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Fictional template project. This example demonstrates headings, equations, and a project image.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "brief",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The brief",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "brief-text",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Imagine a benchtop enclosure used to compare temperature sensors under the same conditions. The design notebook separates the enclosure, measurement system, and operating procedure so each can be reviewed independently.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "chamber",
+        "type": "image",
+        "props": {
+          "url": "/media/thermal-chamber.webp",
+          "caption": "Generated concept illustration of the fictional benchtop thermal chamber and temperature probes."
+        }
+      },
+      {
+        "id": "model",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "A first-order model",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "heat",
+        "type": "mathBlock",
+        "content": "C\\frac{dT}{dt}=P-\\frac{T-T_a}{R_\\mathrm{th}}"
+      },
+      {
+        "id": "model-text",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The simplified model relates thermal capacitance, heating power, ambient temperature, and thermal resistance. It is a useful starting point for a discussion of response time.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "lessons",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "What to investigate",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "lessons-text",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "A real test would compare several sensor positions, check the temperature gradient, and document any overshoot. Include the raw observations alongside the explanation.",
+            "styles": {}
+          }
+        ]
+      }
+    ],
+    "entryDate": "2026-08",
+    "status": "writeup"
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "slug": "precision-camera-slider",
+    "title": "Precision camera slider",
+    "summary": "A fictional motion-control project covering drive ratios, homing, and a clear record of design tradeoffs.",
+    "category": "Demo",
+    "tags": [
+      {
+        "id": "10000000-0000-4000-8000-000000000004",
+        "name": "Mechanisms"
+      }
+    ],
+    "cover": "/media/camera-slider.webp",
+    "version": 1,
+    "updatedAt": "2026-07-20T00:00:00.000Z",
+    "blocks": [
+      {
+        "id": "notice",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "This project is a fictional example included with the open-source template.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "motion",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Define the motion",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "motion-text",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The imagined slider moves a small camera along a linear guide. This writeup starts with the desired travel and speed, then works backward through the pulley and motor choices.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "slider",
+        "type": "image",
+        "props": {
+          "url": "/media/camera-slider.webp",
+          "caption": "Generated concept illustration of the fictional belt-driven camera slider."
+        }
+      },
+      {
+        "id": "resolution",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Command resolution",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "steps",
+        "type": "mathBlock",
+        "content": "\\Delta x=\\frac{p N_t}{N_s M}"
+      },
+      {
+        "id": "resolution-text",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Here p is belt pitch, Nₜ the pulley tooth count, Nₛ full steps per revolution, and M the microstep setting. Command resolution alone does not establish positioning accuracy.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "verify",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Document the verification",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "verify-text",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "A real experiment would measure repeatability from both travel directions and compare slow and fast moves. Record backlash, deflection, and missed steps rather than assuming the ideal calculation tells the whole story.",
+            "styles": {}
+          }
+        ]
+      }
+    ],
+    "entryDate": "2026-07",
+    "status": "complete"
+  }
+]

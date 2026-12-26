@@ -1,0 +1,92 @@
+/* Website skin: colours, type and polish. Loaded last, so it may override anything. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f7f7f5;
+  --ink: #2f2e2b;
+  --muted: #6b6a66;
+  --line: #e6e5e2;
+  --line-strong: #b9b8b4;
+  --accent: #0b6e99;
+  --accent-ink: #ffffff;
+  --screen: #202020;
+  --screen-ink: #ededeb;
+  --screen-dim: #343434;
+  --screen-accent: #7fc4e8;
+  --radius: 6px;
+  --sans: "Geist Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #191919;
+    --surface: #232323;
+    --ink: #ededeb;
+    --muted: #a3a29f;
+    --line: #333331;
+    --line-strong: #5a5956;
+    --accent: #7fc4e8;
+    --accent-ink: #191919;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #191919;
+  --surface: #232323;
+  --ink: #ededeb;
+  --muted: #a3a29f;
+  --line: #333331;
+  --line-strong: #5a5956;
+  --accent: #7fc4e8;
+  --accent-ink: #191919;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+.display {
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1.05;
+}
+.brand-mark {
+  font-size: 18px;
+  font-weight: 700;
+}
+.brand-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+.stats dd {
+  font-size: 22px;
+  font-weight: 600;
+}
+.toolbar-title h2 {
+  font-size: 22px;
+  font-weight: 600;
+}
+.mono,
+.crumbs,
+.doc-kicker {
+  font-family: var(--mono);
+}
+.is-page h1 {
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.05;
+}
+:is(.main-nav a, .search-button, .theme-button, .filters button, .text-button),
+:is(.toolbar-tools select, .toolbar-tools input),
+:is(.card-art > *, .thumb, .figure-media, .pixel-reveal, .code-block pre) {
+  border-radius: var(--radius);
+}
+.view-toggle button:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.view-toggle button:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.search-dialog {
+  border-radius: calc(2 * var(--radius));
+}
