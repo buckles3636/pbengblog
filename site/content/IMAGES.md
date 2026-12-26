@@ -1,10 +1,18 @@
-# Generated demo illustrations
+# Demo images
 
-We used the built-in image_gen tool on October 2, 2026 to create covers for PBEngBlog's fictional projects. These concept illustrations do not document completed builds or validated engineering designs. They are stored as WebP in site/public/media.
+Nothing here documents a real build. Everything is in `site/public/media`.
 
-The prompts below are the original generation records.
+| Files                                                         | Made by                                            |
+| ------------------------------------------------------------- | -------------------------------------------------- |
+| `torque-sensor`, `thermal-chamber`, `camera-slider` (`.webp`) | image_gen, October 2, 2026; original prompts below |
+| Every other `.webp`, `5c1de000-0001.mp4`                      | Drawn in code: [`figures.ts`](figures.ts)          |
 
-## Prompt set
+```sh
+npx tsx site/content/figures.ts          # pictures
+npm install --no-save h264-mp4-encoder   # then also the clip
+```
+
+## Prompts
 
 ### torque-sensor.webp
 

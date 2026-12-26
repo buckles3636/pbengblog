@@ -3,7 +3,7 @@
     "id": "00000000-0000-4000-8000-000000000001",
     "slug": "bench-top-torque-sensor",
     "title": "Bench-top torque sensor",
-    "summary": "Measures small gearmotors by the reaction on their cradle. Good to 0.35 % of range, once it stops drifting with temperature.",
+    "summary": "Measures small gearmotors by the reaction on their cradle. Good to 0.35 % of range, once it stops drifting with temperature.",
     "category": "Demo",
     "tags": [
       {
@@ -52,7 +52,7 @@
         "content": [
           {
             "type": "text",
-            "text": "The cradle turns on two bearings in line with the motor shaft. A 50 mm arm stops it and presses on a 5 kg load cell. Whatever the motor puts into its shaft comes back through that arm.",
+            "text": "The cradle turns on two bearings in line with the motor shaft. A 50 mm arm stops it and presses on a 5 kg load cell. Whatever the motor puts into its shaft comes back through that arm.",
             "styles": {}
           }
         ]
@@ -72,7 +72,7 @@
         "content": [
           {
             "type": "text",
-            "text": "The arm hole is reamed. Drilled, it had 0.1 mm of play and the reading jumped at zero.",
+            "text": "The arm hole is reamed. Drilled, it had 0.1 mm of play and the reading jumped at zero.",
             "styles": {}
           }
         ]
@@ -83,7 +83,7 @@
         "content": [
           {
             "type": "text",
-            "text": "The motor cable leaves on the axis. Routed off to the side, it added 4 mN·m.",
+            "text": "The motor cable leaves on the axis. Routed off to the side, it added 4 mN·m.",
             "styles": {}
           }
         ]
@@ -122,7 +122,7 @@
           },
           {
             "type": "text",
-            "text": " = 2 mV/V. With 5 V excitation and a gain of 128, full load puts 1.28 V on the converter. At ten samples per second the noise is 0.6 mN·m.",
+            "text": " = 2 mV/V. With 5 V excitation and a gain of 128, full load puts 1.28 V on the converter. At ten samples per second the noise is 0.6 mN·m.",
             "styles": {}
           }
         ]
@@ -147,7 +147,7 @@
         "content": [
           {
             "type": "text",
-            "text": "I hung known masses from a 100 mm lever on the shaft, up and back down, twice.",
+            "text": "I hung known masses from a 100 mm lever on the shaft, up and back down, twice.",
             "styles": {}
           }
         ]
@@ -195,53 +195,21 @@
                 [
                   {
                     "type": "text",
-                    "text": "100 g",
+                    "text": "100 g",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "0.098 N·m",
+                    "text": "0.098 N·m",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "0.099 N·m",
-                    "styles": {}
-                  }
-                ],
-                [
-                  {
-                    "type": "text",
-                    "text": "+0.001",
-                    "styles": {}
-                  }
-                ]
-              ]
-            },
-            {
-              "cells": [
-                [
-                  {
-                    "type": "text",
-                    "text": "500 g",
-                    "styles": {}
-                  }
-                ],
-                [
-                  {
-                    "type": "text",
-                    "text": "0.491 N·m",
-                    "styles": {}
-                  }
-                ],
-                [
-                  {
-                    "type": "text",
-                    "text": "0.492 N·m",
+                    "text": "0.099 N·m",
                     "styles": {}
                   }
                 ],
@@ -259,21 +227,53 @@
                 [
                   {
                     "type": "text",
-                    "text": "1000 g",
+                    "text": "500 g",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "0.981 N·m",
+                    "text": "0.491 N·m",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "0.979 N·m",
+                    "text": "0.492 N·m",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "+0.001",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "1000 g",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0.981 N·m",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0.979 N·m",
                     "styles": {}
                   }
                 ],
@@ -291,21 +291,21 @@
                 [
                   {
                     "type": "text",
-                    "text": "2000 g",
+                    "text": "2000 g",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "1.962 N·m",
+                    "text": "1.962 N·m",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "1.955 N·m",
+                    "text": "1.955 N·m",
                     "styles": {}
                   }
                 ],
@@ -336,7 +336,7 @@
         "content": [
           {
             "type": "text",
-            "text": "The largest error is 7 mN·m, or 0.35 % of the 2 N·m range.",
+            "text": "The largest error is 7 mN·m, or 0.35 % of the 2 N·m range.",
             "styles": {
               "backgroundColor": "green"
             }
@@ -368,7 +368,7 @@
         "content": [
           {
             "type": "text",
-            "text": "The zero moves by 3 mN·m when the motor warms the base plate by 10 °C.",
+            "text": "The zero moves by 3 mN·m when the motor warms the base plate by 10 °C.",
             "styles": {}
           }
         ]
@@ -424,7 +424,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Repeat the calibration at 40 °C",
+            "text": "Repeat the calibration at 40 °C",
             "styles": {}
           }
         ]
@@ -435,7 +435,7 @@
     "id": "00000000-0000-4000-8000-000000000004",
     "slug": "quadrature-encoder-reader",
     "title": "Quadrature encoder reader",
-    "summary": "Turns the two square waves of a slotted disc into a position, and keeps every edge at 3000 rpm.",
+    "summary": "Turns the two square waves of a slotted disc into a position, and keeps every edge at 3000 rpm.",
     "category": "Demo",
     "tags": [
       {
@@ -715,7 +715,7 @@
           },
           {
             "type": "text",
-            "text": " = 24 slots, one count is 3.75°. At ",
+            "text": " = 24 slots, one count is 3.75°. At ",
             "styles": {}
           },
           {
@@ -724,7 +724,7 @@
           },
           {
             "type": "text",
-            "text": " = 3000 rpm that is 4800 edges per second, one every 208 µs. The interrupt takes 1.1 µs at 48 MHz.",
+            "text": " = 3000 rpm that is 4800 edges per second, one every 208 µs. The interrupt takes 1.1 µs at 48 MHz.",
             "styles": {}
           }
         ]
@@ -781,7 +781,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Schmitt-trigger inputs. Below 5 rpm the slow edges bounced, and the table hid it.",
+            "text": "Schmitt-trigger inputs. Below 5 rpm the slow edges bounced, and the table hid it.",
             "styles": {}
           }
         ]
@@ -814,7 +814,7 @@
     "id": "00000000-0000-4000-8000-000000000005",
     "slug": "reflow-hot-plate",
     "title": "Reflow hot plate",
-    "summary": "A 400 W aluminium plate that follows a solder profile to within 4 °C.",
+    "summary": "A 400 W aluminium plate that follows a solder profile to within 4 °C.",
     "category": "Demo",
     "tags": [
       {
@@ -852,7 +852,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Is 400 W enough?",
+            "text": "Is 400 W enough?",
             "styles": {}
           }
         ]
@@ -863,7 +863,7 @@
         "content": [
           {
             "type": "text",
-            "text": "The plate is 120 × 120 × 8 mm of aluminium, 0.31 kg. Without losses it heats at",
+            "text": "The plate is 120 × 120 × 8 mm of aluminium, 0.31 kg. Without losses it heats at",
             "styles": {}
           }
         ]
@@ -879,7 +879,7 @@
         "content": [
           {
             "type": "text",
-            "text": "At 200 °C it loses about 90 W to the air, which leaves 1.1 K/s. The paste asks for 1 to 2 K/s. It fits, barely.",
+            "text": "At 200 °C it loses about 90 W to the air, which leaves 1.1 K/s. The paste asks for 1 to 2 K/s. It fits, barely.",
             "styles": {}
           }
         ]
@@ -941,14 +941,14 @@
                 [
                   {
                     "type": "text",
-                    "text": "150 °C",
+                    "text": "150 °C",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "1.2 K/s",
+                    "text": "1.2 K/s",
                     "styles": {}
                   }
                 ]
@@ -966,14 +966,14 @@
                 [
                   {
                     "type": "text",
-                    "text": "175 °C",
+                    "text": "175 °C",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "80 s",
+                    "text": "80 s",
                     "styles": {}
                   }
                 ]
@@ -991,14 +991,14 @@
                 [
                   {
                     "type": "text",
-                    "text": "235 °C",
+                    "text": "235 °C",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "1.0 K/s",
+                    "text": "1.0 K/s",
                     "styles": {}
                   }
                 ]
@@ -1016,14 +1016,14 @@
                 [
                   {
                     "type": "text",
-                    "text": "235 °C",
+                    "text": "235 °C",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "20 s",
+                    "text": "20 s",
                     "styles": {}
                   }
                 ]
@@ -1041,7 +1041,7 @@
                 [
                   {
                     "type": "text",
-                    "text": "50 °C",
+                    "text": "50 °C",
                     "styles": {}
                   }
                 ],
@@ -1108,9 +1108,9 @@
         "id": "b12",
         "type": "image",
         "props": {
-          "url": "/media/reflow-hot-plate.webp",
-          "caption": "Target and measured plate temperature. The widest gap is 4 °C, at the start of the soak.",
-          "name": "Target and measured plate temperature. The widest gap is 4 °C, at the start of the soak."
+          "url": "/media/reflow-profile.webp",
+          "caption": "Target and measured plate temperature. The widest gap is 4 °C, at the start of the soak.",
+          "name": "Target and measured plate temperature. The widest gap is 4 °C, at the start of the soak."
         }
       },
       {
@@ -1137,7 +1137,7 @@
     "id": "00000000-0000-4000-8000-000000000002",
     "slug": "compact-thermal-test-chamber",
     "title": "Compact thermal test chamber",
-    "summary": "A 30 cm insulated box that holds small boards at up to 70 °C. It runs; the writeup is half done.",
+    "summary": "A 30 cm insulated box that holds small boards at up to 70 °C. It runs; the writeup is half done.",
     "category": "Demo",
     "tags": [
       {
@@ -1191,7 +1191,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Six walls of 30 mm foam need 28 W to stay at 70 °C in a 25 °C room. A 60 W heater leaves about half for warming up.",
+            "text": "Six walls of 30 mm foam need 28 W to stay at 70 °C in a 25 °C room. A 60 W heater leaves about half for warming up.",
             "styles": {}
           }
         ]
@@ -1215,8 +1215,8 @@
         "type": "image",
         "props": {
           "url": "/media/thermal-step.webp",
-          "caption": "Air temperature after a step to 70 °C. It overshoots by 2.1 °C and settles after 22 minutes.",
-          "name": "Air temperature after a step to 70 °C. It overshoots by 2.1 °C and settles after 22 minutes."
+          "caption": "Air temperature after a step to 70 °C. It overshoots by 2.1 °C and settles after 22 minutes.",
+          "name": "Air temperature after a step to 70 °C. It overshoots by 2.1 °C and settles after 22 minutes."
         }
       },
       {
@@ -1236,7 +1236,7 @@
     "id": "00000000-0000-4000-8000-000000000003",
     "slug": "precision-camera-slider",
     "title": "Precision camera slider",
-    "summary": "A belt-driven slider for slow, repeatable camera moves. It returns to its start within 0.05 mm.",
+    "summary": "A belt-driven slider for slow, repeatable camera moves. It returns to its start within 0.05 mm.",
     "category": "Demo",
     "tags": [
       {
@@ -1290,7 +1290,7 @@
         "content": [
           {
             "type": "text",
-            "text": "One microstep is 12.5 µm, finer than the belt can place the carriage. I kept 16 microsteps for the noise, not for the resolution.",
+            "text": "One microstep is 12.5 µm, finer than the belt can place the carriage. I kept 16 microsteps for the noise, not for the resolution.",
             "styles": {}
           }
         ]
@@ -1357,8 +1357,8 @@
         "type": "video",
         "props": {
           "url": "/media/5c1de000-0001.mp4",
-          "caption": "300 mm in 4 s with 1 s ramps, there and back.",
-          "name": "300 mm in 4 s with 1 s ramps, there and back."
+          "caption": "300 mm in 4 s with 1 s ramps, there and back.",
+          "name": "300 mm in 4 s with 1 s ramps, there and back."
         }
       },
       {
@@ -1381,7 +1381,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Run to the switch at 20 mm/s.",
+            "text": "Run to the switch at 20 mm/s.",
             "styles": {}
           }
         ]
@@ -1392,7 +1392,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Back off 3 mm.",
+            "text": "Back off 3 mm.",
             "styles": {}
           }
         ]
@@ -1403,7 +1403,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Approach again at 2 mm/s and take that edge as zero.",
+            "text": "Approach again at 2 mm/s and take that edge as zero.",
             "styles": {}
           }
         ]
@@ -1414,7 +1414,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Twenty homing runs landed within 0.05 mm",
+            "text": "Twenty homing runs landed within 0.05 mm",
             "styles": {
               "backgroundColor": "green"
             }
@@ -1446,7 +1446,7 @@
         "content": [
           {
             "type": "text",
-            "text": "The motor sits at the end and makes the slider 60 mm longer than its travel needs. Under the frame it would cost nothing.",
+            "text": "The motor sits at the end and makes the slider 60 mm longer than its travel needs. Under the frame it would cost nothing.",
             "styles": {}
           }
         ]
@@ -1641,23 +1641,7 @@
           },
           {
             "type": "text",
-            "text": ". The ",
-            "styles": {}
-          },
-          {
-            "type": "link",
-            "href": "https://github.com/buckles3636/pbengblog",
-            "content": [
-              {
-                "type": "text",
-                "text": "README",
-                "styles": {}
-              }
-            ]
-          },
-          {
-            "type": "text",
-            "text": " has the rest.",
+            "text": ". The README has the rest.",
             "styles": {}
           }
         ]

@@ -18,7 +18,8 @@ export const site: SiteConfig = {
   home: {
     eyebrow: "Electronics, mechanisms and test equipment",
     title: "Engineering Notebook",
-    intro: "Build logs from a small workshop: what I tried, what I measured, and what I would change.",
+    intro:
+      "Build logs from a small workshop: what I tried, what I measured, and what I would change.",
     mark: "what I measured",
   },
   pages: ["about", "contact"],

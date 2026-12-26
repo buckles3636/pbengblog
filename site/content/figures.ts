@@ -142,8 +142,16 @@ function calibration() {
   );
 }
 
+const PROFILE = { from: 0, to: 330, ticks: [0, 60, 120, 180, 240, 300], label: "Seconds" };
+const PLATE = {
+  from: 0,
+  to: 250,
+  ticks: [0, 50, 100, 150, 200, 250],
+  label: "Plate temperature, °C",
+};
+
 /** Solder profile: the target and a plate that follows it with a small lag. */
-function reflow() {
+function reflowCurves(at: (x: number, y: number) => Point) {
   const target: Point[] = [
     [0, 25],
     [104, 150],
@@ -160,34 +168,46 @@ function reflow() {
     const [[t0, a], [t1, b]] = [target[i - 1], target[i]];
     return a + ((b - a) * (t - t0)) / (t1 - t0);
   };
-  const { at, axes } = chart(
-    840,
-    560,
-    { from: 0, to: 330, ticks: [0, 60, 120, 180, 240, 300], label: "Seconds" },
-    { from: 0, to: 250, ticks: [0, 50, 100, 150, 200, 250], label: "Plate temperature, °C" },
-  );
   const measured = range(0, 330, 165).map((t): Point => {
     const lag = 4 * Math.exp(-(((t - 114) / 13) ** 2)) - 3 * Math.exp(-(((t - 10) / 14) ** 2));
     const late = t > 264 ? 5 * (1 - Math.exp((264 - t) / 12)) : 0;
     return at(t, wanted(t) + lag + late);
   });
+  return { target: target.map(([a, b]) => at(a, b)), measured };
+}
+
+function reflow() {
+  const { at, axes } = chart(680, 400, PROFILE, PLATE);
+  const { target, measured } = reflowCurves(at);
   const band = (from: number, to: number, name: string) =>
     text((at(from, 0)[0] + at(to, 0)[0]) / 2, at(0, 8)[1], name, { anchor: "middle" });
   return (
     axes +
-    [104, 184, 264].map((t) => line([at(t, 0), at(t, 250)], GRID, 1.5)).join("") +
+    [104, 184, 264].map((t) => segment(...at(t, 0), ...at(t, 250), GRID, 1.5)).join("") +
     band(0, 104, "Preheat") +
     band(104, 184, "Soak") +
     band(184, 264, "Reflow") +
     band(264, 330, "Cool") +
-    line(
-      target.map(([a, b]) => at(a, b)),
-      MUTED,
-      2.5,
-      'stroke-dasharray="2 7"',
-    ) +
-    line(measured, INK, 4) +
-    marked(at(112, 0)[0] - 28, at(0, 178)[1] - 8, 56, "4 °C")
+    line(target, MUTED, 2.5, 'stroke-dasharray="2 7"') +
+    line(measured, INK, 3) +
+    marked(at(112, 0)[0] - 28, at(0, 178)[1], 56, "4 °C")
+  );
+}
+
+/** The same curve as a cover: the plate below, the time above 217 °C marked. */
+function reflowCover() {
+  const at = (t: number, celsius: number): Point => [96 + t * 1.96, 452 - celsius * 1.5];
+  const { measured } = reflowCurves(at);
+  const melted = measured.filter(([x, y], i) => y <= at(0, 217)[1] && i > 0 && x > 0);
+  const [start, end] = [melted[0], melted.at(-1)!];
+  return (
+    line(melted, MARKER, 30) +
+    segment(start[0], start[1], start[0], 452, GRID, 3) +
+    segment(end[0], end[1], end[0], 452, GRID, 3) +
+    line(measured, INK, 7) +
+    `<rect x="96" y="468" width="648" height="34" rx="6" fill="#fff" stroke="${INK}" stroke-width="5"/>` +
+    segment(200, 502, 200, 532, INK, 7) +
+    segment(640, 502, 640, 532, INK, 7)
   );
 }
 
@@ -329,12 +349,14 @@ async function open(width: number, height: number, scale: number) {
   };
 }
 
+// Covers have the shape of a card.
 const figures: [string, number, number, string][] = [
   ["torque-load-path.webp", 680, 380, loadPath()],
   ["torque-calibration.webp", 680, 400, calibration()],
   ["thermal-step.webp", 680, 400, thermal()],
-  ["reflow-hot-plate.webp", 840, 560, reflow()],
-  ["lamp-arm.webp", 840, 560, lampArm()],
+  ["reflow-hot-plate.webp", 840, 606, reflowCover()],
+  ["reflow-profile.webp", 680, 400, reflow()],
+  ["lamp-arm.webp", 840, 606, `<g transform="translate(0 16)">${lampArm()}</g>`],
 ];
 for (const [name, width, height, body] of figures) {
   const draw = await open(width, height, 2);

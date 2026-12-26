@@ -54,9 +54,19 @@
 @font-face {
   font-family: "Skin Fallback";
   src: local("Arial"), local("Liberation Sans");
-  size-adjust: 99.5%;
-  ascent-override: 98.9%;
-  descent-override: 31.8%;
+  font-weight: 100 599;
+  size-adjust: 101%;
+  ascent-override: 97.4%;
+  descent-override: 31.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Skin Fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+  font-weight: 600 800;
+  size-adjust: 100%;
+  ascent-override: 98.4%;
+  descent-override: 31.6%;
   line-gap-override: 0%;
 }
 
@@ -484,6 +494,10 @@ body:not(.editor-app) {
   .search-results [aria-selected="true"] a {
     background: var(--hover);
     color: var(--ink);
+  }
+  .search-results mark {
+    margin-inline: -0.1em;
+    padding-inline: 0.1em; /* often part of a word */
   }
   .hit-kind,
   .search-status {
