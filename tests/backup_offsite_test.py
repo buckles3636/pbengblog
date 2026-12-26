@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/backup-offsite.sh"
-REMOTE = [f"2026010{day}T000000-1/" for day in range(1, 5)]
+COMPLETE = ["20260101T000000-1", "20260102T000000-1", "20260104T000000-1", "20260105T000000-1"]
+PARTIAL = "20260103T000000-1"
 
 
 class OffsiteBackupTests(unittest.TestCase):
@@ -18,9 +19,17 @@ class OffsiteBackupTests(unittest.TestCase):
         self.root = Path(folder.name)
         (self.root / "scripts").mkdir()
         shutil.copy(SCRIPT, self.root / "scripts")
-        self.stub("scripts/backup.sh", "echo /backups/20260104T000000-1")
-        listing = "\\n".join(REMOTE)
-        self.stub("bin/rclone", f"""echo "$*" >> calls; [ "$1" != lsf ] || printf '{listing}\\n'""")
+        self.stub("scripts/backup.sh", "echo /backups/20260105T000000-1")
+        complete = " ".join(f"{name}/SHA256SUMS" for name in COMPLETE)
+        folders = " ".join(f"{name}/" for name in [*COMPLETE, PARTIAL])
+        self.stub(
+            "bin/rclone",
+            f"""echo "$*" >> calls
+case "$*" in
+  "lsf -R"*) printf '%s\\n' {complete} ;;
+  lsf*) printf '%s\\n' {folders} ;;
+esac""",
+        )
 
     def stub(self, name, body):
         path = self.root / name
@@ -39,17 +48,22 @@ class OffsiteBackupTests(unittest.TestCase):
         path = self.root / "calls"
         return path.read_text().splitlines() if path.exists() else []
 
-    def test_only_the_oldest_backups_are_pruned(self):
+    def purged(self):
+        return [call.split("/")[-1] for call in self.calls() if call.startswith("purge")]
+
+    def test_pruning_counts_complete_backups_only(self):
         result = self.backup("3")
         self.assertEqual(result.returncode, 0, result.stderr)
-        purged = [call.split("/")[-1] for call in self.calls() if call.startswith("purge")]
-        self.assertEqual(purged, ["incoming", "20260101T000000-1"])
+        self.assertEqual(self.purged(), COMPLETE[:1])
+        (self.root / "calls").unlink()
+        self.backup("2")
+        self.assertEqual(self.purged(), [*COMPLETE[:2], PARTIAL])
 
-    def test_an_unverified_upload_never_gets_a_dated_name(self):
+    def test_an_unverified_upload_is_not_marked_complete(self):
         self.stub("bin/rclone", 'echo "$*" >> calls; [ "$1" != check ]')
         self.assertEqual(self.backup("3").returncode, 1)
-        self.assertEqual([call.split()[0] for call in self.calls()], ["purge", "copy", "check"])
-        self.assertNotIn("remote:blog/2026", " ".join(self.calls()))
+        self.assertEqual([call.split()[0] for call in self.calls()], ["copy", "check"])
+        self.assertNotIn("SHA256SUMS", " ".join(self.calls()))
 
     def test_invalid_retention_stops_before_any_remote_call(self):
         for keep in ("0", "-1", "014", "two", "99999999999999999999"):
