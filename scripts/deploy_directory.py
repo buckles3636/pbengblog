@@ -48,7 +48,7 @@ def recover(config, record):
             return "succeeded"
         # A committed release may have been replaced since; the newer one keeps its metadata.
         return "succeeded" if staged.get("committed") else "needs_review"
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, TypeError):
         return "needs_review"
 
 

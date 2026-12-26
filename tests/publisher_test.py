@@ -75,6 +75,19 @@ class PublisherTests(unittest.TestCase):
         self.worker.reconcile(self.job)
         self.assert_state("needs_review")
 
+    def test_unusable_config_requires_review_and_never_deploys(self):
+        config = self.root / ".local/deploy-config.json"
+        job_id = str(self.job["id"])
+        vercel = {"phase": "deploying", "id": "dpl_test"}
+        directory = {**vercel, "provider": "local", "id": "local-test", "publicationId": job_id}
+        for text in (None, "not json", "[]", '{"projectId": "prj", "tokenFile": "/unused"}'):
+            if text is not None:
+                config.write_text(text)
+            for record in (vercel, directory):
+                with patch.object(publisher.deploy_vercel.vercel, "request") as request:
+                    self.assertEqual(publisher.recover(job_id, record), "needs_review")
+                request.assert_not_called()
+
     def test_completed_vercel_receipt_recovers_success(self):
         self.record(phase="ready", id="dpl_test")
         self.worker.reconcile(self.job)

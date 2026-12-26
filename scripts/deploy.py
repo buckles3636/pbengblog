@@ -27,7 +27,10 @@ def main():
     if args.check:
         print(f"Verified {len(files)} files for {manifest['articles']} articles. Not deployed.")
         return
-    config = releases.load_config(args.config)
+    try:
+        config = releases.load_config(args.config)
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"Not deployed. {error}")
     (releases.ROOT / ".local").mkdir(exist_ok=True)
     with (releases.ROOT / ".local/publish.lock").open("a") as lock:
         if os.environ.get("PB_RELEASE_LOCK_HELD") != "1":

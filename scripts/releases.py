@@ -10,11 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_config(path=None):
-    """Read the deploy config. Without a provider it means Vercel, as in older installs."""
-    config = json.loads((path or ROOT / ".local/deploy-config.json").read_text())
-    config.setdefault("provider", "vercel")
-    if config["provider"] not in ("vercel", "directory"):
-        raise ValueError("Unknown deploy provider")
+    """Read the deploy config. There is no default provider: a guess could publish elsewhere."""
+    path = path or ROOT / ".local/deploy-config.json"
+    config = json.loads(path.read_text())
+    if not isinstance(config, dict) or config.get("provider") not in ("vercel", "directory"):
+        raise ValueError(f'{path}: set "provider" to "vercel" or "directory"')
     return config
 
 

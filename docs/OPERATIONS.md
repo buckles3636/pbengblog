@@ -30,7 +30,7 @@ Update: `npm ci`, `npm run db:migrate`, build, then start the editor again. With
 
 ## Release
 
-`.local/deploy-config.json` selects the provider. Start from an example:
+`.local/deploy-config.json` must name the provider; there is no default. Start from an example:
 
 | Provider    | Example                                                                      | Result                                                       |
 | ----------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------ |
