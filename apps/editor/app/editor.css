@@ -889,7 +889,7 @@
 }
 
 /* Image caption/rename popovers open from the toolbar's first buttons; BlockNote
-   centres them on the button, so they hang off the editor column. Start-align. */
+   centers them on the button, so they hang off the editor column. Start-align. */
 .editor-app .bn-form-popover:has(input[name="file-caption"], input[name="file-name"]) {
   translate: calc(50% - 20px) 0;
 }

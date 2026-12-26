@@ -260,8 +260,8 @@ function slider(seconds: number) {
   const half = MOVE.time + MOVE.pause;
   const back = seconds >= half;
   const t = seconds % half;
-  const [travelled, speed] = motion(t);
-  const position = back ? MOVE.distance - travelled : travelled;
+  const [traveled, speed] = motion(t);
+  const position = back ? MOVE.distance - traveled : traveled;
   const x = 152 + (position / MOVE.distance) * 400;
   const at = (s: number, v: number): Point => [76 + (s / (2 * half)) * 572, 324 - v * 0.42];
   const profile = (until: number) =>

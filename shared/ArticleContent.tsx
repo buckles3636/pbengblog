@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import katex from "katex";
+import CodeBlock from "./CodeBlock";
 import {
   figureNumbers,
   inlineText,
@@ -182,12 +183,10 @@ function SingleBlock({ block, context }: { block: Block; context: Context }): Re
       );
     case "codeBlock":
       return (
-        <div className="code-block">
-          {props.language ? <span className="code-lang">{String(props.language)}</span> : null}
-          <pre>
-            <code>{inlineText(block.content)}</code>
-          </pre>
-        </div>
+        <CodeBlock
+          code={inlineText(block.content)}
+          language={props.language ? String(props.language) : undefined}
+        />
       );
     case "checkListItem":
       return (
@@ -230,7 +229,7 @@ function List({ items, context }: { items: Block[]; context: Context }) {
 }
 
 const isListItem = (block: Block) => /^(bullet|numbered)ListItem$/.test(block.type);
-/** Neighbouring list items of one kind belong to one list. */
+/** Neighboring list items of one kind belong to one list. */
 function group(blocks: Block[]): Block[][] {
   const groups: Block[][] = [];
   for (const block of blocks) {

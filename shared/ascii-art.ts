@@ -13,7 +13,7 @@ export type ArtFile = {
   concept: string;
   source: "handmade" | "procedural" | `openai:${string}`;
   frames: string[];
-  /** Same shape as frames; non-space characters are drawn in the accent colour. */
+  /** Same shape as frames; non-space characters are drawn in the accent color. */
   accent?: string[];
 };
 
@@ -69,8 +69,8 @@ export function assessArt(art: ArtFile): string[] {
   return problems;
 }
 
-/** Pad or trim a frame to the grid. Used only to normalise generated output before validation. */
-export function normaliseFrame(text: string): string {
+/** Pad or trim a frame to the grid. Used only to normalize generated output before validation. */
+export function normalizeFrame(text: string): string {
   const lines = text.replace(/\r/g, "").replace(/\t/g, "  ").split("\n");
   while (lines.length && !lines[lines.length - 1].trim() && lines.length > ART_ROWS) lines.pop();
   const rows = lines.slice(0, ART_ROWS);

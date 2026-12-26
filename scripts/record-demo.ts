@@ -185,7 +185,10 @@ const jobs: Record<string, (theme: Theme) => Promise<void>> = {
     const page = await open(`${editor}/`, 1180, 1500, theme, 1.5);
     await page.locator(".bn-editor p").first().click();
     const heading = (await page.locator(".bn-editor h2").first().boundingBox())!;
-    const clip = new Clip(page, { x: heading.x - 70, y: heading.y - 30, width: 830, height: 510 });
+    const outline = (await page.locator(".outline").boundingBox())!;
+    const top = heading.y - 30;
+    const height = Math.max(510, Math.ceil(outline.y + outline.height - top + 24));
+    const clip = new Clip(page, { x: heading.x - 70, y: top, width: 830, height });
     await clip.hold(500);
     await clip.type("Pluck the belt. Its pitch gives the tension:", 32);
     await page.keyboard.press("Enter");

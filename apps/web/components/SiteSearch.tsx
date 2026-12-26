@@ -42,6 +42,11 @@ export default function SiteSearch() {
 
   const hits = entries ? search(entries, query) : [];
   const terms = query.split(/\s+/);
+  useEffect(() => {
+    if (dialog.current?.open && hits[active]) {
+      document.getElementById(`hit-${active}`)?.scrollIntoView({ block: "nearest" });
+    }
+  }, [active, hits.length]);
   function follow(event: FormEvent) {
     const hit = hits[active];
     if (!hit) return;
@@ -75,8 +80,11 @@ export default function SiteSearch() {
           <input
             ref={input}
             type="search"
+            role="combobox"
             autoComplete="off"
             aria-label="Search"
+            aria-autocomplete="list"
+            aria-expanded={hits.length > 0}
             placeholder="Search projects, sections and text"
             value={query}
             onChange={(event) => {
@@ -93,8 +101,18 @@ export default function SiteSearch() {
         </form>
         <ul id="search-results" className="search-results" role="listbox" aria-label="Results">
           {hits.map((hit, i) => (
-            <li key={hit.href} id={`hit-${i}`} role="option" aria-selected={i === active}>
-              <a href={hit.href} onMouseEnter={() => setActive(i)} onClick={close}>
+            <li key={hit.href} role="none">
+              <a
+                href={hit.href}
+                id={`hit-${i}`}
+                role="option"
+                aria-selected={i === active}
+                onMouseEnter={() => setActive(i)}
+                onClick={(event) => {
+                  if (!event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0)
+                    close();
+                }}
+              >
                 <span className="hit-kind">{hit.kind}</span>
                 <span className="hit-title">
                   <Marked text={hit.title} terms={terms} />

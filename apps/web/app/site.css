@@ -1,4 +1,4 @@
-/* Website layout and behaviour. Colours, fonts and polish come from site/theme.css. */
+/* Website layout and behavior. Colors, fonts and polish come from site/theme.css. */
 :root {
   --pad: clamp(16px, 3vw, 32px);
   --max: 1440px;
@@ -606,7 +606,7 @@ select {
   text-decoration: none;
   border-bottom: 1px solid var(--line);
 }
-.search-results [aria-selected="true"] a {
+.search-results a[aria-selected="true"] {
   background: var(--ink);
   color: var(--bg);
 }

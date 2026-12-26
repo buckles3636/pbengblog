@@ -28,9 +28,9 @@ export default function PixelReveal({
     const cv = canvas.current!;
     if (site.plain || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
-    let cancelled = false;
+    let canceled = false;
     const run = () => {
-      if (cancelled || !im.naturalWidth) return;
+      if (canceled || !im.naturalWidth) return;
       const r = im.getBoundingClientRect();
       if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight) return;
       const ctx = cv.getContext("2d");
@@ -62,7 +62,7 @@ export default function PixelReveal({
     if (im.complete) run();
     else im.addEventListener("load", run, { once: true });
     return () => {
-      cancelled = true;
+      canceled = true;
       cancelAnimationFrame(raf);
     };
   }, [src]);

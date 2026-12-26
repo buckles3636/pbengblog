@@ -50,7 +50,7 @@ A failure at any step leaves the live website as it was. After an interruption t
 | Login    | 10 attempts per client and 100 in total per five minutes, counted in PostgreSQL                           |
 | Routes   | All need a session except sign-in. `site/editor.ts` can list exact paths that bring their own check       |
 | Writes   | `Origin` must equal `EDITOR_ORIGIN`; body size is limited while reading                                   |
-| Uploads  | PNG, JPEG, WebP, GIF and MP4 up to 12 MB, recognised by content. No SVG or HTML                           |
+| Uploads  | PNG, JPEG, WebP, GIF and MP4 up to 12 MB, recognized by content. No SVG or HTML                           |
 | Pages    | No framing, no indexing, no caching of drafts; links allow safe schemes only                              |
 
 A browser crash can lose up to five seconds of writing, the autosave interval.
