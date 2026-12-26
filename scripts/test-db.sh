@@ -58,4 +58,9 @@ until curl -fso /dev/null "$EDITOR_ORIGIN/login"; do
   kill -0 "$editor" 2> /dev/null || { cat "$work/editor.log" >&2; exit 1; }
   sleep 0.5
 done
-"$bin/playwright" test "${@:2}"
+"$bin/playwright" test "${@:2}" || {
+  status=$?
+  echo '--- editor log' >&2
+  cat "$work/editor.log" >&2
+  exit "$status"
+}
