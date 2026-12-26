@@ -1,28 +1,32 @@
 # Operations
 
-Run commands from the repository root. Prefix `npm` with `bash scripts/node.sh` on hosts without Node. Private files live in `.env` and `.local/` (mode 0600).
+Run commands from the repository root. Private files live in `.env` and `.local/` (mode 0600).
 
 ## Server
 
 Linux with Docker Compose, Python 3 and `flock`; 2 vCPUs, 4 GB RAM. Everything binds to loopback.
 
 ```sh
-bash scripts/node.sh npm ci
-cp .env.example .env && chmod 600 .env      # then edit it
-docker compose up -d --wait db
-bash scripts/node.sh npm run db:migrate
-bash scripts/node.sh npm run build --workspace @pbengblog/editor
-bash scripts/start-editor.sh                # 127.0.0.1:3011; rerun after every update
+npm ci && npm run setup                     # .env, database, demo articles
+npm run build --workspace @pbengblog/editor
+bash scripts/start-editor.sh                # 127.0.0.1:3011
 ssh -N -L 3011:127.0.0.1:3011 USER@SERVER   # from your computer
 ```
 
 | `.env`                  | Meaning                                                       |
 | ----------------------- | ------------------------------------------------------------- |
+| `EDITOR_PORT`           | Editor, default 3011. Change `EDITOR_ORIGIN` with it          |
+| `WEB_PORT`              | Website preview, default 3012                                 |
+| `DB_PORT`               | PostgreSQL, default 5544. Change `DATABASE_URL` with it       |
 | `EDITOR_PASSWORD`       | Owner login. Changing it ends every session.                  |
 | `EDITOR_SESSION_SECRET` | At least 32 random characters: `openssl rand -hex 32`         |
 | `EDITOR_ORIGIN`         | Exact address you open the editor at                          |
 | `EDITOR_PROXY_SECRET`   | Only behind a reverse proxy, which sends `x-editor-proxy-key` |
 | `PUBLISHER_ENABLED`     | `true` turns on **Publish to website**                        |
+
+Update: `npm ci`, `npm run db:migrate`, build, then start the editor again. Without Node on the host, copy `.env.example` to `.env`, fill it in, run `docker compose up -d --wait db`, and prefix every `npm` with `bash scripts/node.sh`.
+
+"Password authentication failed" after setup means an older database volume exists. `docker compose down -v` deletes it with its articles.
 
 ## Release
 

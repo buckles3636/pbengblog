@@ -8,38 +8,17 @@ The template starts with a black-and-white theme and four fictional projects. Ch
 
 ## Start locally
 
-Click **Use this template** on GitHub, create a repository, and clone it. Install Node.js 24+, npm, Docker, and Docker Compose.
-
-From your repository root:
+Click **Use this template** on GitHub and clone your repository. You need Node.js 24+ and Docker with Compose.
 
 ```sh
-npm ci
-cp .env.example .env
+npm install
+npm run setup   # .env with random secrets, database, demo articles; safe to repeat
+npm run dev     # editor and website
 ```
 
-Edit `.env` before starting:
+Setup prints the editor's address and where to find the password. The website is on **http://127.0.0.1:3012**; it shows the articles in `site/content` until you [release](docs/OPERATIONS.md#release) your own. Busy ports are skipped; choose others with `EDITOR_PORT`, `WEB_PORT` and `DB_PORT`.
 
-- Set `POSTGRES_PASSWORD` and use the same password in `DATABASE_URL`. A random hexadecimal password avoids URL-encoding issues.
-- Set your own `EDITOR_PASSWORD` and an independent `EDITOR_SESSION_SECRET` (generate the session key with `openssl rand -hex 32`).
-- Set `EDITOR_ORIGIN=http://localhost:3011` and open the editor using that exact address.
-
-Set the site's name, description, author and public URL in `site/config.ts`.
-
-```sh
-docker compose up -d --wait db
-npm run db:migrate
-npm run dev
-```
-
-Open **http://localhost:3011**, sign in, and create an article. The editor and database bind to loopback. Keep `.env` private and out of Git.
-
-To explore the example website in another terminal:
-
-```sh
-npm run dev:web
-```
-
-Open **http://127.0.0.1:3012** to view the fictional examples. Follow the publishing steps below to build the website from your articles.
+Next, set the name, author and address in `site/config.ts`.
 
 ## No home server?
 

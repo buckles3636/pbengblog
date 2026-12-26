@@ -39,6 +39,8 @@ jobs:
       - *node
       - *install
       - run: npm run test:db
+      - name: Setup works on a fresh clone and can be repeated
+        run: npm run setup && npm run setup
   build:
     runs-on: ubuntu-latest
     steps:
