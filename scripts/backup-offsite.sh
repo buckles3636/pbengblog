@@ -46,11 +46,13 @@ printf 'Backup verified at %s\n' "$destination"
 # Keep the newest PB_BACKUP_KEEP complete backups and delete everything older, permanently:
 # Google Drive's trash counts against the quota.
 dated='^[0-9]{8}T[0-9]{6}-[0-9]+$'
-mapfile -t complete < <(rclone lsf -R --files-only --include '/*/SHA256SUMS*' "$remote" \
-  | cut -d/ -f1 | grep -E "$dated" | sort -u)
+# Each listing is read before it is used, so a failed one stops the script.
+listing="$(rclone lsf -R --files-only --include '/*/SHA256SUMS*' "$remote")"
+mapfile -t complete < <(cut -d/ -f1 <<< "$listing" | grep -E "$dated" | sort -u)
 if (( ${#complete[@]} > keep )); then
   oldest="${complete[-keep]}"
-  mapfile -t folders < <(rclone lsf --dirs-only "$remote" | tr -d / | grep -E "$dated")
+  listing="$(rclone lsf --dirs-only "$remote")"
+  mapfile -t folders < <(tr -d / <<< "$listing" | grep -E "$dated")
   for folder in "${folders[@]}"; do
     [[ "$folder" < "$oldest" ]] || continue
     rclone purge --drive-use-trash=false "$remote/$folder"

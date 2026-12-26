@@ -59,6 +59,13 @@ esac""",
         self.backup("2")
         self.assertEqual(self.purged(), [*COMPLETE[:2], PARTIAL])
 
+    def test_a_failed_listing_fails_the_run_without_pruning(self):
+        rclone = (self.root / "bin/rclone").read_text().removeprefix("#!/bin/sh\n")
+        for failing in ("lsf -R", "lsf --dirs-only"):
+            self.stub("bin/rclone", f'case "$*" in "{failing}"*) exit 1 ;; esac\n{rclone}')
+            self.assertEqual(self.backup("3").returncode, 1, failing)
+        self.assertEqual(self.purged(), [])
+
     def test_an_unverified_upload_is_not_marked_complete(self):
         self.stub("bin/rclone", 'echo "$*" >> calls; [ "$1" != check ]')
         self.assertEqual(self.backup("3").returncode, 1)
