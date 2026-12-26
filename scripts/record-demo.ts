@@ -157,9 +157,11 @@ async function draft(title: string, blocks: object[]) {
   await context.close();
 }
 
-/** Pastes a demo picture the way a browser does. */
+/** Pastes a demo picture the way a browser does, small enough to fit into the clip. */
 async function paste(page: Page, name: string) {
-  const file = await readFile(path.join(root, "site/public/media", name));
+  const file = await sharp(path.join(root, "site/public/media", name))
+    .resize(420)
+    .toBuffer();
   await page.evaluate(async (base64) => {
     const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
     const clipboardData = new DataTransfer();
@@ -183,7 +185,7 @@ const jobs: Record<string, (theme: Theme) => Promise<void>> = {
     const page = await open(`${editor}/`, 1180, 1500, theme, 1.5);
     await page.locator(".bn-editor p").first().click();
     const heading = (await page.locator(".bn-editor h2").first().boundingBox())!;
-    const clip = new Clip(page, { x: heading.x - 70, y: heading.y - 30, width: 830, height: 440 });
+    const clip = new Clip(page, { x: heading.x - 70, y: heading.y - 30, width: 830, height: 510 });
     await clip.hold(500);
     await clip.type("Pluck the belt. Its pitch gives the tension:", 32);
     await page.keyboard.press("Enter");
@@ -203,6 +205,7 @@ const jobs: Record<string, (theme: Theme) => Promise<void>> = {
     await clip.hold(500);
     await paste(page, "camera-slider.webp");
     await page.locator('.bn-editor img[src^="/media/"]').waitFor();
+    await page.locator(".bn-editor p").first().click();
     await page.waitForTimeout(500);
     await clip.hold(1800);
     await clip.save(`write-${theme}`, true);

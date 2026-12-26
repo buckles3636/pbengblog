@@ -12,8 +12,7 @@ export function covers({ ink, body, metal, deep, hue, tint }: Colors): Record<st
   const shape = (d: string, fill: string) => `<path d="${d}" fill="${fill}" ${outline}/>`;
   /** A solid bar with an outline, so it also shows on dark paper. */
   const bar = (d: string, width: number, fill: string) =>
-    ["", ink, fill]
-      .slice(1)
+    [ink, fill]
       .map(
         (stroke, i) =>
           `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width - i * 14}"

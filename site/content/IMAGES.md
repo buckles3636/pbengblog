@@ -6,7 +6,7 @@ Nothing here documents a real build. All pictures are drawn in code and stored i
 | --------------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | Project pictures: `torque-sensor`, `thermal-chamber`, `camera-slider`, `reflow-hot-plate`, `lamp-arm`, `encoder-disc` | [`covers.ts`](covers.ts)   |
 | Charts, the load path and the clip `5c1de000-0001.mp4`                                                                | [`figures.ts`](figures.ts) |
-| Their colours                                                                                                         | [`colors.ts`](colors.ts)   |
+| Their colours, made from `--brand` in `site/theme.css`                                                                | [`colors.ts`](colors.ts)   |
 
 ```sh
 npx tsx site/content/figures.ts          # pictures

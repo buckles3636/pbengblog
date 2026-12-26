@@ -1,11 +1,11 @@
-/* Editor skin: the website's paper and marker, with a tool's density. Loaded last. */
+/* Editor skin: the website's paper and box, with a tool's density. Loaded last. */
 @import "./theme.css";
 
 :root {
   --soft: var(--surface);
   --panel: var(--surface); /* menus and cards above the page */
   --control-line: var(--line-strong);
-  --accent-hover: light-dark(#44464d, #ffffff);
+  --accent-hover: color-mix(in oklab, var(--ink) 86%, var(--bg));
   --on-accent: var(--bg);
   --serif: var(--sans);
   --ok-ink: light-dark(#23683f, #9bd8b1);
@@ -18,7 +18,7 @@
   --error-line: transparent;
 }
 .editor-app {
-  --accent: var(--ink); /* buttons are ink; the marker is for what is current */
+  --accent: var(--ink); /* buttons are ink; the box is for what is current */
   --sidebar: 280px;
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
@@ -27,14 +27,17 @@
   letter-spacing: -0.012em;
 }
 
-/* The marker: the open article, the current section, the active tab */
+/* The box: the open article, the current section, the active tab */
 .editor-app .article-list > button.selected,
 .editor-app .outline a[aria-current="location"],
 .editor-app .workspace-tabs [aria-current="page"],
-.editor-app .editor-brand-mark {
-  background: var(--marker);
-  color: var(--marker-ink);
-  border-radius: var(--stroke);
+.tag-options label[style]:has(:checked),
+.preview-label,
+.publication-status:is(.publication-queued, .publication-building, .publication-deploying) {
+  background: var(--box);
+  color: var(--box-ink);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px var(--box-line);
 }
 
 /* Controls */
@@ -142,6 +145,9 @@
   width: auto;
   height: auto;
   padding: 5px 8px;
+  border-radius: 3px;
+  background: var(--box-line);
+  color: var(--bg);
   font-size: 14px;
   font-weight: 700;
   line-height: 1;
@@ -253,16 +259,12 @@
 .editor-app .article-list > button:not(.selected):hover {
   background: var(--hover);
 }
-.editor-app .article-list > button.selected {
-  box-shadow: none;
-}
 .editor-app .article-list small {
   margin-top: 1px;
   font-size: 13px;
 }
 .editor-app .article-list > button.selected small {
   color: inherit;
-  opacity: 0.8;
 }
 
 /* The page: one centred column, as on the website */
@@ -397,7 +399,8 @@
   width: 72px;
   height: 50px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
+  background: var(--sheet);
 }
 .cover-thumbnail svg {
   width: 24px;
@@ -431,7 +434,7 @@
   margin: 6px 0 14px;
 }
 
-/* Tags: grey until chosen, then marked */
+/* Tags: grey until chosen, then boxed */
 .editor-app .tag-picker {
   padding: 4px 0 6px;
   border-top: 0;
@@ -458,13 +461,8 @@
 .tag-options label[style] {
   cursor: pointer;
 }
-.tag-options label:hover {
+.tag-options label:not(:has(:checked)):hover {
   background: var(--hover);
-}
-.tag-options label:has(:checked) {
-  border-radius: var(--stroke);
-  background: var(--marker);
-  color: var(--marker-ink);
 }
 .tag-options label:has(:focus-visible) {
   outline: 2px solid var(--ink);
@@ -503,7 +501,7 @@
   --bn-font-family: var(--sans);
   --bn-colors-editor-background: transparent;
   --bn-colors-editor-text: var(--ink);
-  --bn-colors-menu-background: light-dark(#ffffff, #242528);
+  --bn-colors-menu-background: light-dark(var(--bg), var(--surface));
   --bn-colors-menu-text: var(--ink);
   --bn-colors-tooltip-background: var(--ink);
   --bn-colors-tooltip-text: var(--bg);
@@ -542,9 +540,10 @@
 }
 .bn-editor [data-style-type="backgroundColor"] {
   padding: 0.04em 0.2em;
-  border-radius: var(--stroke);
-  background: var(--marker) !important; /* the website has one marker, whatever colour is picked */
-  color: var(--marker-ink);
+  border-radius: 3px;
+  background: var(--box) !important; /* the website has one box, whatever colour is picked */
+  color: var(--box-ink);
+  box-shadow: inset 0 0 0 1.5px var(--box-line);
 }
 :is(.bn-editor, .cover-thumbnail) img {
   filter: var(--photo);
@@ -552,7 +551,7 @@
 .editor-app .bn-editor .ProseMirror-selectednode::after,
 .editor-app .bn-editor .bn-block-content.ProseMirror-selectednode > *::after,
 .editor-app .bn-editor .ProseMirror-selectednode > .bn-block-content > *::after {
-  background: color-mix(in srgb, var(--marker) 22%, transparent);
+  background: color-mix(in srgb, var(--box-line) 16%, transparent);
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 .editor-app .bn-editor :is(.bn-add-file-button, .bn-preview-placeholder) {
@@ -561,8 +560,8 @@
 }
 .editor-app .bn-code-block-source-popup-ok-button,
 .editor-app .bn-code-block-source-popup-ok-button:hover {
-  background: var(--marker);
-  color: var(--marker-ink);
+  background: var(--ink);
+  color: var(--bg);
 }
 .editor-app .bn-suggestion-menu {
   padding: 6px;
@@ -601,9 +600,6 @@
   width: fit-content;
   margin: 0 0 20px;
   padding: 3px 9px;
-  border-radius: var(--stroke);
-  background: var(--marker);
-  color: var(--marker-ink);
   font-size: 14px;
   font-weight: 500;
 }
@@ -655,11 +651,6 @@
 .publication-status:is(.publication-idle, .publication-succeeded) {
   background: var(--soft);
   color: var(--ink);
-}
-.publication-status:is(.publication-queued, .publication-building, .publication-deploying) {
-  background: var(--marker);
-  color: var(--marker-ink);
-  border-radius: var(--stroke);
 }
 .publication-status strong {
   font-weight: 500;

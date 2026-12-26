@@ -1,53 +1,100 @@
-/* Skin: plain ink on paper, and one highlighter for what matters now. Loaded last.
-   site/editor.css imports this file, so a change here reaches the editor too. */
+/* Skin: a technical drawing. One colour of ink on paper, and a drawn box around what matters now.
+   Loaded last. site/editor.css imports this file, so a change here reaches the editor too. */
 :root {
   /* Yours to change */
-  --brand: #a5dd3b; /* any colour; lightness is set below, so contrast always holds */
+  --brand: #1f5fe0; /* any colour; everything below and the demo's pictures are made from it */
   --sans: "Atkinson Hyperlegible Next Variable", "Skin Fallback", system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --radius: 8px;
+  --radius: 5px;
   --max: 1280px; /* page width */
   --column: 680px; /* reading width */
 
-  /* Neutrals: light, dark */
-  --bg: light-dark(#ffffff, #1a1b1d);
-  --surface: light-dark(#f5f5f6, #242528);
-  --hover: light-dark(#ebebed, #303135);
-  --ink: light-dark(#26272b, #e7e7e9);
-  --muted: light-dark(#66676d, #a3a4aa);
-  --line: light-dark(#e8e8ea, #323338);
-  --line-strong: light-dark(#8b8c92, #7b7c83);
-
-  /* Made from --brand */
-  --marker: light-dark(
-    oklch(from var(--brand) 0.92 min(c, 0.135) h),
-    oklch(from var(--brand) 0.85 min(c, 0.15) h)
+  /* Made from --brand: light, dark. Lightness is fixed, so contrast holds for any colour. */
+  --bg: light-dark(
+    oklch(from var(--brand) 0.987 calc(c * 0.03) h),
+    oklch(from var(--brand) 0.213 calc(c * 0.25) h)
   );
-  --marker-ink: #1c1d20;
-  --stroke: 0.3em 0.12em 0.36em 0.16em; /* corners of a marker stroke */
+  --surface: light-dark(
+    oklch(from var(--brand) 0.956 calc(c * 0.07) h),
+    oklch(from var(--brand) 0.264 calc(c * 0.3) h)
+  );
+  --hover: light-dark(
+    oklch(from var(--brand) 0.924 calc(c * 0.13) h),
+    oklch(from var(--brand) 0.326 calc(c * 0.42) h)
+  );
+  --ink: light-dark(
+    oklch(from var(--brand) 0.273 calc(c * 0.38) h),
+    oklch(from var(--brand) 0.944 calc(c * 0.12) h)
+  );
+  --muted: light-dark(
+    oklch(from var(--brand) 0.497 calc(c * 0.35) h),
+    oklch(from var(--brand) 0.761 calc(c * 0.29) h)
+  );
+  --line: light-dark(
+    oklch(from var(--brand) 0.9 calc(c * 0.13) h),
+    oklch(from var(--brand) 0.338 calc(c * 0.37) h)
+  );
+  --line-strong: light-dark(
+    oklch(from var(--brand) 0.625 calc(c * 0.34) h),
+    oklch(from var(--brand) 0.63 calc(c * 0.4) h)
+  );
   --accent: light-dark(
-    oklch(from var(--brand) 0.48 min(c, 0.14) h),
-    oklch(from var(--brand) 0.85 min(c, 0.15) h)
+    oklch(from var(--brand) 0.471 calc(c * 0.93) h),
+    oklch(from var(--brand) 0.785 calc(c * 0.53) h)
   );
-  --accent-ink: light-dark(#ffffff, #1c1d20);
+  --accent-ink: var(--bg);
+  --selection: light-dark(
+    oklch(from var(--brand) 0.894 calc(c * 0.25) h),
+    oklch(from var(--brand) 0.427 calc(c * 0.67) h)
+  );
 
-  /* Code and ASCII scenes */
-  --screen: var(--surface);
-  --screen-ink: var(--ink);
-  --screen-dim: var(--hover);
-  --screen-accent: var(--accent);
+  /* The box around what is current */
+  --box: light-dark(
+    oklch(from var(--brand) 0.935 calc(c * 0.15) h),
+    oklch(from var(--brand) 0.335 calc(c * 0.51) h)
+  );
+  --box-line: light-dark(
+    oklch(from var(--brand) 0.51 c h),
+    oklch(from var(--brand) 0.726 calc(c * 0.69) h)
+  );
+  --box-ink: light-dark(
+    oklch(from var(--brand) 0.41 calc(c * 0.84) h),
+    oklch(from var(--brand) 0.928 calc(c * 0.16) h)
+  );
+
+  /* Behind pictures: squared paper */
+  --square: light-dark(
+    oklch(from var(--brand) 0.911 calc(c * 0.15) h),
+    oklch(from var(--brand) 0.32 calc(c * 0.39) h)
+  );
+  --sheet:
+    linear-gradient(var(--square) 1px, transparent 1px) 0 -1px / 24px 24px,
+    linear-gradient(90deg, var(--square) 1px, transparent 1px) -1px 0 / 24px 24px, var(--surface);
+
+  /* Code and ASCII scenes: a blueprint */
+  --screen: light-dark(
+    oklch(from var(--brand) 0.394 calc(c * 0.67) h),
+    oklch(from var(--brand) 0.328 calc(c * 0.56) h)
+  );
+  --screen-ink: oklch(from var(--brand) 0.959 calc(c * 0.09) h);
+  --screen-muted: oklch(from var(--brand) 0.853 calc(c * 0.29) h);
+  --screen-accent: oklch(from var(--brand) 0.848 calc(c * 0.4) h);
+  --screen-dim: light-dark(
+    oklch(from var(--brand) 0.52 calc(c * 0.64) h),
+    oklch(from var(--brand) 0.441 calc(c * 0.6) h)
+  );
 
   color-scheme: light;
   --photo: none;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --photo: brightness(0.86);
+  --photo: brightness(0.93);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --photo: brightness(0.86);
+    --photo: brightness(0.93);
   }
 }
 /* Arial with the metrics of the web font, so text keeps its place while that loads. */
@@ -72,8 +119,8 @@
 
 /* Website and editor */
 ::selection {
-  background: var(--marker);
-  color: var(--marker-ink);
+  background: var(--selection);
+  color: var(--ink);
 }
 :focus-visible {
   outline: 2px solid var(--ink);
@@ -82,9 +129,10 @@
 mark {
   padding: 0.04em 0.2em;
   margin-left: -0.1em;
-  background: var(--marker);
-  color: var(--marker-ink);
-  border-radius: var(--stroke);
+  background: var(--box);
+  color: var(--box-ink);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px var(--box-line);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -113,12 +161,12 @@ mark {
 .code-lang {
   padding: 8px 12px;
   background: none;
-  color: var(--muted);
+  color: var(--screen-muted);
   font-size: 12px;
 }
 .prose blockquote {
   padding-left: 16px;
-  border-left-color: var(--marker);
+  border-left-color: var(--box-line);
   color: var(--ink);
 }
 .prose hr {
@@ -131,6 +179,9 @@ mark {
   overflow: hidden;
   border: 0;
   border-radius: var(--radius);
+}
+.figure-media:has(img) {
+  background: none;
 }
 .figure video {
   width: 100%;
@@ -174,31 +225,34 @@ body:not(.editor-app) {
     letter-spacing: -0.018em;
   }
 
-  /* The marker: one stroke for whatever is current */
-  .brand-mark,
+  /* The box: around whatever is current */
   .filters button[aria-pressed="true"]:not(:first-child),
   .status-progress,
   .toc a[aria-current="location"] {
-    background: var(--marker);
-    color: var(--marker-ink);
-    border-radius: var(--stroke);
+    background: var(--box);
+    color: var(--box-ink);
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1.5px var(--box-line);
   }
   .card h3,
   .index-title strong {
     width: fit-content;
     max-width: 100%;
-    margin-left: -0.2em;
-    padding: 0.04em 0.2em;
-    border-radius: var(--stroke);
-    background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 0 100%;
+    margin-left: -0.25em;
+    padding: 0.04em 0.25em;
+    border-radius: 3px;
     transition:
-      background-size 0.18s ease-out,
-      color 0.12s;
+      background-color 0.12s,
+      box-shadow 0.12s;
   }
   :is(.card, .index-row):is(:hover, :focus-visible) :is(h3, .index-title strong) {
-    background-size: 100% 100%;
-    color: var(--marker-ink);
+    background: var(--box);
+    color: var(--box-ink);
+    box-shadow: inset 0 0 0 1.5px var(--box-line);
     text-decoration: none;
+  }
+  :is(.card-photo, .thumb, .pixel-reveal) {
+    background: var(--sheet);
   }
 
   /* Header and footer */
@@ -210,6 +264,9 @@ body:not(.editor-app) {
   }
   .brand-mark {
     padding: 5px 8px;
+    border-radius: 3px;
+    background: var(--box-line);
+    color: var(--bg);
     font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.01em;
@@ -418,7 +475,7 @@ body:not(.editor-app) {
     display: none;
   }
   .card h3 {
-    margin: 5px 0 3px -0.2em;
+    margin: 5px 0 3px -0.25em;
     font-size: 20px;
     font-weight: 650;
   }
@@ -454,8 +511,7 @@ body:not(.editor-app) {
     color: var(--muted);
   }
   .thumb {
-    border-radius: 6px;
-    background: var(--surface);
+    border-radius: 4px;
   }
   /* Zoomed in: the whole scene is unreadable at this size */
   .thumb .ascii {
@@ -471,13 +527,13 @@ body:not(.editor-app) {
   .search-dialog {
     border: 0;
     border-radius: calc(2 * var(--radius));
-    background: light-dark(#ffffff, #242528);
+    background: light-dark(var(--bg), var(--surface));
     box-shadow:
       0 0 0 1px light-dark(#0000000f, #ffffff1a),
       0 24px 64px light-dark(#0000002e, #00000080);
   }
   .search-dialog::backdrop {
-    background: light-dark(#ffffff99, #0f101199);
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
     backdrop-filter: none;
   }
   .close-button {
@@ -500,9 +556,15 @@ body:not(.editor-app) {
     background: var(--hover);
     color: var(--ink);
   }
+  /* Underlined, not boxed: hits are often parts of words, several in a line */
   .search-results mark {
-    margin-inline: -0.1em;
-    padding-inline: 0.1em; /* often part of a word */
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: var(--accent);
+    border-radius: 0;
+    box-shadow: inset 0 -2px var(--box-line);
+    font-weight: 650;
   }
   .hit-kind,
   .search-status {

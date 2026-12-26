@@ -338,7 +338,7 @@
             "type": "text",
             "text": "The largest error is 7 mN·m, or 0.35 % of the 2 N·m range.",
             "styles": {
-              "backgroundColor": "green"
+              "backgroundColor": "blue"
             }
           },
           {
@@ -765,7 +765,7 @@
             "type": "text",
             "text": "2.9 million edges, none lost.",
             "styles": {
-              "backgroundColor": "green"
+              "backgroundColor": "blue"
             }
           }
         ]
@@ -1135,7 +1135,7 @@
             "type": "text",
             "text": "One bad joint, and that was my stencil.",
             "styles": {
-              "backgroundColor": "green"
+              "backgroundColor": "blue"
             }
           }
         ]
@@ -1425,7 +1425,7 @@
             "type": "text",
             "text": "Twenty homing runs landed within 0.05 mm",
             "styles": {
-              "backgroundColor": "green"
+              "backgroundColor": "blue"
             }
           },
           {
@@ -1501,7 +1501,7 @@
             "type": "text",
             "text": "The projects, their numbers and their pictures are fictional.",
             "styles": {
-              "backgroundColor": "green"
+              "backgroundColor": "blue"
             }
           },
           {

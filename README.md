@@ -41,16 +41,17 @@ Setup prints the editor's address and where the password is. The website is on h
 
 ## Make it yours
 
-The page is plain ink on paper, and one highlighter shows what matters right now. Change its colour and the rest follows, in both themes and in the editor.
+The site looks like a technical drawing: one colour of ink on paper, and a drawn box around what matters now. Change that one colour and everything follows, in both themes and in the editor.
 
-| Change                                                | Where                                           |
-| ----------------------------------------------------- | ----------------------------------------------- |
-| Name, links, intro and its highlighted words (`mark`) | `site/config.ts`                                |
-| Highlighter: `--brand`. Fonts, corners, widths, greys | top of `site/theme.css`                         |
-| Font files                                            | `site/fonts.ts`                                 |
-| Icon, images                                          | `site/public/`                                  |
-| Demo articles                                         | `site/content/`                                 |
-| ASCII scenes for projects without a photo             | `site/art/`, see [ASCII art](docs/ASCII-ART.md) |
+| Change                                                                      | Where                                           |
+| --------------------------------------------------------------------------- | ----------------------------------------------- |
+| Colour: `--brand`. Fonts, corners, widths                                   | top of `site/theme.css`                         |
+| Demo pictures in that colour                                                | `npx tsx site/content/figures.ts`               |
+| Name, links, intro and its boxed words (`mark`), browser bar (`themeColor`) | `site/config.ts`                                |
+| Font files                                                                  | `site/fonts.ts`                                 |
+| Icon, images                                                                | `site/public/`                                  |
+| Demo articles                                                               | `site/content/`                                 |
+| ASCII scenes for projects without a photo                                   | `site/art/`, see [ASCII art](docs/ASCII-ART.md) |
 
 ## Put it online
 

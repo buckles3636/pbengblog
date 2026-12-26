@@ -7,7 +7,7 @@ export const site: SiteConfig = {
   author: "Your Name",
   url: "https://example.com",
   wordmark: ["Engineering", "Notebook"],
-  themeColor: { light: "#ffffff", dark: "#1a1b1d" },
+  themeColor: { light: "#f8fbff", dark: "#0c1830" },
   nav: [
     { label: "Projects", href: "/#projects" },
     { label: "Index", href: "/?view=index#projects" },

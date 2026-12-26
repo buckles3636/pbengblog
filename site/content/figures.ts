@@ -10,7 +10,7 @@ import { colors } from "./colors";
 import { COVER, covers } from "./covers";
 
 const { ink: INK, body: BODY, metal: METAL, deep: DEEP, hue: HUE, tint: TINT, mid: MID } = colors;
-const GRID = `${MID}55`;
+const { grid: GRID, screen: SCREEN, screenInk: SCREEN_INK, screenGrid: SCREEN_GRID } = colors;
 const media = (name: string) => path.join(root, "site/public/media", name);
 
 type Point = [number, number];
@@ -33,10 +33,10 @@ const segment = (x1: number, y1: number, x2: number, y2: number, stroke = INK, w
   );
 const dot = ([x, y]: Point, r = 4.5, fill = INK) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
-/** A marker stroke with text on it. */
-const marked = (x: number, y: number, width: number, value: string) =>
-  `<path d="M${x + 5} ${y - 19}h${width - 7}q3 0 2 4l-2 19q-1 5-7 5h${12 - width}q-7 0-6-6l2-17q1-5 5-5z"
-    fill="${TINT}"/>${text(x + width / 2, y, value, { fill: INK, anchor: "middle" })}`;
+/** A drawn box with text in it, as on the page. */
+const boxed = (x: number, y: number, width: number, value: string) =>
+  `<rect x="${x}" y="${y - 20}" width="${width}" height="28" rx="4" fill="${TINT}" stroke="${HUE}"
+    stroke-width="2"/>${text(x + width / 2, y, value, { fill: INK, anchor: "middle" })}`;
 
 type Axis = { from: number; to: number; ticks: number[]; label: string };
 
@@ -162,7 +162,7 @@ function calibration() {
     up.map((p) => dot(p, 7, HUE)).join("") +
     text(...at(0.5, -3.4), "loading", { fill: HUE }) +
     text(...at(1.0, 1.1), "unloading") +
-    marked(x - 104, y + 8, 88, "−7 mN·m")
+    boxed(x - 104, y + 8, 88, "−7 mN·m")
   );
 }
 
@@ -214,7 +214,7 @@ function reflow() {
     band(264, 330, "Cool") +
     line(target, MID, 2.5, 'stroke-dasharray="2 7"') +
     line(measured, HUE, 5) +
-    marked(at(112, 0)[0] - 28, at(0, 178)[1], 56, "4 °C")
+    boxed(at(112, 0)[0] - 28, at(0, 178)[1], 56, "4 °C")
   );
 }
 
@@ -235,7 +235,7 @@ function thermal() {
     axes +
     line([at(0, 70), at(40, 70)], MID, 2, 'stroke-dasharray="2 7"') +
     line(curve, HUE, 5) +
-    marked(at(16, 0)[0] - 38, at(0, 75.5)[1], 76, "+2.1 °C")
+    boxed(at(16, 0)[0] - 38, at(0, 75.5)[1], 76, "+2.1 °C")
   );
 }
 
@@ -255,50 +255,62 @@ function motion(t: number): [number, number] {
   return [CRUISE * (t - ramp / 2), CRUISE];
 }
 
-/** One frame of the clip: the carriage above, its speed below. */
+/** One frame of the clip: the camera on its rail above, its speed below. */
 function slider(seconds: number) {
   const half = MOVE.time + MOVE.pause;
   const back = seconds >= half;
   const t = seconds % half;
   const [travelled, speed] = motion(t);
   const position = back ? MOVE.distance - travelled : travelled;
-  const x = 150 + (position / MOVE.distance) * 380;
-  const at = (s: number, v: number): Point => [64 + (s / (2 * half)) * 584, 316 - v * 0.6];
+  const x = 152 + (position / MOVE.distance) * 400;
+  const at = (s: number, v: number): Point => [76 + (s / (2 * half)) * 572, 324 - v * 0.42];
   const profile = (until: number) =>
     range(0, until, 180).map((s) => at(s, (s < half ? 1 : -1) * motion(s % half)[1]));
   const now = at(seconds, (back ? -1 : 1) * speed);
+  const outline = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+  const box = (left: number, top: number, w: number, h: number, fill: string, r = 6) =>
+    `<rect x="${left}" y="${top}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${outline}/>`;
+  const disc = (cx: number, cy: number, r: number, fill: string) =>
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${outline}/>`;
   const pulley = (cx: number) => {
     const angle = position / 6.4;
     return (
-      `<circle cx="${cx}" cy="128" r="17" fill="${BODY}" stroke="${INK}" stroke-width="3"/>` +
-      segment(cx, 128, cx + 12 * Math.cos(angle), 128 + 12 * Math.sin(angle), INK, 3)
+      disc(cx, 168, 11, BODY) +
+      segment(cx, 168, cx + 8 * Math.cos(angle), 168 + 8 * Math.sin(angle), INK, 3)
     );
   };
   return (
-    `<g transform="translate(12 -2)">` +
-    segment(60, 154, 620, 154, INK, 6) +
-    segment(78, 154, 78, 178, INK, 6) +
-    segment(602, 154, 602, 178, INK, 6) +
-    segment(80, 111, 600, 111, MID, 3) +
-    segment(80, 145, 600, 145, MID, 3) +
-    pulley(80) +
-    pulley(600) +
-    `<rect x="${x - 44}" y="98" width="88" height="46" rx="7" fill="${HUE}" stroke="${INK}" stroke-width="3"/>` +
-    `<rect x="${x - 27}" y="50" width="54" height="38" rx="6" fill="${BODY}" stroke="${INK}" stroke-width="3"/>` +
-    `<circle cx="${x}" cy="69" r="11" fill="${BODY}" stroke="${INK}" stroke-width="3"/>` +
-    segment(x, 88, x, 98, INK, 6) +
-    text(64, 218, "Speed, mm/s") +
-    text(616, 218, `${Math.round(position)} mm`, { fill: INK, weight: 600, anchor: "end" }) +
+    '<g transform="translate(0 8)">' +
+    box(64, 176, 46, 42, DEEP) +
+    box(594, 176, 46, 42, DEEP) +
+    box(44, 150, 616, 36, METAL, 8) +
+    segment(76, 168, 628, 168, INK, 12) +
+    segment(76, 168, 628, 168, BODY, 5) +
+    pulley(76) +
+    pulley(628) +
+    box(x - 72, 126, 144, 38, HUE, 8) +
+    dot([x - 54, 146], 4) +
+    dot([x + 54, 146], 4) +
+    box(x - 20, 108, 40, 20, METAL, 3) +
+    `<path d="M${x - 36} 26l10-16h50l10 16z" fill="${METAL}" ${outline}/>` +
+    box(x - 82, 24, 164, 86, BODY, 12) +
+    disc(x + 4, 67, 34, DEEP) +
+    disc(x + 4, 67, 22, TINT) +
+    dot([x + 4, 67], 10) +
+    dot([x - 3, 59], 4, BODY) +
+    dot([x + 64, 42], 5, HUE) +
+    text(76, 258, "Speed, mm/s", { fill: SCREEN_INK }) +
+    text(648, 258, `${Math.round(position)} mm`, { fill: SCREEN_INK, anchor: "end" }) +
     [100, 0, -100]
       .map(
         (v) =>
-          line([at(0, v), at(2 * half, v)], GRID, 1.5) +
-          text(54, at(0, v)[1] + 5, `${v}`.replace("-", "−"), { anchor: "end" }),
+          line([at(0, v), at(2 * half, v)], SCREEN_GRID, 1.5) +
+          text(64, at(0, v)[1] + 6, `${v}`.replace("-", "−"), { fill: SCREEN_INK, anchor: "end" }),
       )
       .join("") +
-    line(profile(2 * half), METAL, 2.5) +
-    line(profile(Math.max(seconds, 0.01)), INK, 3.5) +
-    dot(now, 6) +
+    line(profile(2 * half), SCREEN_GRID, 3) +
+    line(profile(Math.max(seconds, 0.01)), TINT, 4) +
+    dot(now, 7, BODY) +
     "</g>"
   );
 }
@@ -357,7 +369,7 @@ else {
   Object.assign(encoder, { width: width * 2, height: height * 2, frameRate: fps });
   Object.assign(encoder, { quantizationParameter: 26, groupOfPictures: fps * 2 });
   encoder.initialize();
-  const draw = await open(width, height, 2, BODY);
+  const draw = await open(width, height, 2, SCREEN);
   for (let i = 0; i < 2 * (MOVE.time + MOVE.pause) * fps; i++) {
     const frame = sharp(await draw(slider(i / fps)));
     encoder.addFrameRgba(await frame.ensureAlpha().raw().toBuffer());
