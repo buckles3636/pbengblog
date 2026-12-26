@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { PROJECT_STATUS_LABELS } from "../../../shared/content";
+import { count } from "../lib/format";
 import type { ProjectSummary } from "../lib/projects";
 import { Gallery, Index } from "./ProjectViews";
 
@@ -64,7 +65,6 @@ export default function ProjectExplorer({ projects }: { projects: ProjectSummary
     !disciplines.some((t) => t.id === tag) &&
     projects.flatMap((p) => p.tags).find((t) => t.id === tag);
   const visible = projects.filter((p) => matches(p, filters));
-  const count = (n: number) => String(n).padStart(2, "0");
   return (
     <section id="projects" className="projects wrap" aria-labelledby="projects-title">
       <div className="toolbar">

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { site } from "../../../site/config";
 
 /**
  * Cover image that resolves from coarse pixels to full detail once loaded.
@@ -25,7 +26,7 @@ export default function PixelReveal({
   useEffect(() => {
     const im = img.current!;
     const cv = canvas.current!;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (site.plain || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     let cancelled = false;
     const run = () => {

@@ -1,79 +1,837 @@
-/* Editor skin: colours and type, matching site/theme.css. Loaded last. */
+/* Editor skin: the website's paper and marker, with a tool's density. Loaded last. */
+@import "./theme.css";
+
 :root {
-  color-scheme: light;
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --soft: #f7f7f5;
-  --ink: #2f2e2b;
-  --muted: #6b6a66;
-  --line: #e6e5e2;
-  --control-line: #b9b8b4;
-  --accent: #2f2e2b;
-  --accent-hover: #4a4945;
-  --on-accent: #ffffff;
-  --ok-ink: #2f5f4a;
-  --ok-bg: #e7f3ed;
-  --ok-line: #b7d6c5;
-  --warn-bg: #fff1e6;
-  --warn-line: #e2bf9d;
-  --error-ink: #9e2e27;
-  --error-bg: #fff0ee;
-  --error-line: #edc2bc;
-  --screen: #202020;
-  --screen-ink: #ededeb;
-  --screen-accent: #7fc4e8;
-  --radius: 6px;
-  --sans: "Geist Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --soft: var(--surface);
+  --panel: var(--surface); /* menus and cards above the page */
+  --control-line: var(--line-strong);
+  --accent-hover: light-dark(#44464d, #ffffff);
+  --on-accent: var(--bg);
   --serif: var(--sans);
-  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ok-ink: light-dark(#23683f, #9bd8b1);
+  --ok-bg: light-dark(#e9f5ed, #1e2e25);
+  --ok-line: transparent;
+  --warn-bg: light-dark(#fdf1e3, #33281b);
+  --warn-line: transparent;
+  --error-ink: light-dark(#a3302a, #ffa79e);
+  --error-bg: light-dark(#fdefed, #38211f);
+  --error-line: transparent;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #191919;
-    --surface: #202020;
-    --soft: #2a2a2a;
-    --ink: #ededeb;
-    --muted: #a3a29f;
-    --line: #373735;
-    --control-line: #5a5956;
-    --accent: #ededeb;
-    --accent-hover: #d6d5cf;
-    --on-accent: #191919;
-    --ok-ink: #a9d8c0;
-    --ok-bg: #1c2e25;
-    --ok-line: #35584a;
-    --warn-bg: #33261a;
-    --warn-line: #6b4d2d;
-    --error-ink: #ff9d92;
-    --error-bg: #2a1513;
-    --error-line: #5c2a25;
-  }
+.editor-app {
+  --accent: var(--ink); /* buttons are ink; the marker is for what is current */
+  --sidebar: 280px;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #191919;
-  --surface: #202020;
-  --soft: #2a2a2a;
-  --ink: #ededeb;
-  --muted: #a3a29f;
-  --line: #373735;
-  --control-line: #5a5956;
-  --accent: #ededeb;
-  --accent-hover: #d6d5cf;
-  --on-accent: #191919;
-  --ok-ink: #a9d8c0;
-  --ok-bg: #1c2e25;
-  --ok-line: #35584a;
-  --warn-bg: #33261a;
-  --warn-line: #6b4d2d;
-  --error-ink: #ff9d92;
-  --error-bg: #2a1513;
-  --error-line: #5c2a25;
+.editor-app :is(h1, h2, h3, h4) {
+  letter-spacing: -0.012em;
+}
+
+/* The marker: the open article, the current section, the active tab */
+.editor-app .article-list > button.selected,
+.editor-app .outline a[aria-current="location"],
+.editor-app .workspace-tabs [aria-current="page"],
+.editor-app .editor-brand-mark {
+  background: var(--marker);
+  color: var(--marker-ink);
+  border-radius: var(--stroke);
+}
+
+/* Controls */
+.editor-app
+  :is(
+    .toolbar,
+    .sidebar-tools,
+    .cover-actions,
+    .notice-actions,
+    .history-panel,
+    .tag-controls,
+    .login-form,
+    .idea-actions,
+    .idea-filters,
+    .sidebar-empty,
+    .editor-header-actions
+  )
+  button {
+  min-height: 34px;
+  padding: 6px 12px;
+  border-color: transparent;
+  border-radius: var(--radius);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.editor-app
+  :is(
+    .toolbar,
+    .sidebar-tools,
+    .cover-actions,
+    .notice-actions,
+    .history-panel,
+    .tag-controls,
+    .login-form,
+    .idea-actions,
+    .idea-filters,
+    .sidebar-empty,
+    .editor-header-actions
+  )
+  button:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: transparent;
+}
+.editor-app
+  :is(.toolbar, .sidebar-tools, .login-form, .idea-actions, .editor-layout)
+  button.primary {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+.editor-app
+  :is(.toolbar, .sidebar-tools, .login-form, .idea-actions, .editor-layout)
+  button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.editor-app button.quiet-button {
+  background: none;
+  color: var(--muted);
+}
+.editor-app label {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.editor-app :is(input:not([type="checkbox"]):not([type="file"]), textarea, select) {
+  padding: 7px 10px;
+  border-color: transparent;
+  background: var(--soft);
+  font-size: 15px;
+}
+.editor-app :is(input:not([type="checkbox"]):not([type="file"]), textarea, select):hover {
+  background: var(--hover);
+}
+.editor-app :is(a, button, summary, input, textarea, select):focus-visible:not(.bn-container *) {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.editor-app summary {
+  color: var(--muted);
+}
+.editor-app summary:hover {
+  color: var(--ink);
+}
+
+/* Header */
+.editor-app header.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 56px;
+  padding: 0 20px;
+  flex-wrap: nowrap;
+  border-bottom: 0;
+  background: var(--bg);
+}
+.editor-app .brand {
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 .editor-app .editor-brand-mark {
   width: auto;
-  padding: 0 8px;
-  height: 32px;
+  height: auto;
+  padding: 5px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.editor-app .editor-brand-name small {
+  display: inline;
+  margin-left: 6px;
+  font-size: 14px;
+}
+.editor-header-actions,
+#editor-session-actions {
+  gap: 4px;
+}
+.editor-app .website-link,
+.editor-app .editor-header-actions :is(.sign-out, .theme-button) {
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.editor-app .editor-header-actions .theme-button {
+  padding: 0;
+}
+.editor-app :is(.website-link, .sign-out, .theme-button):hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+/* Page frame: tabs and title in one line, then library and page side by side */
+.editor-app .shell {
+  max-width: none;
+  padding: 0 20px 64px;
+}
+.editor-app .workspace-tabs {
+  gap: 4px;
+  margin: 0 0 14px;
+  border-bottom: 0;
+}
+.editor-app .workspace-tabs :is(a, button) {
+  min-height: 0;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.editor-app .workspace-tabs :is(a, button):not([aria-current]):hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+.editor-layout {
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  gap: 24px;
+}
+
+/* Library */
+.post-list {
+  top: 68px;
+  max-height: calc(100vh - 88px);
+  padding: 14px;
+  border: 0;
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--soft);
+}
+.library-heading {
+  margin-bottom: 12px;
+  padding-inline: 6px;
+}
+.library-heading h2 {
   font-size: 15px;
+  font-weight: 650;
+}
+.library-heading > span {
+  padding: 0;
+  background: none;
+  font-size: 14px;
+}
+.sidebar-tools {
+  gap: 8px;
+}
+.editor-app .sidebar-tools :is(input, select):not(:hover) {
+  background: var(--bg);
+}
+.editor-app .sidebar-tools label {
+  gap: 0;
+  font-size: 0; /* the placeholder and first option already say it */
+}
+.article-count {
+  margin: 14px 6px 6px;
+  font-size: 13px;
+}
+.article-list {
+  grid-auto-rows: max-content;
+  gap: 1px;
+}
+.editor-app .article-list > button {
+  min-height: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.editor-app .article-list > button:hover {
+  background: var(--hover);
+}
+.editor-app .article-list > button.selected {
+  box-shadow: none;
+}
+.editor-app .article-list small {
+  margin-top: 1px;
+  font-size: 13px;
+}
+.editor-app .article-list > button.selected small {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* The page: one centred column, as on the website */
+.document-panel {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.toolbar {
+  position: sticky;
+  top: 56px;
+  z-index: 20;
+  gap: 4px;
+  padding: 6px 0;
+  border-bottom: 0;
+  background: var(--bg);
+}
+.editor-app .toolbar button:not(.primary) {
+  background: none;
+  color: var(--muted);
+}
+.editor-app .toolbar button:not(.primary):hover:not(:disabled),
+.editor-app .toolbar button[aria-expanded="true"] {
+  background: var(--soft);
+  color: var(--ink);
+}
+.document-content {
+  max-width: calc(var(--column) + 2 * 54px);
+  margin-inline: auto;
+  padding: 32px 54px 80px;
+}
+
+/* One heading per page: the tab and the text itself already say these */
+.editor-app .workspace-heading:has(.save-status) h1,
+.editor-app .writing-heading h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.editor-app .workspace-heading:has(.save-status) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  height: 30px;
+  margin: -44px 0 14px;
+  pointer-events: none;
+}
+.editor-app .save-status {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+}
+
+/* Title and summary look as they will on the page */
+.article-intro {
+  gap: 4px;
+  margin-bottom: 18px;
+}
+.editor-app .article-intro label {
+  gap: 0;
+  font-size: 0; /* read out, not shown */
+}
+.editor-app .document-content .article-intro :is(input, textarea) {
+  padding: 4px 8px;
+  margin-inline: -8px;
+  width: calc(100% + 16px);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+}
+.editor-app .document-content .article-intro :is(input, textarea):hover {
+  background: var(--soft);
+}
+.editor-app .document-content .article-intro input {
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.026em;
+}
+.editor-app .document-content .article-intro textarea {
+  min-height: 0;
+  color: var(--muted);
+  font-size: 18px;
+  resize: none;
+  field-sizing: content;
+}
+
+/* Properties: name left, value right */
+.editor-app .status-field,
+.cover-row {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+.editor-app .document-content label.status-field select {
+  justify-self: start;
+  width: auto;
+  min-width: 0;
+  padding: 4px 8px;
+  margin-left: -8px;
+  background: none;
+}
+.editor-app .document-content label.status-field select:hover {
+  background: var(--soft);
+}
+.editor-app .cover-editor {
+  margin: 0;
+  padding: 8px 0 0;
+  border: 0;
+}
+.cover-row {
+  grid-template-columns: 108px 72px minmax(0, 1fr);
+}
+.cover-copy {
+  display: contents;
+}
+.cover-copy h2 {
+  grid-area: 1 / 1;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.cover-thumbnail {
+  grid-area: 1 / 2;
+  width: 72px;
+  height: 50px;
+  border: 0;
+  border-radius: 6px;
+}
+.cover-thumbnail svg {
+  width: 24px;
+  height: 24px;
+}
+.cover-actions {
+  grid-area: 1 / 3;
+  gap: 4px;
+}
+.cover-copy p {
+  display: none;
+}
+.cover-url {
+  margin: 6px 0 0 120px;
+  font-size: 14px;
+}
+.cover-url[open] {
+  margin-bottom: 8px;
+}
+.article-settings {
+  margin: 0 0 28px;
+  padding: 2px 0 14px;
+}
+.article-settings > summary {
+  padding: 8px 0;
+  color: var(--muted);
+  font-weight: 500;
+}
+.editor-meta {
+  gap: 14px;
+  margin: 6px 0 14px;
+}
+
+/* Tags: grey until chosen, then marked */
+.editor-app .tag-picker {
+  padding: 4px 0 6px;
+  border-top: 0;
+}
+.tag-picker legend {
+  color: var(--muted);
+  font-weight: 500;
+}
+.editor-app .tag-options {
+  gap: 6px;
+  padding: 0;
+}
+.tag-options label[style],
+.idea-content .card-tags span {
+  position: relative;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.tag-options label[style] {
+  cursor: pointer;
+}
+.tag-options label:hover {
+  background: var(--hover);
+}
+.tag-options label:has(:checked) {
+  border-radius: var(--stroke);
+  background: var(--marker);
+  color: var(--marker-ink);
+}
+.tag-options label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.editor-app .tag-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.idea-content .card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.idea-content .card-tags span {
+  padding-block: 1px;
+  font-size: 13px;
+}
+
+/* Writing area */
+.editor-app .editing-area {
+  max-width: none;
+  margin-inline: -54px;
+  padding: 0;
+  background: none;
+}
+.editor-app .editing-area:focus-within {
+  box-shadow: none;
+}
+.editor-app .bn-root[data-color-scheme] {
+  --bn-font-family: var(--sans);
+  --bn-colors-editor-background: transparent;
+  --bn-colors-editor-text: var(--ink);
+  --bn-colors-menu-background: light-dark(#ffffff, #242528);
+  --bn-colors-menu-text: var(--ink);
+  --bn-colors-tooltip-background: var(--ink);
+  --bn-colors-tooltip-text: var(--bg);
+  --bn-colors-hovered-background: var(--hover);
+  --bn-colors-selected-background: var(--hover);
+  --bn-colors-side-menu: var(--line-strong);
+  --bn-colors-border: transparent;
+  --bn-colors-shadow: light-dark(#00000024, #00000080);
+  --bn-border-radius-small: 5px;
+  --bn-border-radius-medium: var(--radius);
+  --bn-border-radius-large: var(--radius);
+}
+.editor-app .bn-editor {
+  padding-inline: 54px;
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.68;
+}
+.bn-editor [data-content-type="heading"] :is(h1, h2, h3, h4) {
+  font-weight: 650;
+}
+.bn-editor [data-content-type="heading"]:not([data-level="3"], [data-level="4"]) {
+  --level: 27px;
+}
+.bn-editor [data-content-type="heading"][data-level="3"] {
+  --level: 21px;
+}
+.bn-editor [data-content-type="codeBlock"] {
+  border-radius: var(--radius);
+  background: var(--screen);
+  color: var(--screen-ink);
+}
+.bn-editor [data-content-type="codeBlock"] :is(pre, code) {
+  font-family: var(--mono);
+  font-size: 13.5px;
+}
+.bn-editor [data-style-type="backgroundColor"] {
+  padding: 0.04em 0.2em;
+  border-radius: var(--stroke);
+  background: var(--marker) !important; /* the website has one marker, whatever colour is picked */
+  color: var(--marker-ink);
+}
+:is(.bn-editor, .cover-thumbnail) img {
+  filter: var(--photo);
+}
+.editor-app .bn-suggestion-menu {
+  padding: 6px;
+}
+.editor-app .bn-suggestion-menu .bn-mt-suggestion-menu-item-section {
+  background: none;
+  color: var(--muted);
+}
+.editor-app .bn-suggestion-menu .mantine-Badge-root {
+  background: none;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Outline, below the text */
+.editor-app .outline {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.editor-app .outline > .eyebrow {
+  color: var(--muted);
+  font: 500 13px var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.editor-app .outline a {
+  margin: 2px 4px 0 -8px;
+  padding: 3px 8px !important; /* over the inline indent */
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* Preview */
+.preview-label {
+  width: fit-content;
+  margin: 0 0 20px;
+  padding: 3px 9px;
+  border-radius: var(--stroke);
+  background: var(--marker);
+  color: var(--marker-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.document-content > h1 {
+  margin: 0 0 24px;
+  font-size: clamp(28px, 3.4vw, 40px);
+}
+
+/* History, notices, errors, empty states */
+.history-panel {
+  max-width: var(--column);
+  margin: 12px auto 0;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--soft);
+}
+.panel-heading {
+  align-items: center;
+}
+.panel-heading h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.editor-app .history-panel button {
+  background: var(--bg);
+}
+.editor-app .history-panel button:disabled {
+  visibility: hidden; /* the current revision has nothing to restore */
+}
+.history-items {
+  margin-top: 8px;
+}
+.history-items li {
+  padding: 10px 0;
+}
+.history-items :is(strong, span) {
+  margin: 0;
+  font-size: 14px;
+}
+.history-items span {
+  font-size: 13px;
+}
+.publication-status {
+  margin-bottom: 14px;
+  padding: 9px 14px;
+  border: 0;
+}
+.publication-idle {
+  background: var(--soft);
+}
+.publication-status strong {
+  font-weight: 500;
+}
+.publication-status span {
+  color: inherit;
+  font-size: 13px;
+}
+.notice-actions {
+  gap: 6px;
+}
+.notice-actions:empty {
+  display: none;
+}
+.editor-app .notice-actions button {
+  background: none;
+}
+.editor-app .error {
+  padding: 9px 14px;
+  border: 0;
+}
+.editor-app .document-panel .empty,
+.ideas-empty {
+  border: 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* Project ideas */
+.editor-app .workspace-heading h1 {
+  font-size: 30px;
+  font-weight: 700;
+}
+.editor-app .workspace-intro {
+  font-size: 15px;
+}
+.ideas-layout {
+  grid-template-columns: 360px minmax(0, 760px);
+  gap: 40px;
+}
+.idea-form {
+  padding: 20px;
+  border: 0;
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--soft);
+}
+.idea-form h2 {
+  margin-bottom: 14px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.editor-app .idea-form :is(input:not([type="checkbox"]), textarea, select):not(:hover),
+.editor-app .idea-form :is(.tag-controls, .idea-actions) button:not(.primary, :hover),
+.idea-form .tag-options label[style]:not(:has(:checked), :hover) {
+  background: var(--bg);
+}
+.ideas-list-panel {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.idea-filters {
+  gap: 8px;
+}
+.idea-filters label {
+  flex: 0 1 200px;
+}
+.ideas-list > li {
+  padding: 14px 0;
+}
+.ideas-list > li:first-child {
+  border-top: 0;
+}
+.ideas-list > li > input {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+}
+.idea-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+}
+.idea-content > :not(.idea-actions) {
+  grid-column: 1;
+}
+.idea-content h2 {
+  margin: 0 0 4px;
+  font-size: 16.5px;
+}
+.idea-content .card-tags,
+.idea-content details {
+  margin: 2px 0 0;
+}
+.idea-content .idea-actions {
+  grid-area: 1 / 2 / span 3;
+  align-self: start;
+  flex-wrap: nowrap;
+  gap: 2px;
+  margin: 0;
+}
+.editor-app .idea-content .idea-actions button {
+  min-height: 28px;
+  padding: 2px 8px;
+  background: none;
+  color: var(--muted);
+}
+.editor-app .idea-content .idea-actions button:hover:not(:disabled) {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+/* Sign in */
+.editor-app .login-card {
+  max-width: 340px;
+  margin-top: clamp(40px, 16vh, 160px);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.editor-app .login-card h1 {
+  font-size: 30px;
+  font-weight: 700;
+}
+.login-form {
+  gap: 14px;
+  margin-top: 20px;
+}
+.editor-app .login-form :is(input, button) {
+  min-height: 42px;
+}
+
+@media (max-width: 1050px) {
+  .editor-app {
+    --sidebar: 230px;
+  }
+}
+@media (max-width: 800px) {
+  .editor-app .shell {
+    padding-inline: 16px;
+  }
+  .editor-app header.site-header {
+    padding: 0 16px;
+  }
+  .editor-layout,
+  .ideas-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .article-list {
+    max-height: 176px;
+  }
+  .editor-app .document-content {
+    padding: 20px 0 48px;
+  }
+  .editor-app .editing-area {
+    margin-inline: -16px;
+  }
+  .editor-app .bn-editor {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 540px) {
+  .editor-app .editor-brand-name {
+    font-size: 0;
+  }
+  .editor-app .editor-brand-name small {
+    margin: 0;
+  }
+  .editor-app .toolbar {
+    gap: 0;
+  }
+  .editor-app .toolbar button {
+    padding: 6px 7px;
+    font-size: 14px;
+  }
+  .toolbar button.primary {
+    margin-left: auto;
+  }
+  .editor-app .status-field {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+  .cover-row {
+    grid-template-columns: 88px 60px minmax(0, 1fr);
+  }
+  .cover-thumbnail {
+    width: 60px;
+    height: 44px;
+  }
+  .cover-url {
+    margin-left: 0;
+  }
+  .editor-app .cover-actions button {
+    padding: 6px 8px;
+    font-size: 14px;
+  }
 }

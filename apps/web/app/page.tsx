@@ -2,6 +2,8 @@ import { site } from "../../../site/config";
 import FieldCanvas from "../components/FieldCanvas";
 import ProjectExplorer from "../components/ProjectExplorer";
 import { lastActivity, projects } from "../content";
+import Marked from "../components/Marked";
+import { count, day } from "../lib/format";
 import { projectSummaries } from "../lib/projects";
 
 function span(dates: (string | undefined)[]) {
@@ -18,11 +20,13 @@ export default function Home() {
         <div className="intro-copy">
           <p className="eyebrow">{site.home.eyebrow}</p>
           <h1 className="display">{site.home.title}</h1>
-          <p className="intro-text">{site.home.intro}</p>
+          <p className="intro-text">
+            <Marked text={site.home.intro} terms={site.home.mark ? [site.home.mark] : []} />
+          </p>
           <dl className="stats">
             <div>
               <dt>Projects</dt>
-              <dd>{String(projectSummaries.length).padStart(2, "0")}</dd>
+              <dd>{count(projectSummaries.length)}</dd>
             </div>
             <div>
               <dt>Span</dt>
@@ -32,7 +36,7 @@ export default function Home() {
               <div>
                 <dt>Last updated</dt>
                 <dd>
-                  <time dateTime={updated}>{updated.replace(/-/g, ".")}</time>
+                  <time dateTime={updated}>{day(updated)}</time>
                 </dd>
               </div>
             )}

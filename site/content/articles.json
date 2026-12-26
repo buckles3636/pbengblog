@@ -1,9 +1,441 @@
 [
   {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "slug": "bench-top-torque-sensor",
+    "title": "Bench-top torque sensor",
+    "summary": "Measures small gearmotors by the reaction on their cradle. Good to 0.35 % of range, once it stops drifting with temperature.",
+    "category": "Demo",
+    "tags": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Electronics"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "name": "Test equipment"
+      }
+    ],
+    "cover": "/media/torque-sensor.webp",
+    "version": 1,
+    "updatedAt": "2026-12-12T00:00:00.000Z",
+    "entryDate": "2026-12-12",
+    "status": "progress",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "I wanted torque curves for small gearmotors, without a coupling between the motor and a sensor. So the motor hangs in a cradle, and I measure what it takes to hold the cradle still.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "load-path",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Load path",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The cradle turns on two bearings in line with the motor shaft. A 50 mm arm stops it and presses on a 5 kg load cell. Whatever the motor puts into its shaft comes back through that arm.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b4",
+        "type": "image",
+        "props": {
+          "url": "/media/torque-load-path.webp",
+          "caption": "Seen along the shaft. The bearings carry the weight, so the cell sees only the arm.",
+          "name": "Seen along the shaft. The bearings carry the weight, so the cell sees only the arm."
+        }
+      },
+      {
+        "id": "b5",
+        "type": "bulletListItem",
+        "content": [
+          {
+            "type": "text",
+            "text": "The arm hole is reamed. Drilled, it had 0.1 mm of play and the reading jumped at zero.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b6",
+        "type": "bulletListItem",
+        "content": [
+          {
+            "type": "text",
+            "text": "The motor cable leaves on the axis. Routed off to the side, it added 4 mN·m.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "from-voltage-to-torque",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "From voltage to torque",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b8",
+        "type": "mathBlock",
+        "content": "\\tau = F r = \\frac{V_\\text{adc}}{G \\, S \\, V_\\text{ex}} \\, F_\\text{max} \\, r"
+      },
+      {
+        "id": "b9",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The cell gives ",
+            "styles": {}
+          },
+          {
+            "type": "math",
+            "content": "S"
+          },
+          {
+            "type": "text",
+            "text": " = 2 mV/V. With 5 V excitation and a gain of 128, full load puts 1.28 V on the converter. At ten samples per second the noise is 0.6 mN·m.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "calibration",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Calibration",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b11",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "I hung known masses from a 100 mm lever on the shaft, up and back down, twice.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b12",
+        "type": "table",
+        "content": {
+          "type": "tableContent",
+          "rows": [
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "Mass",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Applied",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Measured",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Error",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "100 g",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0.098 N·m",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0.099 N·m",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "+0.001",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "500 g",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0.491 N·m",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0.492 N·m",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "+0.001",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "1000 g",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0.981 N·m",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0.979 N·m",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "−0.002",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "2000 g",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "1.962 N·m",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "1.955 N·m",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "−0.007",
+                    "styles": {}
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "b13",
+        "type": "image",
+        "props": {
+          "url": "/media/torque-calibration.webp",
+          "caption": "Error over one load cycle. The gap between the two lines is bearing friction.",
+          "name": "Error over one load cycle. The gap between the two lines is bearing friction."
+        }
+      },
+      {
+        "id": "b14",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The largest error is 7 mN·m, or 0.35 % of the 2 N·m range.",
+            "styles": {
+              "backgroundColor": "green"
+            }
+          },
+          {
+            "type": "text",
+            "text": " That is enough to compare gearboxes, not to certify them.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "still-open",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Still open",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b16",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The zero moves by 3 mN·m when the motor warms the base plate by 10 °C.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b17",
+        "type": "checkListItem",
+        "props": {
+          "checked": true
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Log the plate temperature next to every reading",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b18",
+        "type": "checkListItem",
+        "props": {
+          "checked": true
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Let the motor run warm before zeroing",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b19",
+        "type": "checkListItem",
+        "props": {
+          "checked": false
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Put a glass-fibre spacer under the load cell",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b20",
+        "type": "checkListItem",
+        "props": {
+          "checked": false
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Repeat the calibration at 40 °C",
+            "styles": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "00000000-0000-4000-8000-000000000004",
     "slug": "quadrature-encoder-reader",
     "title": "Quadrature encoder reader",
-    "summary": "A fictional firmware project that turns two square waves into a position. It has no cover, so the site draws its ASCII scene.",
+    "summary": "Turns the two square waves of a slotted disc into a position, and keeps every edge at 3000 rpm.",
     "category": "Demo",
     "tags": [
       {
@@ -17,23 +449,23 @@
     ],
     "cover": "",
     "version": 1,
-    "updatedAt": "2026-10-01T00:00:00.000Z",
-    "entryDate": "2026-10",
+    "updatedAt": "2026-11-28T00:00:00.000Z",
+    "entryDate": "2026-11-28",
     "status": "complete",
     "blocks": [
       {
-        "id": "notice",
+        "id": "b1",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "This project is a fictional example included with the open-source template.",
+            "text": "A slotted disc, two light gates and an interrupt. The gates sit a quarter slot apart, so the order of their edges gives the direction.",
             "styles": {}
           }
         ]
       },
       {
-        "id": "signals",
+        "id": "two-signals-four-states",
         "type": "heading",
         "props": {
           "level": 2
@@ -47,18 +479,18 @@
         ]
       },
       {
-        "id": "signals-text",
+        "id": "b3",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "The slotted disc interrupts two light gates that sit a quarter slot apart. Channel A leads channel B in one direction and trails it in the other, so the order of the edges gives the direction.",
+            "text": "Only one signal changes at a time. A jump that changes both means an edge was missed, and counts as zero.",
             "styles": {}
           }
         ]
       },
       {
-        "id": "table",
+        "id": "b4",
         "type": "table",
         "content": {
           "type": "tableContent",
@@ -68,21 +500,14 @@
                 [
                   {
                     "type": "text",
-                    "text": "A",
+                    "text": "Previous A B",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "B",
-                    "styles": {}
-                  }
-                ],
-                [
-                  {
-                    "type": "text",
-                    "text": "Previous state",
+                    "text": "Now A B",
                     "styles": {}
                   }
                 ],
@@ -100,46 +525,7 @@
                 [
                   {
                     "type": "text",
-                    "text": "1",
-                    "styles": {}
-                  }
-                ],
-                [
-                  {
-                    "type": "text",
-                    "text": "0",
-                    "styles": {}
-                  }
-                ],
-                [
-                  {
-                    "type": "text",
                     "text": "0 0",
-                    "styles": {}
-                  }
-                ],
-                [
-                  {
-                    "type": "text",
-                    "text": "+1",
-                    "styles": {}
-                  }
-                ]
-              ]
-            },
-            {
-              "cells": [
-                [
-                  {
-                    "type": "text",
-                    "text": "1",
-                    "styles": {}
-                  }
-                ],
-                [
-                  {
-                    "type": "text",
-                    "text": "1",
                     "styles": {}
                   }
                 ],
@@ -164,21 +550,64 @@
                 [
                   {
                     "type": "text",
-                    "text": "0",
+                    "text": "1 0",
                     "styles": {}
                   }
                 ],
                 [
                   {
                     "type": "text",
-                    "text": "1",
+                    "text": "1 1",
                     "styles": {}
                   }
                 ],
+                [
+                  {
+                    "type": "text",
+                    "text": "+1",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "1 1",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0 1",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "+1",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
                 [
                   {
                     "type": "text",
                     "text": "0 0",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0 1",
                     "styles": {}
                   }
                 ],
@@ -190,12 +619,37 @@
                   }
                 ]
               ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "0 0",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "1 1",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "0, missed",
+                    "styles": {}
+                  }
+                ]
+              ]
             }
           ]
         }
       },
       {
-        "id": "decode",
+        "id": "decode-every-edge",
         "type": "heading",
         "props": {
           "level": 2
@@ -209,12 +663,23 @@
         ]
       },
       {
-        "id": "code",
+        "id": "b6",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The old and the new state together make a four-bit index into a table. There is nothing to branch on, so every edge costs the same.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b7",
         "type": "codeBlock",
         "props": {
           "language": "c"
         },
-        "content": "static const int8_t step[16] = {\n   0, -1,  1,  0,   1,  0,  0, -1,\n  -1,  0,  0,  1,   0,  1, -1,  0,\n};\nstate = (state << 2 | read_ab()) & 15;\nposition += step[state];"
+        "content": "// Index: previous A B, then current A B.\nstatic const int8_t step[16] = {\n   0, -1,  1,  0,   1,  0,  0, -1,\n  -1,  0,  0,  1,   0,  1, -1,  0,\n};\n\nvoid gate_isr(void) {\n  static uint8_t state;\n  state = (state << 2 | read_ab()) & 15;\n  position += step[state];\n}"
       },
       {
         "id": "resolution",
@@ -231,17 +696,114 @@
         ]
       },
       {
-        "id": "formula",
+        "id": "b9",
         "type": "mathBlock",
-        "content": "\\Delta\\theta = \\frac{360^\\circ}{4 N}"
+        "content": "\\Delta\\theta = \\frac{360^\\circ}{4 N} \\qquad f = \\frac{4 N n}{60}"
       },
       {
-        "id": "resolution-text",
+        "id": "b10",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "N is the number of slots. A 24-slot disc read on every edge resolves 3.75 degrees.",
+            "text": "With ",
+            "styles": {}
+          },
+          {
+            "type": "math",
+            "content": "N"
+          },
+          {
+            "type": "text",
+            "text": " = 24 slots, one count is 3.75°. At ",
+            "styles": {}
+          },
+          {
+            "type": "math",
+            "content": "n"
+          },
+          {
+            "type": "text",
+            "text": " = 3000 rpm that is 4800 edges per second, one every 208 µs. The interrupt takes 1.1 µs at 48 MHz.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "result",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Result",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b12",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "I drove the disc from a synchronous motor for ten minutes and compared the count with the mains frequency. ",
+            "styles": {}
+          },
+          {
+            "type": "text",
+            "text": "2.9 million edges, none lost.",
+            "styles": {
+              "backgroundColor": "green"
+            }
+          }
+        ]
+      },
+      {
+        "id": "next-time",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Next time",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b14",
+        "type": "numberedListItem",
+        "content": [
+          {
+            "type": "text",
+            "text": "Schmitt-trigger inputs. Below 5 rpm the slow edges bounced, and the table hid it.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b15",
+        "type": "numberedListItem",
+        "content": [
+          {
+            "type": "text",
+            "text": "An index slot, so the position survives a restart.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b16",
+        "type": "numberedListItem",
+        "content": [
+          {
+            "type": "text",
+            "text": "A black disc. The first one, in white plastic, let light through.",
             "styles": {}
           }
         ]
@@ -249,34 +811,40 @@
     ]
   },
   {
-    "id": "00000000-0000-4000-8000-000000000001",
-    "slug": "bench-top-torque-sensor",
-    "title": "Bench-top torque sensor",
-    "summary": "A fictional design study in strain measurement, calibration, and a simple mechanical load path.",
+    "id": "00000000-0000-4000-8000-000000000005",
+    "slug": "reflow-hot-plate",
+    "title": "Reflow hot plate",
+    "summary": "A 400 W aluminium plate that follows a solder profile to within 4 °C.",
     "category": "Demo",
     "tags": [
       {
         "id": "10000000-0000-4000-8000-000000000001",
         "name": "Electronics"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000005",
+        "name": "Firmware"
       }
     ],
-    "cover": "/media/torque-sensor.webp",
+    "cover": "/media/reflow-hot-plate.webp",
     "version": 1,
-    "updatedAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-09-20T00:00:00.000Z",
+    "entryDate": "2026-09-20",
+    "status": "complete",
     "blocks": [
       {
-        "id": "note",
+        "id": "b1",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "This is an invented example for the PBEngBlog template. Dimensions and observations illustrate how to document a project; they are not validated design instructions.",
+            "text": "Boards with parts on one side do not need an oven. A flat plate, a cartridge heater on each side and one thermocouple are enough.",
             "styles": {}
           }
         ]
       },
       {
-        "id": "design",
+        "id": "is-400-w-enough",
         "type": "heading",
         "props": {
           "level": 2
@@ -284,32 +852,213 @@
         "content": [
           {
             "type": "text",
-            "text": "Design intent",
+            "text": "Is 400 W enough?",
             "styles": {}
           }
         ]
       },
       {
-        "id": "intro",
+        "id": "b3",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "The imagined brief is a small fixture that compares the output torque of tabletop gearmotors. A floating motor mount transfers its reaction force through a measured lever arm to a load cell.",
+            "text": "The plate is 120 × 120 × 8 mm of aluminium, 0.31 kg. Without losses it heats at",
             "styles": {}
           }
         ]
       },
       {
-        "id": "diagram",
-        "type": "image",
+        "id": "b4",
+        "type": "mathBlock",
+        "content": "\\frac{dT}{dt} = \\frac{P}{m c_p} = \\frac{400\\ \\text{W}}{0.31\\ \\text{kg} \\cdot 900\\ \\text{J/kg K}} = 1.4\\ \\text{K/s}"
+      },
+      {
+        "id": "b5",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "At 200 °C it loses about 90 W to the air, which leaves 1.1 K/s. The paste asks for 1 to 2 K/s. It fits, barely.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "profile",
+        "type": "heading",
         "props": {
-          "url": "/media/torque-sensor.webp",
-          "caption": "Generated concept illustration of the fictional torque measurement fixture; not a validated mechanical design."
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Profile",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b7",
+        "type": "table",
+        "content": {
+          "type": "tableContent",
+          "rows": [
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "Phase",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Until",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Rate or time",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "Preheat",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "150 °C",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "1.2 K/s",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "Soak",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "175 °C",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "80 s",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "Reflow",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "235 °C",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "1.0 K/s",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "Hold",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "235 °C",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "20 s",
+                    "styles": {}
+                  }
+                ]
+              ]
+            },
+            {
+              "cells": [
+                [
+                  {
+                    "type": "text",
+                    "text": "Cool",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "50 °C",
+                    "styles": {}
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "fan on",
+                    "styles": {}
+                  }
+                ]
+              ]
+            }
+          ]
         }
       },
       {
-        "id": "math",
+        "id": "control",
         "type": "heading",
         "props": {
           "level": 2
@@ -317,29 +1066,32 @@
         "content": [
           {
             "type": "text",
-            "text": "Show your work",
+            "text": "Control",
             "styles": {}
           }
         ]
       },
       {
-        "id": "explain",
+        "id": "b9",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "Torque is the measured reaction force multiplied by the perpendicular lever-arm length. Keeping the load direction consistent makes the calibration easier to explain.",
+            "text": "The plate keeps heating for eight seconds after the power goes off. So the controller looks at where the temperature will be, not where it is.",
             "styles": {}
           }
         ]
       },
       {
-        "id": "formula",
-        "type": "mathBlock",
-        "content": "\\tau = F r"
+        "id": "b10",
+        "type": "codeBlock",
+        "props": {
+          "language": "c"
+        },
+        "content": "float ahead = temp + rate * 8.0f;        // K, eight seconds from now\nfloat duty  = feed_forward(target) + 0.04f * (target - ahead);\nheater_set(clamp(duty, 0.0f, 1.0f));"
       },
       {
-        "id": "next",
+        "id": "result",
         "type": "heading",
         "props": {
           "level": 2
@@ -347,55 +1099,75 @@
         "content": [
           {
             "type": "text",
-            "text": "Keep a record",
+            "text": "Result",
             "styles": {}
           }
         ]
       },
       {
-        "id": "record",
+        "id": "b12",
+        "type": "image",
+        "props": {
+          "url": "/media/reflow-hot-plate.webp",
+          "caption": "Target and measured plate temperature. The widest gap is 4 °C, at the start of the soak.",
+          "name": "Target and measured plate temperature. The widest gap is 4 °C, at the start of the soak."
+        }
+      },
+      {
+        "id": "b13",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "An example test log would record the applied mass, lever length, zero offset, and temperature. A real build would need repeated measurements and an uncertainty estimate before drawing conclusions.",
+            "text": "Twelve boards so far. ",
             "styles": {}
+          },
+          {
+            "type": "text",
+            "text": "One bad joint, and that was my stencil.",
+            "styles": {
+              "backgroundColor": "green"
+            }
           }
         ]
       }
-    ],
-    "entryDate": "2026-09",
-    "status": "progress"
+    ]
   },
   {
     "id": "00000000-0000-4000-8000-000000000002",
     "slug": "compact-thermal-test-chamber",
     "title": "Compact thermal test chamber",
-    "summary": "An invented notebook entry exploring insulation, temperature sensing, and a repeatable test procedure.",
+    "summary": "A 30 cm insulated box that holds small boards at up to 70 °C. It runs; the writeup is half done.",
     "category": "Demo",
     "tags": [
       {
         "id": "10000000-0000-4000-8000-000000000003",
-        "name": "Test Equipment"
+        "name": "Test equipment"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Electronics"
       }
     ],
     "cover": "/media/thermal-chamber.webp",
     "version": 1,
-    "updatedAt": "2026-08-15T00:00:00.000Z",
+    "updatedAt": "2026-10-17T00:00:00.000Z",
+    "entryDate": "2026-10-17",
+    "status": "writeup",
     "blocks": [
       {
-        "id": "notice",
+        "id": "b1",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "Fictional template project. This example demonstrates headings, equations, and a project image.",
+            "text": "Hot air guns are bad at finding thermal faults: they heat one corner. This box heats the whole board, slowly, and logs it.",
             "styles": {}
           }
         ]
       },
       {
-        "id": "brief",
+        "id": "heat-budget",
         "type": "heading",
         "props": {
           "level": 2
@@ -403,94 +1175,289 @@
         "content": [
           {
             "type": "text",
-            "text": "The brief",
+            "text": "Heat budget",
             "styles": {}
           }
         ]
       },
       {
-        "id": "brief-text",
+        "id": "b3",
+        "type": "mathBlock",
+        "content": "P = \\frac{k A \\, \\Delta T}{d} = \\frac{0.035 \\cdot 0.54 \\cdot 45}{0.03} \\approx 28\\ \\text{W}"
+      },
+      {
+        "id": "b4",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "Imagine a benchtop enclosure used to compare temperature sensors under the same conditions. The design notebook separates the enclosure, measurement system, and operating procedure so each can be reviewed independently.",
+            "text": "Six walls of 30 mm foam need 28 W to stay at 70 °C in a 25 °C room. A 60 W heater leaves about half for warming up.",
             "styles": {}
           }
         ]
       },
       {
-        "id": "chamber",
+        "id": "first-run",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "First run",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b6",
         "type": "image",
         "props": {
-          "url": "/media/thermal-chamber.webp",
-          "caption": "Generated concept illustration of the fictional benchtop thermal chamber and temperature probes."
+          "url": "/media/thermal-step.webp",
+          "caption": "Air temperature after a step to 70 °C. It overshoots by 2.1 °C and settles after 22 minutes.",
+          "name": "Air temperature after a step to 70 °C. It overshoots by 2.1 °C and settles after 22 minutes."
         }
       },
       {
-        "id": "model",
-        "type": "heading",
-        "props": {
-          "level": 2
-        },
-        "content": [
-          {
-            "type": "text",
-            "text": "A first-order model",
-            "styles": {}
-          }
-        ]
-      },
-      {
-        "id": "heat",
-        "type": "mathBlock",
-        "content": "C\\frac{dT}{dt}=P-\\frac{T-T_a}{R_\\mathrm{th}}"
-      },
-      {
-        "id": "model-text",
+        "id": "b7",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "The simplified model relates thermal capacitance, heating power, ambient temperature, and thermal resistance. It is a useful starting point for a discussion of response time.",
-            "styles": {}
-          }
-        ]
-      },
-      {
-        "id": "lessons",
-        "type": "heading",
-        "props": {
-          "level": 2
-        },
-        "content": [
-          {
-            "type": "text",
-            "text": "What to investigate",
-            "styles": {}
-          }
-        ]
-      },
-      {
-        "id": "lessons-text",
-        "type": "paragraph",
-        "content": [
-          {
-            "type": "text",
-            "text": "A real test would compare several sensor positions, check the temperature gradient, and document any overshoot. Include the raw observations alongside the explanation.",
+            "text": "The door seal leaks at the hinge. Photos and the controller follow with the full writeup.",
             "styles": {}
           }
         ]
       }
-    ],
-    "entryDate": "2026-08",
-    "status": "writeup"
+    ]
   },
   {
     "id": "00000000-0000-4000-8000-000000000003",
     "slug": "precision-camera-slider",
     "title": "Precision camera slider",
-    "summary": "A fictional motion-control project covering drive ratios, homing, and a clear record of design tradeoffs.",
+    "summary": "A belt-driven slider for slow, repeatable camera moves. It returns to its start within 0.05 mm.",
+    "category": "Demo",
+    "tags": [
+      {
+        "id": "10000000-0000-4000-8000-000000000004",
+        "name": "Mechanisms"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000005",
+        "name": "Firmware"
+      }
+    ],
+    "cover": "/media/camera-slider.webp",
+    "version": 1,
+    "updatedAt": "2025-08-30T00:00:00.000Z",
+    "entryDate": "2025-08-30",
+    "status": "complete",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Time-lapse shots need a move that is slow, smooth and the same every time. Belt, two rails, one stepper.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "drive",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Drive",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "type": "mathBlock",
+        "content": "\\frac{200 \\cdot 16\\ \\text{steps}}{20\\ \\text{teeth} \\cdot 2\\ \\text{mm}} = 80\\ \\text{steps/mm}"
+      },
+      {
+        "id": "b4",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "One microstep is 12.5 µm, finer than the belt can place the carriage. I kept 16 microsteps for the noise, not for the resolution.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "motion-profile",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Motion profile",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b6",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Every move ramps up, cruises and ramps down. For a distance ",
+            "styles": {}
+          },
+          {
+            "type": "math",
+            "content": "d"
+          },
+          {
+            "type": "text",
+            "text": " in a time ",
+            "styles": {}
+          },
+          {
+            "type": "math",
+            "content": "t"
+          },
+          {
+            "type": "text",
+            "text": " with ramps of ",
+            "styles": {}
+          },
+          {
+            "type": "math",
+            "content": "t_a"
+          },
+          {
+            "type": "text",
+            "text": ", the cruise speed is",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b7",
+        "type": "mathBlock",
+        "content": "v = \\frac{d}{t - t_a} = \\frac{300\\ \\text{mm}}{4\\ \\text{s} - 1\\ \\text{s}} = 100\\ \\text{mm/s}"
+      },
+      {
+        "id": "b8",
+        "type": "video",
+        "props": {
+          "url": "/media/5c1de000-0001.mp4",
+          "caption": "300 mm in 4 s with 1 s ramps, there and back.",
+          "name": "300 mm in 4 s with 1 s ramps, there and back."
+        }
+      },
+      {
+        "id": "homing",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Homing",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b10",
+        "type": "numberedListItem",
+        "content": [
+          {
+            "type": "text",
+            "text": "Run to the switch at 20 mm/s.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b11",
+        "type": "numberedListItem",
+        "content": [
+          {
+            "type": "text",
+            "text": "Back off 3 mm.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b12",
+        "type": "numberedListItem",
+        "content": [
+          {
+            "type": "text",
+            "text": "Approach again at 2 mm/s and take that edge as zero.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b13",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Twenty homing runs landed within 0.05 mm",
+            "styles": {
+              "backgroundColor": "green"
+            }
+          },
+          {
+            "type": "text",
+            "text": ", measured with a dial gauge on the carriage.",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "what-i-would-change",
+        "type": "heading",
+        "props": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "What I would change",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "b15",
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "The motor sits at the end and makes the slider 60 mm longer than its travel needs. Under the frame it would cost nothing.",
+            "styles": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "slug": "cable-driven-lamp-arm",
+    "title": "Cable-driven lamp arm",
+    "summary": "A desk lamp that stays where you put it, balanced by one spring in the base.",
     "category": "Demo",
     "tags": [
       {
@@ -498,23 +1465,45 @@
         "name": "Mechanisms"
       }
     ],
-    "cover": "/media/camera-slider.webp",
+    "cover": "/media/lamp-arm.webp",
     "version": 1,
-    "updatedAt": "2026-07-20T00:00:00.000Z",
+    "updatedAt": "2026-12-01T00:00:00.000Z",
+    "entryDate": "2026-12",
+    "status": "soon",
+    "blocks": []
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "slug": "about",
+    "title": "About",
+    "summary": "This is the demo of PBEngBlog, a blog template for engineering projects.",
+    "category": "Page",
+    "tags": [],
+    "cover": "",
+    "version": 1,
+    "updatedAt": "2026-12-12T00:00:00.000Z",
+    "status": "complete",
     "blocks": [
       {
-        "id": "notice",
+        "id": "b1",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "This project is a fictional example included with the open-source template.",
+            "text": "The projects, their numbers and their pictures are fictional.",
+            "styles": {
+              "backgroundColor": "green"
+            }
+          },
+          {
+            "type": "text",
+            "text": " They are here to show what a page can hold.",
             "styles": {}
           }
         ]
       },
       {
-        "id": "motion",
+        "id": "what-to-look-at",
         "type": "heading",
         "props": {
           "level": 2
@@ -522,32 +1511,94 @@
         "content": [
           {
             "type": "text",
-            "text": "Define the motion",
+            "text": "What to look at",
             "styles": {}
           }
         ]
       },
       {
-        "id": "motion-text",
-        "type": "paragraph",
+        "id": "b3",
+        "type": "bulletListItem",
         "content": [
           {
             "type": "text",
-            "text": "The imagined slider moves a small camera along a linear guide. This writeup starts with the desired travel and speed, then works backward through the pulley and motor choices.",
+            "text": "Table, equations and code: ",
+            "styles": {}
+          },
+          {
+            "type": "link",
+            "href": "/quadrature-encoder-reader",
+            "content": [
+              {
+                "type": "text",
+                "text": "Quadrature encoder reader",
+                "styles": {}
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ". It has no cover, so the site draws an ASCII scene.",
             "styles": {}
           }
         ]
       },
       {
-        "id": "slider",
-        "type": "image",
-        "props": {
-          "url": "/media/camera-slider.webp",
-          "caption": "Generated concept illustration of the fictional belt-driven camera slider."
-        }
+        "id": "b4",
+        "type": "bulletListItem",
+        "content": [
+          {
+            "type": "text",
+            "text": "Video and numbered steps: ",
+            "styles": {}
+          },
+          {
+            "type": "link",
+            "href": "/precision-camera-slider",
+            "content": [
+              {
+                "type": "text",
+                "text": "Precision camera slider",
+                "styles": {}
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ".",
+            "styles": {}
+          }
+        ]
       },
       {
-        "id": "resolution",
+        "id": "b5",
+        "type": "bulletListItem",
+        "content": [
+          {
+            "type": "text",
+            "text": "Figures, a checklist and work in progress: ",
+            "styles": {}
+          },
+          {
+            "type": "link",
+            "href": "/bench-top-torque-sensor",
+            "content": [
+              {
+                "type": "text",
+                "text": "Bench-top torque sensor",
+                "styles": {}
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": ".",
+            "styles": {}
+          }
+        ]
+      },
+      {
+        "id": "make-it-yours",
         "type": "heading",
         "props": {
           "level": 2
@@ -555,54 +1606,62 @@
         "content": [
           {
             "type": "text",
-            "text": "Command resolution",
+            "text": "Make it yours",
             "styles": {}
           }
         ]
       },
       {
-        "id": "steps",
-        "type": "mathBlock",
-        "content": "\\Delta x=\\frac{p N_t}{N_s M}"
-      },
-      {
-        "id": "resolution-text",
+        "id": "b7",
         "type": "paragraph",
         "content": [
           {
             "type": "text",
-            "text": "Here p is belt pitch, Nₜ the pulley tooth count, Nₛ full steps per revolution, and M the microstep setting. Command resolution alone does not establish positioning accuracy.",
+            "text": "Name, links and texts are in ",
             "styles": {}
-          }
-        ]
-      },
-      {
-        "id": "verify",
-        "type": "heading",
-        "props": {
-          "level": 2
-        },
-        "content": [
+          },
           {
             "type": "text",
-            "text": "Document the verification",
-            "styles": {}
-          }
-        ]
-      },
-      {
-        "id": "verify-text",
-        "type": "paragraph",
-        "content": [
+            "text": "site/config.ts",
+            "styles": {
+              "code": true
+            }
+          },
           {
             "type": "text",
-            "text": "A real experiment would measure repeatability from both travel directions and compare slow and fast moves. Record backlash, deflection, and missed steps rather than assuming the ideal calculation tells the whole story.",
+            "text": ", colour and fonts at the top of ",
+            "styles": {}
+          },
+          {
+            "type": "text",
+            "text": "site/theme.css",
+            "styles": {
+              "code": true
+            }
+          },
+          {
+            "type": "text",
+            "text": ". The ",
+            "styles": {}
+          },
+          {
+            "type": "link",
+            "href": "https://github.com/buckles3636/pbengblog",
+            "content": [
+              {
+                "type": "text",
+                "text": "README",
+                "styles": {}
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " has the rest.",
             "styles": {}
           }
         ]
       }
-    ],
-    "entryDate": "2026-07",
-    "status": "complete"
+    ]
   }
 ]

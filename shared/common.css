@@ -7,6 +7,11 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Highlighted text; the skin gives it a colour. */
+mark {
+  background: none;
+  color: inherit;
+}
 .theme-dot {
   width: 14px;
   height: 14px;

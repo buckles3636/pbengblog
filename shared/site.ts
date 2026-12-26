@@ -12,7 +12,8 @@ export type SiteConfig = {
   themeColor: { light: string; dark: string };
   nav: SiteLink[];
   footer: SiteLink[];
-  home: { eyebrow: string; title: string; intro: string };
+  /** `mark` is a phrase of the intro to highlight. */
+  home: { eyebrow: string; title: string; intro: string; mark?: string };
   /** Articles shown as plain pages rather than projects. */
   pages: string[];
   /** Fixed project order by slug. Projects not listed come first, newest first. */
@@ -21,6 +22,8 @@ export type SiteConfig = {
   cards: "photo" | "cycle" | "ascii";
   /** The interactive field drawing beside the homepage intro. */
   fieldCanvas: boolean;
+  /** Plain numbers and dates, and no scramble or pixel effects. */
+  plain?: boolean;
   /** Send Project ideas to another app instead of the built-in page. */
   ideasUrl?: string;
 };
