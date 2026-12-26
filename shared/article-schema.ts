@@ -195,3 +195,6 @@ export const draftSchema = z.object({
   blocks: blocksSchema,
   version: z.number().int().positive().optional(),
 });
+
+/** Requests that act on one version of a post or an idea, so a stale tab cannot. */
+export const versionSchema = z.object({ version: z.number().int().positive() });

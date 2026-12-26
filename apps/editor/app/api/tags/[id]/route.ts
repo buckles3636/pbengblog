@@ -1,20 +1,12 @@
-import { readJson } from "../../../../../../lib/http";
-import { guard } from "../../../../../../lib/auth";
-import { renameTag } from "../../../../../../lib/tags";
-import { apiError } from "../../../../api-error";
 import { z } from "zod";
+import { readJson } from "../../../../../../lib/http";
+import { renameTag } from "../../../../../../lib/tags";
 import { tagNameSchema } from "../../../../../../shared/article-schema";
+import { ownerRoute, routeId, type IdContext } from "../../../../lib/route";
 
-export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
-  const denied = await guard(request);
-  if (denied) return denied;
-  try {
-    const id = z.uuid().parse((await context.params).id);
-    const input = z
-      .object({ name: tagNameSchema, previousName: tagNameSchema })
-      .parse(await readJson(request));
-    return Response.json(await renameTag(id, input.name, input.previousName));
-  } catch (e) {
-    return apiError(e);
-  }
-}
+const input = z.object({ name: tagNameSchema, previousName: tagNameSchema });
+
+export const PUT = ownerRoute<IdContext>(async (request, context) => {
+  const { name, previousName } = input.parse(await readJson(request));
+  return Response.json(await renameTag(await routeId(context), name, previousName));
+});

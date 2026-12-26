@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { db } from "./db";
 import type { PoolClient } from "pg";
+import { db, transaction } from "./db";
 import { articleStatus, type Post, type Article } from "../shared/content";
 import { draftSchema } from "../shared/article-schema";
-import { assignTags, postTagsSql } from "./tags";
+import { assignTags, tagsSql } from "./tags";
 
 export class ConflictError extends Error {}
+
 function fromRow(row: Record<string, any>): Post {
   return {
     id: row.id,
@@ -26,21 +27,21 @@ function fromRow(row: Record<string, any>): Post {
 }
 
 export async function listPosts(): Promise<Post[]> {
-  const r = await db().query(`SELECT posts.*, ${postTagsSql} FROM posts ORDER BY updated_at DESC`);
+  const r = await db().query(
+    `SELECT posts.*, ${tagsSql("post")} FROM posts ORDER BY updated_at DESC`,
+  );
   return r.rows.map(fromRow);
 }
 
 export async function getPost(id: string): Promise<Post | null> {
-  const r = await db().query(`SELECT posts.*, ${postTagsSql} FROM posts WHERE id = $1`, [id]);
+  const r = await db().query(`SELECT posts.*, ${tagsSql("post")} FROM posts WHERE id = $1`, [id]);
   return r.rows[0] ? fromRow(r.rows[0]) : null;
 }
 
 export async function createPost(input: unknown, notionId?: string): Promise<Post> {
-  const draft = draftSchema.parse(input),
-    id = randomUUID();
-  const client = await db().connect();
-  try {
-    await client.query("BEGIN");
+  const draft = draftSchema.parse(input);
+  const id = randomUUID();
+  return transaction(async (client) => {
     const r = await client.query(
       "INSERT INTO posts (id,slug,title,summary,category,cover,blocks,notion_id,entry_date,status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *",
       [
@@ -57,27 +58,19 @@ export async function createPost(input: unknown, notionId?: string): Promise<Pos
       ],
     );
     const post = fromRow(r.rows[0]);
-    post.tags = await assignTags(client, id, draft.tags);
+    post.tags = await assignTags(client, "post", id, draft.tags);
     await client.query("INSERT INTO revisions (post_id,version,snapshot) VALUES ($1,1,$2)", [
       id,
       JSON.stringify(post),
     ]);
-    await client.query("COMMIT");
     return post;
-  } catch (e) {
-    await client.query("ROLLBACK");
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 export async function savePost(id: string, input: unknown): Promise<Post> {
   const draft = draftSchema.parse(input);
   if (!draft.version) throw new ConflictError("A version is required.");
-  const client = await db().connect();
-  try {
-    await client.query("BEGIN");
+  return transaction(async (client) => {
     const old = await client.query("SELECT published FROM posts WHERE id=$1 FOR UPDATE", [id]);
     if (old.rows[0]?.published && old.rows[0].published.slug !== draft.slug)
       throw new ConflictError("Published URLs are permanent. Keep the original slug.");
@@ -99,20 +92,14 @@ export async function savePost(id: string, input: unknown): Promise<Post> {
     if (!r.rows[0])
       throw new ConflictError("This post changed in another tab. Reload before saving.");
     const post = fromRow(r.rows[0]);
-    post.tags = await assignTags(client, id, draft.tags);
+    post.tags = await assignTags(client, "post", id, draft.tags);
     await client.query("INSERT INTO revisions (post_id,version,snapshot) VALUES ($1,$2,$3)", [
       id,
       post.version,
       JSON.stringify(post),
     ]);
-    await client.query("COMMIT");
     return post;
-  } catch (e) {
-    await client.query("ROLLBACK");
-    throw e;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 export async function publishPostInTransaction(
@@ -120,9 +107,10 @@ export async function publishPostInTransaction(
   id: string,
   version: number,
 ): Promise<Post> {
-  const r = await client.query(`SELECT posts.*, ${postTagsSql} FROM posts WHERE id=$1 FOR UPDATE`, [
-    id,
-  ]);
+  const r = await client.query(
+    `SELECT posts.*, ${tagsSql("post")} FROM posts WHERE id=$1 FOR UPDATE`,
+    [id],
+  );
   if (!r.rows[0] || r.rows[0].version !== version)
     throw new ConflictError("Save the current draft before publishing.");
   const post = fromRow(r.rows[0]);
@@ -138,18 +126,7 @@ export async function publishPostInTransaction(
 }
 
 export async function publishPost(id: string, version: number): Promise<Post> {
-  const client = await db().connect();
-  try {
-    await client.query("BEGIN");
-    const post = await publishPostInTransaction(client, id, version);
-    await client.query("COMMIT");
-    return post;
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
+  return transaction((client) => publishPostInTransaction(client, id, version));
 }
 
 export async function revisions(id: string) {

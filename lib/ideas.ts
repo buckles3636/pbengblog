@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { db } from "./db";
+import { db, transaction } from "./db";
 import { HttpError } from "./http";
+import { assignTags, tagsSql } from "./tags";
 import { ideaInputSchema, ideaSaveSchema, type ProjectIdea } from "../shared/ideas";
 import { site } from "../site/config";
 
@@ -12,7 +13,6 @@ export function ideasMoved() {
   return Response.json({ error }, { status: 410 });
 }
 
-const tagsSql = `COALESCE((SELECT jsonb_agg(jsonb_build_object('id',t.id,'name',t.name) ORDER BY lower(t.name),t.id) FROM idea_tags it JOIN tags t ON t.id=it.tag_id WHERE it.idea_id=project_ideas.id),'[]'::jsonb) AS tags`;
 function fromRow(row: any): ProjectIdea {
   return {
     id: row.id,
@@ -28,7 +28,7 @@ function fromRow(row: any): ProjectIdea {
 export async function listIdeas(): Promise<ProjectIdea[]> {
   return (
     await db().query(
-      `SELECT project_ideas.*, ${tagsSql} FROM project_ideas ORDER BY done,created_at DESC,id`,
+      `SELECT project_ideas.*, ${tagsSql("idea")} FROM project_ideas ORDER BY done,created_at DESC,id`,
     )
   ).rows.map(fromRow);
 }
@@ -36,16 +36,7 @@ export async function listIdeas(): Promise<ProjectIdea[]> {
 export async function writeIdea(input: unknown, id?: string): Promise<ProjectIdea> {
   if (id) z.uuid().parse(id);
   const value = id ? ideaSaveSchema.parse(input) : ideaInputSchema.parse(input);
-  const client = await db().connect();
-  try {
-    await client.query("BEGIN");
-    const ids = [...new Set(value.tags.map((t) => t.id))].sort();
-    const tags = await client.query(
-      "SELECT id,name FROM tags WHERE id=ANY($1::uuid[]) ORDER BY lower(name),id FOR SHARE",
-      [ids],
-    );
-    if (tags.rowCount !== ids.length)
-      throw new HttpError(400, "Unknown tag. Reload the list and choose an existing tag.");
+  return transaction(async (client) => {
     const result = id
       ? await client.query(
           "UPDATE project_ideas SET title=$2,details=$3,done=$4,version=version+1,updated_at=now() WHERE id=$1 AND version=$5 RETURNING *",
@@ -61,19 +52,8 @@ export async function writeIdea(input: unknown, id?: string): Promise<ProjectIde
         "This idea changed or was deleted in another tab. Your edits are still here; copy them before reloading.",
       );
     const idea = fromRow(result.rows[0]);
-    await client.query("DELETE FROM idea_tags WHERE idea_id=$1", [idea.id]);
-    await client.query("INSERT INTO idea_tags(idea_id,tag_id) SELECT $1,unnest($2::uuid[])", [
-      idea.id,
-      ids,
-    ]);
-    await client.query("COMMIT");
-    return { ...idea, tags: tags.rows };
-  } catch (e) {
-    await client.query("ROLLBACK");
-    throw e;
-  } finally {
-    client.release();
-  }
+    return { ...idea, tags: await assignTags(client, "idea", idea.id, value.tags) };
+  });
 }
 
 export async function deleteIdea(id: string, version: unknown) {

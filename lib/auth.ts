@@ -4,6 +4,7 @@ import { db } from "./db";
 import { isIP } from "node:net";
 
 export const SESSION_SECONDS = 12 * 60 * 60;
+
 export function editorOrigin() {
   return new URL(process.env.EDITOR_ORIGIN || "http://localhost:3011").origin;
 }

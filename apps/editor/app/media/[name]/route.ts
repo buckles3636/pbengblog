@@ -3,22 +3,26 @@ import { dataDir } from "../../../../../lib/env";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+const TYPES: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  gif: "image/gif",
+  mp4: "video/mp4",
+};
+
+/** An uploaded file for the owner. Answers byte ranges, which video players ask for. */
 export async function GET(request: Request, context: { params: Promise<{ name: string }> }) {
   const denied = await guard(request);
   if (denied) return denied;
   const { name } = await context.params;
-  if (!/^[a-f0-9-]+\.(png|jpg|jpeg|webp|gif|mp4)$/.test(name))
-    return new Response("Not found", { status: 404 });
+  const type = TYPES[/^[a-f0-9-]+\.(\w+)$/.exec(name)?.[1] ?? ""];
+  if (!type) return new Response("Not found", { status: 404 });
   try {
     const data = await readFile(path.join(dataDir, "uploads", name));
-    const ext = name.split(".").pop();
     const headers: Record<string, string> = {
-      "Content-Type":
-        ext === "mp4"
-          ? "video/mp4"
-          : ext === "jpg" || ext === "jpeg"
-            ? "image/jpeg"
-            : `image/${ext}`,
+      "Content-Type": type,
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "private, no-store",
       "Accept-Ranges": "bytes",

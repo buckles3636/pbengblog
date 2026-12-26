@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { db } from "./db";
+import { db, transaction } from "./db";
 import { publishPostInTransaction, ConflictError } from "./posts";
 import { HttpError } from "./http";
 import { draftSchema } from "../shared/article-schema";
 import { site } from "../site/config";
 
 const fields = "id,post_id,post_version,title,state,message,created_at,updated_at";
+
 export async function publicationStatus() {
   const enabled = process.env.PUBLISHER_ENABLED === "true";
   if (!enabled) return { enabled, available: false, siteUrl: null, job: null };
@@ -26,9 +27,7 @@ export async function publicationStatus() {
 export async function enqueuePublication(postId: string, version: number, requestId: string) {
   if (process.env.PUBLISHER_ENABLED !== "true")
     throw new HttpError(503, "Website publishing is not configured.");
-  const client = await db().connect();
-  try {
-    await client.query("BEGIN");
+  return transaction(async (client) => {
     await client.query("SELECT pg_advisory_xact_lock(563632026)");
     const existing = await client.query(
       `SELECT ${fields} FROM publication_jobs WHERE request_id=$1`,
@@ -38,7 +37,6 @@ export async function enqueuePublication(postId: string, version: number, reques
       const job = existing.rows[0];
       if (job.post_id !== postId || job.post_version !== version)
         throw new ConflictError("This publish request already belongs to another revision.");
-      await client.query("COMMIT");
       return { job };
     }
     const active = await client.query(
@@ -47,7 +45,6 @@ export async function enqueuePublication(postId: string, version: number, reques
     if (active.rows[0]) {
       const job = active.rows[0];
       if (job.post_id === postId && job.post_version === version && job.state !== "needs_review") {
-        await client.query("COMMIT");
         return { job };
       }
       throw new ConflictError(
@@ -76,12 +73,6 @@ export async function enqueuePublication(postId: string, version: number, reques
       VALUES ($1,$2,$3,$4,$5,$6) RETURNING ${fields}`,
       [randomUUID(), requestId, postId, version, post.title, JSON.stringify(articles)],
     );
-    await client.query("COMMIT");
     return { job: job.rows[0] };
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }

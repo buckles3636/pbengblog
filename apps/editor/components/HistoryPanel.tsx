@@ -4,6 +4,7 @@ import type { Post } from "../../../shared/content";
 import { api } from "../lib/api";
 
 export type Revision = { version: number; created_at: string; snapshot: Post };
+
 export default function HistoryPanel({
   postId,
   version,

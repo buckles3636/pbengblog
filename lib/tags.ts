@@ -21,8 +21,8 @@ export async function createTag(input: unknown): Promise<Tag> {
 }
 
 export async function renameTag(id: string, input: unknown, expected: unknown): Promise<Tag> {
-  const name = tagNameSchema.parse(input),
-    previous = tagNameSchema.parse(expected);
+  const name = tagNameSchema.parse(input);
+  const previous = tagNameSchema.parse(expected);
   try {
     const r = await db().query(
       "UPDATE tags SET name=$2 WHERE id=$1 AND name=$3 RETURNING id,name",
@@ -37,19 +37,30 @@ export async function renameTag(id: string, input: unknown, expected: unknown): 
   }
 }
 
-export const postTagsSql = `COALESCE((SELECT jsonb_agg(jsonb_build_object('id',t.id,'name',t.name) ORDER BY lower(t.name),t.id) FROM post_tags pt JOIN tags t ON t.id=pt.tag_id WHERE pt.post_id=posts.id),'[]'::jsonb) AS tags`;
-export async function assignTags(client: PoolClient, postId: string, tags: Tag[]): Promise<Tag[]> {
-  const ids = [...new Set(tags.map((t) => t.id))].sort();
-  const result = await client.query(
+/** Posts and ideas share one set of tags, joined through post_tags and idea_tags. */
+type Tagged = "post" | "idea";
+const parents = { post: "posts", idea: "project_ideas" };
+
+/** Selects a row's tags as a JSON array named `tags`. */
+export const tagsSql = (kind: Tagged) => `COALESCE((
+  SELECT jsonb_agg(jsonb_build_object('id',t.id,'name',t.name) ORDER BY lower(t.name),t.id)
+  FROM ${kind}_tags link JOIN tags t ON t.id=link.tag_id
+  WHERE link.${kind}_id=${parents[kind]}.id
+),'[]'::jsonb) AS tags`;
+
+/** Replaces the tags of a post or an idea; returns them with their current names. */
+export async function assignTags(client: PoolClient, kind: Tagged, id: string, tags: Tag[]) {
+  const ids = [...new Set(tags.map((tag) => tag.id))].sort();
+  const known = await client.query<Tag>(
     "SELECT id,name FROM tags WHERE id=ANY($1::uuid[]) ORDER BY lower(name),id FOR SHARE",
     [ids],
   );
-  if (result.rowCount !== ids.length)
+  if (known.rowCount !== ids.length)
     throw new HttpError(400, "Unknown tag. Reload tags and choose an existing tag.");
-  await client.query("DELETE FROM post_tags WHERE post_id=$1", [postId]);
-  await client.query("INSERT INTO post_tags(post_id,tag_id) SELECT $1,unnest($2::uuid[])", [
-    postId,
+  await client.query(`DELETE FROM ${kind}_tags WHERE ${kind}_id=$1`, [id]);
+  await client.query(`INSERT INTO ${kind}_tags(${kind}_id,tag_id) SELECT $1,unnest($2::uuid[])`, [
+    id,
     ids,
   ]);
-  return result.rows;
+  return known.rows;
 }

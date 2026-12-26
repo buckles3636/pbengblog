@@ -1,26 +1,10 @@
-import { guard } from "../../../../../lib/auth";
 import { readJson } from "../../../../../lib/http";
 import { ideasMoved, listIdeas, writeIdea } from "../../../../../lib/ideas";
-import { apiError } from "../../../api-error";
+import { ownerRoute } from "../../../lib/route";
 
-export async function GET(request: Request) {
-  const denied = (await guard(request)) ?? ideasMoved();
-  if (denied) return denied;
-  try {
-    return Response.json(await listIdeas());
-  } catch (e) {
-    return apiError(e);
-  }
-}
+export const GET = ownerRoute(async () => ideasMoved() ?? Response.json(await listIdeas()));
 
-export async function POST(request: Request) {
-  const denied = (await guard(request)) ?? ideasMoved();
-  if (denied) return denied;
-  try {
-    return Response.json(await writeIdea(await readJson(request)), {
-      status: 201,
-    });
-  } catch (e) {
-    return apiError(e);
-  }
-}
+export const POST = ownerRoute(
+  async (request) =>
+    ideasMoved() ?? Response.json(await writeIdea(await readJson(request)), { status: 201 }),
+);
