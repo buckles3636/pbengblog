@@ -4,7 +4,7 @@ Run commands from the repository root. Private files live in `.env` and `.local/
 
 ## Server
 
-Linux with Docker Compose, Python 3 and `flock`; 2 vCPUs, 4 GB RAM. Everything binds to loopback.
+Only needed for an editor that is always reachable; a laptop you switch on to write is enough otherwise. Linux with Docker Compose, Python 3 and `flock`; 2 vCPUs, 4 GB RAM. Everything binds to loopback.
 
 ```sh
 npm ci && npm run setup                     # .env, database, demo articles
@@ -32,10 +32,10 @@ Update: `npm ci`, `npm run db:migrate`, build, then start the editor again. With
 
 `.local/deploy-config.json` must name the provider; there is no default. Start from an example:
 
-| Provider    | Example                                                                      | Result                                                       |
-| ----------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `vercel`    | [deploy-config.vercel.example.json](deploy-config.vercel.example.json)       | Upload through the Vercel API. Disconnect Git deploys first. |
-| `directory` | [deploy-config.directory.example.json](deploy-config.directory.example.json) | `siteRoot/current` symlink, switched atomically              |
+| Provider    | Example                                                                      | Result                                                  |
+| ----------- | ---------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `vercel`    | [deploy-config.vercel.example.json](deploy-config.vercel.example.json)       | Upload through the Vercel API: [walkthrough](VERCEL.md) |
+| `directory` | [deploy-config.directory.example.json](deploy-config.directory.example.json) | `siteRoot/current` symlink, switched atomically         |
 
 ```sh
 bash scripts/release.sh                 # Vercel: preview URL. Directory: staged, not live
@@ -98,6 +98,15 @@ bash scripts/check-template.sh   # fail when shared files differ from the templa
 ```
 
 The first pull into a blog that already contributed its changes here is `pull-template.sh --adopt`. `PB_TEMPLATE_URL` overrides the source. The pull stops on conflicts and never pushes.
+
+## README pictures
+
+```sh
+npm run build && npm run media          # all, under two minutes; needs Playwright's Chromium
+npm run media write hero                # chosen ones
+```
+
+`scripts/record-demo.ts` drives the built demo on a throwaway database and writes `docs/images`.
 
 ## Tests
 

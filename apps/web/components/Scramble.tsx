@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { site } from "../../../site/config";
 
 const GLYPHS = "#%@*+=-:./\\|<>01";
 const DURATION_MS = 380;
@@ -10,7 +11,7 @@ export default function Scramble({ text }: { text: string }) {
   useEffect(() => {
     const el = label.current!;
     const host = el.closest("[data-art-host]");
-    if (!host) return;
+    if (!host || site.plain) return;
     let frame = 0;
     const run = () => {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;

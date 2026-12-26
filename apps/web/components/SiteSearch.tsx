@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { SearchEntry } from "../lib/projects";
 import { search } from "../lib/search";
+import Marked from "./Marked";
 
 let index: Promise<SearchEntry[]> | undefined;
 /** The index loads on first use and is kept for the page. */
@@ -40,6 +41,7 @@ export default function SiteSearch() {
   }, []);
 
   const hits = entries ? search(entries, query) : [];
+  const terms = query.split(/\s+/);
   function follow(event: FormEvent) {
     const hit = hits[active];
     if (!hit) return;
@@ -94,8 +96,14 @@ export default function SiteSearch() {
             <li key={hit.href} id={`hit-${i}`} role="option" aria-selected={i === active}>
               <a href={hit.href} onMouseEnter={() => setActive(i)} onClick={close}>
                 <span className="hit-kind">{hit.kind}</span>
-                <span className="hit-title">{hit.title}</span>
-                {hit.context && <span className="hit-context">{hit.context}</span>}
+                <span className="hit-title">
+                  <Marked text={hit.title} terms={terms} />
+                </span>
+                {hit.context && (
+                  <span className="hit-context">
+                    <Marked text={hit.context} terms={terms} />
+                  </span>
+                )}
               </a>
             </li>
           ))}

@@ -10,6 +10,7 @@ import { isExternal } from "../../../shared/site";
 import { SITE_THEME_KEY, themeScript } from "../../../shared/theme";
 import ThemeToggle from "../../../shared/ThemeToggle";
 import SiteSearch from "../components/SiteSearch";
+import { liveLinks } from "../content";
 
 export const metadata: Metadata = {
   title: { default: site.name, template: `%s · ${site.name}` },
@@ -47,7 +48,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </span>
             </a>
             <nav className="main-nav" aria-label="Main">
-              {site.nav.map((link) => (
+              {liveLinks(site.nav).map((link) => (
                 <a
                   key={link.href}
                   className={isExternal(link.href) ? "ext" : undefined}
@@ -70,7 +71,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               © {new Date().getFullYear()} {site.author}
             </span>
             <nav aria-label="Footer">
-              {site.footer.map((link) => (
+              {liveLinks(site.footer).map((link) => (
                 <a key={link.href} href={link.href}>
                   {link.label}
                 </a>

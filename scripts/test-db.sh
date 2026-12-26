@@ -2,6 +2,7 @@
 # Usage: test-db.sh                    all database tests
 #        test-db.sh DATABASE FILE...   chosen tests on main_test, auth_test or publish_test
 #        test-db.sh e2e [OPTION...]    browser tests against the built editor
+#        test-db.sh media [NAME...]    pictures and clips of the built demo, in docs/images
 # Starts a throwaway PostgreSQL container, or uses the server in PB_TEST_SERVER
 # (postgresql://user:password@host:port), where it replaces the *_test databases.
 set -euo pipefail
@@ -37,7 +38,8 @@ suite() {
   DATABASE_URL="$PB_TEST_SERVER/$database" "$bin/tsx" --test --test-concurrency=1 "$@"
 }
 
-if [[ $# -gt 0 && "$1" != e2e ]]; then
+mode="${1:-}"
+if [[ $# -gt 0 && "$mode" != e2e && "$mode" != media ]]; then
   suite "$@"
   exit
 elif [[ $# -eq 0 ]]; then
@@ -58,7 +60,13 @@ until curl -fso /dev/null "$EDITOR_ORIGIN/login"; do
   kill -0 "$editor" 2> /dev/null || { cat "$work/editor.log" >&2; exit 1; }
   sleep 0.5
 done
-"$bin/playwright" test "${@:2}" || {
+if [[ "$mode" == media ]]; then
+  "$bin/tsx" scripts/seed.ts
+  run=("$bin/tsx" scripts/record-demo.ts "${@:2}")
+else
+  run=("$bin/playwright" test "${@:2}")
+fi
+"${run[@]}" || {
   status=$?
   echo '--- editor log' >&2
   cat "$work/editor.log" >&2

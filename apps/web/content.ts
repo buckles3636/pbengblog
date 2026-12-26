@@ -5,6 +5,7 @@ import preview from "../../site/content/articles.json";
 import metadata from "../../site/content/metadata.json";
 import type { Activity } from "../../lib/activity";
 import type { Article } from "../../shared/content";
+import type { SiteLink } from "../../shared/site";
 
 const readJson = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
 
@@ -31,14 +32,25 @@ export const posts = source.map((post) => ({
 }));
 
 export const isPage = (slug: string) => site.pages.includes(slug);
+/** Leaves out links to pages that are not published yet. */
+export const liveLinks = (links: SiteLink[]) =>
+  links.filter(({ href }) => {
+    const slug = href.slice(1);
+    return !isPage(slug) || posts.some((post) => post.slug === slug);
+  });
 export const projects = posts
   .filter((p) => !isPage(p.slug))
   .sort((a, b) => site.order.indexOf(a.slug) - site.order.indexOf(b.slug));
 
-/** When a project was last added or completed. Ordinary edits do not count. */
-export function lastActivity(items: { id: string; slug: string }[]): string | undefined {
+/**
+ * When a project was last added or completed. Ordinary edits do not count, except in the
+ * preview, which has no other dates.
+ */
+export function lastActivity(
+  items: { id: string; slug: string; updatedAt: string }[],
+): string | undefined {
   return items
-    .flatMap((p) => [importedAt(p.slug), activity[p.id]?.at])
+    .flatMap((p) => [importedAt(p.slug), activity[p.id]?.at, snapshot ? undefined : p.updatedAt])
     .filter((at) => at !== undefined)
     .sort()
     .at(-1);

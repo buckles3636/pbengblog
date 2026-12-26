@@ -39,6 +39,7 @@ function Styled({ part }: { part: Exclude<Inline, string> }) {
   if (part.styles?.italic) node = <em>{node}</em>;
   if (part.styles?.underline) node = <u>{node}</u>;
   if (part.styles?.strike) node = <s>{node}</s>;
+  if (part.styles?.backgroundColor) node = <mark>{node}</mark>;
   return node;
 }
 
