@@ -82,14 +82,14 @@ bash scripts/pull-template.sh    # fetch and merge the template, keep your own p
 bash scripts/check-template.sh   # fail when shared files differ from the template
 ```
 
-`PB_TEMPLATE_URL` overrides the source. The pull stops on conflicts and never pushes.
+The first pull into a blog that already contributed its changes here is `pull-template.sh --adopt`. `PB_TEMPLATE_URL` overrides the source. The pull stops on conflicts and never pushes.
 
 ## Tests
 
 ```sh
 npm test && npm run test:py          # no services; Python needs scripts/publisher-requirements.txt
 npm run test:db                      # throwaway PostgreSQL container
-npm run build && npm run test:e2e    # browser tests against the built editor on port 3911
+npm run build && npm run test:e2e    # browser tests against the built editor
 ```
 
 `PB_TEST_SERVER=postgresql://user:password@host:port` uses a server you started instead. Never the live one: its `*_test` databases are replaced.

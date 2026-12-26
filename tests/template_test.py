@@ -58,8 +58,8 @@ class TemplateTests(unittest.TestCase):
         self.git(repo, "add", "-A")
         self.git(repo, "commit", "-qm", "change")
 
-    def script(self, name):
-        command = ["bash", str(self.blog / "scripts" / name)]
+    def script(self, name, *args):
+        command = ["bash", str(self.blog / "scripts" / name), *args]
         return subprocess.run(command, env=self.env, capture_output=True, text=True)
 
     def read(self, name):
@@ -105,6 +105,14 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(self.read("site/config"), "blog\n")
         self.git(self.blog, "merge", "--abort")
         self.assertEqual(self.read("lib.txt"), "mine\n")
+
+    def test_adopt_takes_every_shared_file(self):
+        self.commit(self.template, {"lib.txt": "two\n", "site/config": "new\n"})
+        self.commit(self.blog, {"lib.txt": "mine\n", "old.txt": "moved into the template\n"})
+        self.assert_pulled(self.script("pull-template.sh", "--adopt"))
+        self.assertEqual(self.read("lib.txt"), "two\n")
+        self.assertFalse((self.blog / "old.txt").exists())
+        self.assertIn("Already up to date", self.script("pull-template.sh").stdout)
 
     def test_uncommitted_work_is_refused(self):
         (self.blog / "lib.txt").write_text("unsaved\n")

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Merges the template into this blog and keeps the paths this blog owns. Never pushes.
+# --adopt takes all shared files from the template instead of merging them. Use it once, for
+# a blog whose own changes to shared code are already in the template.
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/template.sh"
 
@@ -31,10 +33,13 @@ main() {
     echo "Already up to date with template $version."
     return
   fi
-  base="$(shared_base)"
-  [[ -n "$base" ]] || { echo 'This repository shares no commit with the template.' >&2; return 1; }
-
-  git merge-recursive "$base" -- HEAD "$template_ref" > /dev/null || true
+  if [[ "${1:-}" == --adopt ]]; then
+    git read-tree --reset -u "$template_ref"
+  else
+    base="$(shared_base)"
+    [[ -n "$base" ]] || { echo 'No shared commit with the template; see --adopt.' >&2; return 1; }
+    git merge-recursive "$base" -- HEAD "$template_ref" > /dev/null || true
+  fi
   git rev-parse "$template_ref" > "$(git rev-parse --git-path MERGE_HEAD)"
   echo "Pull template $version" > "$(git rev-parse --git-path MERGE_MSG)"
   keep_own_paths
@@ -49,4 +54,4 @@ main() {
 }
 
 # Read completely before running: the merge may replace this file.
-{ main; exit; }
+{ main "$@"; exit; }

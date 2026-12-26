@@ -48,11 +48,14 @@ elif [[ $# -eq 0 ]]; then
 fi
 
 export DATABASE_URL="$PB_TEST_SERVER/publish_test" PUBLISHER_ENABLED=true
-export EDITOR_PORT="${EDITOR_PORT:-3911}"
-export EDITOR_ORIGIN="http://localhost:$EDITOR_PORT" EDITOR_PASSWORD=e2e-test-password
+port="$("$bin/tsx" tests/free-port.ts)"
+export EDITOR_ORIGIN="http://localhost:$port" EDITOR_PASSWORD=e2e-test-password
 EDITOR_SESSION_SECRET="$(openssl rand -hex 32)"
 export EDITOR_SESSION_SECRET
-(cd apps/editor && exec "$bin/next" start --hostname 127.0.0.1 --port "$EDITOR_PORT") > "$work/editor.log" &
+(cd apps/editor && exec "$bin/next" start --hostname 127.0.0.1 --port "$port") > "$work/editor.log" 2>&1 &
 editor=$!
-for _ in {1..60}; do curl -fso /dev/null "$EDITOR_ORIGIN/login" && break || sleep 0.5; done
+until curl -fso /dev/null "$EDITOR_ORIGIN/login"; do
+  kill -0 "$editor" 2> /dev/null || { cat "$work/editor.log" >&2; exit 1; }
+  sleep 0.5
+done
 "$bin/playwright" test "${@:2}"
