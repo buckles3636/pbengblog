@@ -53,10 +53,13 @@ class DirectoryDeploymentTests(unittest.TestCase):
         self.assertEqual((record["provider"], record["id"]), ("local", "local-first"))
         self.assertEqual(self.live_page(), "first")
 
-    def test_relative_site_root_is_refused(self):
-        self.config["siteRoot"] = "hosting"
-        with self.assertRaises(ValueError):
-            self.deploy()
+    def test_relative_or_missing_site_root_is_refused(self):
+        missing = self.root / "missing"
+        for path in ("hosting", str(missing)):
+            self.config["siteRoot"] = path
+            with self.assertRaises(ValueError):
+                self.deploy()
+        self.assertFalse(missing.exists())
 
     def test_integrity_failure_preserves_current(self):
         self.deploy()

@@ -43,7 +43,7 @@ bash scripts/release.sh --production    # live
 npm run preview:export && npm run build:preview   # website with drafts, local only
 ```
 
-For `directory`, serve `siteRoot/current` and map `/page` to `page.html`. Receipts are in `.local/deployments/`; `production.json` names the previous release. Roll back by promoting it in Vercel, or by pointing `current` at the previous release's `site` folder.
+For `directory`, create `siteRoot` first, readable by the web server. Serve `siteRoot/current` and map `/page` to `page.html`. Receipts are in `.local/deployments/`; `production.json` names the previous release. Roll back by promoting it in Vercel, or by pointing `current` at the previous release's `site` folder.
 
 ## Services
 

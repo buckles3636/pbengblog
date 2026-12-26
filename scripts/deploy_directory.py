@@ -1,6 +1,7 @@
 """Deploy to a local directory that a web server reads through the `current` symlink.
 
-Config: siteRoot (holds releases/ and current) and url.
+Config: url and siteRoot, an existing directory that the web server can read. It gets
+releases/ and current.
 """
 import json
 import os
@@ -99,8 +100,8 @@ def activate(config, directory):
 def deploy(config, release, production=False, record_file=None, publication_id=None):
     manifest, expected = releases.validate(release, publication_id)
     site_root = Path(config["siteRoot"])
-    if not site_root.is_absolute():
-        raise ValueError("siteRoot must be an absolute path")
+    if not site_root.is_absolute() or not site_root.is_dir():
+        raise ValueError("siteRoot must be the absolute path of an existing directory")
     identity = {
         "provider": "local",
         "id": "local-" + manifest["id"],
@@ -110,7 +111,7 @@ def deploy(config, release, production=False, record_file=None, publication_id=N
     directory, receipt = locate(config, identity["id"])
     progress = releases.progress_writer(record_file)
     progress("uploading", **identity)
-    directory.parent.mkdir(parents=True, exist_ok=True)
+    directory.parent.mkdir(exist_ok=True)
     directory.parent.chmod(0o755)
     current = site_root / "current"
     record = {
